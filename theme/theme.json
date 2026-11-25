@@ -30,11 +30,63 @@
 			"wideSize": "1440px"
 		},
 		"typography": {
+			"defaultFontSizes": false,
+			"fluid": true,
 			"fontFamilies": [
 				{
 					"slug": "system-sans",
 					"name": "System Sans",
 					"fontFamily": "system-ui, sans-serif"
+				}
+			],
+			"fontSizes": [
+				{
+					"slug": "small",
+					"name": "Small",
+					"size": "0.875rem",
+					"fluid": false
+				},
+				{
+					"slug": "medium",
+					"name": "Medium",
+					"size": "1rem",
+					"fluid": false
+				},
+				{
+					"slug": "large",
+					"name": "Large",
+					"size": "1.25rem",
+					"fluid": {
+						"min": "1.125rem",
+						"max": "1.25rem"
+					}
+				},
+				{
+					"slug": "x-large",
+					"name": "Extra Large",
+					"size": "1.5rem",
+					"fluid": {
+						"min": "1.35rem",
+						"max": "1.5rem"
+					}
+				},
+				{
+					"slug": "xx-large",
+					"name": "2X Large",
+					"size": "2.5rem",
+					"fluid": {
+						"min": "2rem",
+						"max": "2.5rem"
+					}
+				},
+				{
+					"slug": "xxx-large",
+					"name": "3X Large",
+					"size": "3rem",
+					"fluid": {
+						"min": "2.1rem",
+						"max": "3rem"
+					}
 				}
 			]
 		},
@@ -52,6 +104,42 @@
 					"text": "var:preset|color|background"
 				}
 			},
+			"heading": {
+				"typography": {
+					"fontWeight": "600",
+					"lineHeight": "1.2"
+				}
+			},
+			"h1": {
+				"typography": {
+					"fontSize": "var:preset|font-size|xxx-large"
+				}
+			},
+			"h2": {
+				"typography": {
+					"fontSize": "var:preset|font-size|xx-large"
+				}
+			},
+			"h3": {
+				"typography": {
+					"fontSize": "var:preset|font-size|x-large"
+				}
+			},
+			"h4": {
+				"typography": {
+					"fontSize": "var:preset|font-size|large"
+				}
+			},
+			"h5": {
+				"typography": {
+					"fontSize": "var:preset|font-size|medium"
+				}
+			},
+			"h6": {
+				"typography": {
+					"fontSize": "var:preset|font-size|small"
+				}
+			},
 			"link": {
 				"color": {
 					"text": "var:preset|color|accent"
@@ -67,7 +155,9 @@
 			}
 		},
 		"typography": {
-			"fontFamily": "var:preset|font-family|system-sans"
+			"fontFamily": "var:preset|font-family|system-sans",
+			"fontSize": "var:preset|font-size|medium",
+			"lineHeight": "1.6"
 		}
 	},
 	"templateParts": [
