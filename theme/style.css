@@ -22,3 +22,8 @@ body.admin-bar .wp-site-blocks {
 .wp-site-blocks > footer {
 	margin-top: auto;
 }
+
+/* Give main content regions default vertical breathing room across WordPress and WooCommerce templates. */
+:where(.wp-site-blocks main) {
+	padding-block: var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
+}
