@@ -1,6 +1,7 @@
 {
 	"version": 3,
 	"settings": {
+		"appearanceTools": true,
 		"color": {
 			"defaultDuotone": false,
 			"defaultGradients": false,
