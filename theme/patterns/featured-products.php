@@ -1,0 +1,103 @@
+<?php
+/**
+ * Title: Featured Products
+ * Slug: ks-origin/featured-products
+ * Categories: ks-origin, featured
+ * Description: A 4-column product grid with section heading and a link to the full shop.
+ */
+
+$ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
+	? wc_get_page_permalink( 'shop' )
+	: home_url( '/' );
+?>
+<!-- wp:group {
+	"align": "wide",
+	"style": {
+		"spacing": {
+			"padding": {
+				"top": "var:preset|spacing|40",
+				"bottom": "var:preset|spacing|40"
+			}
+		}
+	},
+	"layout": { "type": "default" }
+} -->
+<div
+	class="wp-block-group alignwide"
+	style="
+		padding-top: var(--wp--preset--spacing--40);
+		padding-bottom: var(--wp--preset--spacing--40);
+	">
+	<!-- wp:group {
+		"layout": {
+			"type": "flex",
+			"flexWrap": "wrap",
+			"justifyContent": "space-between",
+			"verticalAlignment": "center"
+		}
+	} -->
+	<div class="wp-block-group">
+		<!-- wp:heading -->
+		<h2 class="wp-block-heading">
+			<?php esc_html_e( 'Featured products', 'ks-origin' ); ?>
+		</h2>
+		<!-- /wp:heading -->
+
+		<!-- wp:paragraph -->
+		<p>
+			<a href="<?php echo esc_url( $ks_origin_shop_url ); ?>">
+				<?php esc_html_e( 'View all', 'ks-origin' ); ?>
+			</a>
+		</p>
+		<!-- /wp:paragraph -->
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:woocommerce/product-collection {
+		"queryId": 0,
+		"query": {
+			"perPage": 4,
+			"pages": 1,
+			"offset": 0,
+			"postType": "product",
+			"order": "desc",
+			"orderBy": "date",
+			"search": "",
+			"exclude": [],
+			"inherit": false,
+			"taxQuery": {},
+			"isProductCollectionBlock": true,
+			"featured": false,
+			"woocommerceOnSale": false,
+			"woocommerceStockStatus": ["instock", "onbackorder"],
+			"woocommerceAttributes": [],
+			"woocommerceHandPickedProducts": [],
+			"filterable": false
+		},
+		"tagName": "div",
+		"displayLayout": {
+			"type": "flex",
+			"columns": 4,
+			"shrinkColumns": true
+		},
+		"dimensions": { "widthType": "fill" },
+		"queryContextIncludes": ["collection"]
+	} -->
+	<div class="wp-block-woocommerce-product-collection">
+		<!-- wp:woocommerce/product-template -->
+			<!-- wp:woocommerce/product-image {"showSaleBadge":false,"imageSizing":"thumbnail"} -->
+				<!-- wp:woocommerce/product-sale-badge {"align":"right"} /-->
+			<!-- /wp:woocommerce/product-image -->
+			<!-- wp:post-title {
+				"level": 3,
+				"isLink": true,
+				"fontSize": "medium",
+				"__woocommerceNamespace": "woocommerce/product-collection/product-title"
+			} /-->
+			<!-- wp:woocommerce/product-price {"fontSize":"small"} /-->
+			<!-- wp:woocommerce/product-button {"fontSize":"small"} /-->
+		<!-- /wp:woocommerce/product-template -->
+	</div>
+	<!-- /wp:woocommerce/product-collection -->
+</div>
+<!-- /wp:group -->
