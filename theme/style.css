@@ -5,3 +5,20 @@ Version: 0.1.0
 Author: KondaSoft
 Text Domain: ks-origin
 */
+
+/* Base page shell styles that theme.json does not cover. */
+
+/* Keep the footer at the bottom of the viewport on short pages (e.g. 404, empty search or cart). */
+.wp-site-blocks {
+	display: flex;
+	flex-direction: column;
+	min-height: 100svh;
+}
+
+body.admin-bar .wp-site-blocks {
+	min-height: calc(100svh - var(--wp-admin--admin-bar--height, 32px));
+}
+
+.wp-site-blocks > footer {
+	margin-top: auto;
+}
