@@ -12,6 +12,16 @@
 					"slug": "text",
 					"name": "Text",
 					"color": "#1a1a1a"
+				},
+				{
+					"slug": "surface",
+					"name": "Surface",
+					"color": "#f6f6f6"
+				},
+				{
+					"slug": "accent",
+					"name": "Accent",
+					"color": "#0069a9"
 				}
 			]
 		},
@@ -34,6 +44,19 @@
 		"color": {
 			"background": "var:preset|color|background",
 			"text": "var:preset|color|text"
+		},
+		"elements": {
+			"button": {
+				"color": {
+					"background": "var:preset|color|accent",
+					"text": "var:preset|color|background"
+				}
+			},
+			"link": {
+				"color": {
+					"text": "var:preset|color|accent"
+				}
+			}
 		},
 		"spacing": {
 			"padding": {
