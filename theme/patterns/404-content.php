@@ -5,7 +5,9 @@
  * Inserter: no
  */
 ?>
-<!-- wp:heading {"level":1} -->
+<!-- wp:heading {
+	"level": 1
+} -->
 <h1 class="wp-block-heading">
 	<?php esc_html_e( 'Page not found', 'ks-origin' ); ?>
 </h1>

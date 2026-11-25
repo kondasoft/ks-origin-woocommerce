@@ -24,7 +24,15 @@
 		padding-top: var(--wp--preset--spacing--40);
 		padding-bottom: var(--wp--preset--spacing--40);
 	">
-	<!-- wp:columns {"style":{"spacing":{"blockGap":{"left":"var:preset|spacing|30"}}}} -->
+	<!-- wp:columns {
+		"style": {
+			"spacing": {
+				"blockGap": {
+					"left": "var:preset|spacing|30"
+				}
+			}
+		}
+	} -->
 	<div class="wp-block-columns">
 		<!-- wp:column {
 			"backgroundColor": "surface",
@@ -47,13 +55,18 @@
 				padding-bottom: var(--wp--preset--spacing--30);
 				padding-left: var(--wp--preset--spacing--30);
 			">
-			<!-- wp:heading {"level":3,"fontSize":"large"} -->
+			<!-- wp:heading {
+				"level": 3,
+				"fontSize": "large"
+			} -->
 			<h3 class="wp-block-heading has-large-font-size">
 				<?php esc_html_e( 'Fast shipping', 'ks-origin' ); ?>
 			</h3>
 			<!-- /wp:heading -->
 
-			<!-- wp:paragraph {"fontSize":"small"} -->
+			<!-- wp:paragraph {
+				"fontSize":"small"
+			} -->
 			<p class="has-small-font-size">
 				<?php esc_html_e( 'Orders ship quickly with tracking so you always know when your package arrives.', 'ks-origin' ); ?>
 			</p>
@@ -82,13 +95,18 @@
 				padding-bottom: var(--wp--preset--spacing--30);
 				padding-left: var(--wp--preset--spacing--30);
 			">
-			<!-- wp:heading {"level":3,"fontSize":"large"} -->
+			<!-- wp:heading {
+				"level": 3,
+				"fontSize": "large"
+			} -->
 			<h3 class="wp-block-heading has-large-font-size">
 				<?php esc_html_e( 'Easy returns', 'ks-origin' ); ?>
 			</h3>
 			<!-- /wp:heading -->
 
-			<!-- wp:paragraph {"fontSize":"small"} -->
+			<!-- wp:paragraph {
+				"fontSize": "small"
+			} -->
 			<p class="has-small-font-size">
 				<?php esc_html_e( 'Simple, hassle-free returns within 30 days if something is not quite right.', 'ks-origin' ); ?>
 			</p>
@@ -117,13 +135,18 @@
 				padding-bottom: var(--wp--preset--spacing--30);
 				padding-left: var(--wp--preset--spacing--30);
 			">
-			<!-- wp:heading {"level":3,"fontSize":"large"} -->
+			<!-- wp:heading {
+				"level": 3,
+				"fontSize": "large"
+			} -->
 			<h3 class="wp-block-heading has-large-font-size">
 				<?php esc_html_e( 'Secure checkout', 'ks-origin' ); ?>
 			</h3>
 			<!-- /wp:heading -->
 
-			<!-- wp:paragraph {"fontSize":"small"} -->
+			<!-- wp:paragraph {
+				"fontSize": "small"
+			} -->
 			<p class="has-small-font-size">
 				<?php esc_html_e( 'Encrypted payments and trusted checkout options to keep every order protected.', 'ks-origin' ); ?>
 			</p>

@@ -33,19 +33,29 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 		padding-bottom:var(--wp--preset--spacing--60);
 		padding-left:var(--wp--preset--spacing--40)
 	">
-	<!-- wp:heading {"textAlign":"center","level":1} -->
+	<!-- wp:heading {
+		"textAlign": "center",
+		"level": 1
+	} -->
 	<h1 class="wp-block-heading has-text-align-center">
 		<?php esc_html_e( 'Essentials built for everyday use', 'ks-origin' ); ?>
 	</h1>
 	<!-- /wp:heading -->
 
-	<!-- wp:paragraph {"align":"center"} -->
+	<!-- wp:paragraph {
+		"align": "center"
+	} -->
 	<p class="has-text-align-center">
 		<?php esc_html_e( 'Introduce your brand, highlight a seasonal collection, or guide shoppers straight to your catalog.', 'ks-origin' ); ?>
 	</p>
 	<!-- /wp:paragraph -->
 
-	<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+	<!-- wp:buttons {
+		"layout": {
+			"type": "flex",
+			"justifyContent": "center"
+		}
+	} -->
 	<div class="wp-block-buttons">
 		<!-- wp:button -->
 		<div class="wp-block-button">
