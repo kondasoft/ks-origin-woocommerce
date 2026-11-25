@@ -2,6 +2,9 @@
 	"version": 3,
 	"settings": {
 		"color": {
+			"defaultDuotone": false,
+			"defaultGradients": false,
+			"defaultPalette": false,
 			"palette": [
 				{
 					"slug": "background",
