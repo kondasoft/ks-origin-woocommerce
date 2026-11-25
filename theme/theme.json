@@ -27,12 +27,21 @@
 					"fontFamily": "system-ui, sans-serif"
 				}
 			]
-		}
+		},
+		"useRootPaddingAwareAlignments": true
 	},
 	"styles": {
 		"color": {
 			"background": "var:preset|color|background",
 			"text": "var:preset|color|text"
+		},
+		"spacing": {
+			"padding": {
+				"top": "0",
+				"right": "1rem",
+				"bottom": "0",
+				"left": "1rem"
+			}
 		},
 		"typography": {
 			"fontFamily": "var:preset|font-family|system-sans"
