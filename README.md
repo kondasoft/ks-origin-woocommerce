@@ -19,6 +19,9 @@ You can also run `./start.sh` directly. The script uses the project's
 `wp-router.php` and calls the shared `../../local-platforms/start.sh` only when
 MySQL needs to start. Press `Ctrl+C` to stop the KS Origin PHP server.
 
+The terminal shows startup messages and errors. The full PHP server log is
+appended to `.dev-server.log` in the project folder.
+
 Open [the store](http://localhost:8083) or [WordPress admin](http://localhost:8083/wp-admin/).
 Use the WordPress test login from `../../local-platforms/credentials.env`.
 
