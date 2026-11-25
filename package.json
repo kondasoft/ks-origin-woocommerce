@@ -1,0 +1,11 @@
+{
+  "name": "ks-origin",
+  "private": true,
+  "scripts": {
+    "dev": "./start.sh",
+    "watch:css": "browser-sync start --proxy http://localhost:8083 --listen 127.0.0.1 --port 3000 --files 'theme/**/*.css' --no-ui --no-open --no-notify --no-ghost-mode"
+  },
+  "devDependencies": {
+    "browser-sync": "^3.0.4"
+  }
+}
