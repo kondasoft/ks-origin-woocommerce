@@ -29,6 +29,16 @@ body.admin-bar .skip-link.screen-reader-text:focus {
 	top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--wp--preset--spacing--20));
 }
 
+/*
+ * Plain buttons (menu toggles, submenu chevrons, the mini-cart button) get the keyboard focus
+ * outline theme.json gives links. theme.json can only style .wp-element-button, whose accent
+ * outline still wins because :where() gives this rule no extra specificity.
+ */
+:where(button):focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
 /* Keep the footer at the bottom of the viewport on short pages (e.g. 404, empty search or cart). */
 .wp-site-blocks {
 	display: flex;
