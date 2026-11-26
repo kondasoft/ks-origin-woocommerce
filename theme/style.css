@@ -56,3 +56,26 @@ body.admin-bar .wp-site-blocks {
 	position: relative;
 	z-index: 1;
 }
+
+/*
+ * Stretched-link announcement bar: when a single link is present, stretch its hit target across
+ * the full bar (including padding) on the storefront without interfering with Site Editor clicks.
+ */
+.ks-announcement-bar {
+	position: relative;
+}
+
+body:not(.editor-styles-wrapper) .ks-announcement-bar a:only-of-type::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+body:not(.editor-styles-wrapper) .ks-announcement-bar a:only-of-type:focus-visible {
+	outline-color: transparent;
+}
+
+body:not(.editor-styles-wrapper) .ks-announcement-bar a:only-of-type:focus-visible::after {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+}

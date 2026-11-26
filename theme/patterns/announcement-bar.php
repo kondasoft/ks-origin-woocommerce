@@ -1,0 +1,50 @@
+<?php
+/**
+ * Title: Announcement Bar
+ * Slug: ks-origin/announcement-bar
+ * Categories: ks-origin, header
+ * Block Types: core/template-part/header
+ * Description: A full-width top bar for store announcements, promotions, or shipping notices.
+ */
+?>
+<!-- wp:group {
+	"align": "full",
+	"className": "ks-announcement-bar",
+	"style": {
+		"elements": {
+			"link": {
+				"color": {
+					"text": "var:preset|color|background"
+				}
+			}
+		},
+		"spacing": {
+			"padding": {
+				"top": "var:preset|spacing|10",
+				"bottom": "var:preset|spacing|10"
+			}
+		}
+	},
+	"backgroundColor": "accent",
+	"textColor": "background",
+	"layout": { "type": "constrained" }
+} -->
+<div
+	class="wp-block-group alignfull ks-announcement-bar has-background-color has-accent-background-color has-text-color has-background has-link-color"
+	style="
+		padding-top: var(--wp--preset--spacing--10);
+		padding-bottom: var(--wp--preset--spacing--10);
+	">
+	<!-- wp:paragraph {
+		"align": "center",
+		"style": {
+			"typography": {
+				"lineHeight": "1.2"
+			}
+		},
+		"fontSize": "small"
+	} -->
+	<p class="has-text-align-center has-small-font-size" style="line-height: 1.2"><?php esc_html_e( 'Announce something important here', 'ks-origin' ); ?></p>
+	<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
