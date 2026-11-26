@@ -51,6 +51,20 @@
 			"fluid": true,
 			"fontFamilies": [
 				{
+					"slug": "assistant",
+					"name": "Assistant",
+					"fontFamily": "Assistant, sans-serif",
+					"fontFace": [
+						{
+							"fontFamily": "Assistant",
+							"fontStyle": "normal",
+							"fontWeight": "200 800",
+							"fontDisplay": "swap",
+							"src": [ "file:./assets/fonts/assistant/assistant-latin-wght.woff2" ]
+						}
+					]
+				},
+				{
 					"slug": "system-sans",
 					"name": "System Sans",
 					"fontFamily": "system-ui, sans-serif"
@@ -170,6 +184,7 @@
 			},
 			"heading": {
 				"typography": {
+					"fontFamily": "var:preset|font-family|assistant",
 					"fontWeight": "600",
 					"lineHeight": "1.2"
 				}
@@ -232,7 +247,7 @@
 			}
 		},
 		"typography": {
-			"fontFamily": "var:preset|font-family|system-sans",
+			"fontFamily": "var:preset|font-family|assistant",
 			"fontSize": "var:preset|font-size|medium",
 			"lineHeight": "1.6"
 		}
