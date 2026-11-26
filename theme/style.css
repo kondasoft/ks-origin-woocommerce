@@ -49,6 +49,12 @@ body.admin-bar .wp-site-blocks {
 	padding-block: var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
 }
 
+/* Fill the space between the header and footer (or the whole viewport) and center the coming soon message vertically. */
+.wp-site-blocks > .ks-coming-soon {
+	flex-grow: 1;
+	align-content: center;
+}
+
 /*
  * Stretched-link product cards: lets the title link cover the entire card (so product images
  * don't need a redundant link/tab stop) while keeping buttons clickable above the overlay.
