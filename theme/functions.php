@@ -22,6 +22,59 @@ function ks_origin_enqueue_styles() {
 add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
 
 /**
+ * Registers the header reveal script.
+ *
+ * Registered on `init` because block templates render before `wp_enqueue_scripts` runs, and
+ * ks_origin_enqueue_header_reveal() enqueues it while the header renders.
+ */
+function ks_origin_register_scripts() {
+	wp_register_script(
+		'ks-origin-header-reveal',
+		get_theme_file_uri( 'assets/js/header-reveal.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/header-reveal.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+}
+add_action( 'init', 'ks_origin_register_scripts' );
+
+/**
+ * Loads the header reveal script only on pages that render a group with "Hide on scroll down" on.
+ *
+ * @param string $block_content Rendered block markup.
+ * @param array  $block         Parsed block.
+ * @return string Unchanged block markup.
+ */
+function ks_origin_enqueue_header_reveal( $block_content, $block ) {
+	$class_names = explode( ' ', $block['attrs']['className'] ?? '' );
+
+	if ( in_array( 'ks-header-reveal', $class_names, true ) && 'sticky' === ( $block['attrs']['style']['position']['type'] ?? '' ) ) {
+		wp_enqueue_script( 'ks-origin-header-reveal' );
+	}
+
+	return $block_content;
+}
+add_filter( 'render_block_core/group', 'ks_origin_enqueue_header_reveal', 10, 2 );
+
+/**
+ * Enqueues the theme's Site Editor controls.
+ */
+function ks_origin_enqueue_editor_assets() {
+	wp_enqueue_script(
+		'ks-origin-editor',
+		get_theme_file_uri( 'assets/js/editor.js' ),
+		array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		filemtime( get_theme_file_path( 'assets/js/editor.js' ) ),
+		array( 'in_footer' => true )
+	);
+	wp_set_script_translations( 'ks-origin-editor', 'ks-origin' );
+}
+add_action( 'enqueue_block_editor_assets', 'ks_origin_enqueue_editor_assets' );
+
+/**
  * Preloads the font files used for body text and headings.
  *
  * WordPress prints theme.json and Font Library @font-face rules inline but never preloads the

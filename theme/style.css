@@ -73,6 +73,25 @@ body.admin-bar .wp-site-blocks {
 }
 
 /*
+ * Header reveal ("Hide on scroll down"): assets/js/header-reveal.js toggles `ks-header-hidden`.
+ * The extra offset also hides the header's bottom shadow. Only the hidden state sets a transform,
+ * because a transform would otherwise trap the fixed-position mobile menu inside the header.
+ */
+.wp-site-blocks > header:has(> .is-position-sticky.ks-header-reveal) {
+	transition: transform 300ms ease-out;
+}
+
+.wp-site-blocks > header.ks-header-hidden {
+	transform: translateY(calc(-100% - 0.5rem));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-site-blocks > header:has(> .is-position-sticky.ks-header-reveal) {
+		transition: none;
+	}
+}
+
+/*
  * Header layout: logo, navigation and icons. Below 1200px the navigation (or its menu button)
  * sits next to the icons; from 1200px a three-column grid centers it on the page, like the
  * Shopify reference. The `.is-layout-flex` part outranks the flex layout rules that WordPress
