@@ -123,6 +123,100 @@ body.admin-bar .wp-site-blocks {
 }
 
 /*
+ * Mega menu (Navigation Submenu > Styles > Mega menu), from 1200px where the navigation shows inline;
+ * below that, the menu button's overlay lists the links.
+ * The panel spans the header instead of the menu item, so the navigation's positioned wrappers
+ * are reset to static and the panel is placed against the header. Second-level items become
+ * column headings and their submenus stay open as link lists. Storefront only: in the editor,
+ * the submenu keeps core's dropdown so it stays easy to select and edit.
+ */
+@media (min-width: 1200px) {
+	/* Anchor the panel to the header when it is not sticky; :where() keeps the sticky rule in charge. */
+	:where(.wp-site-blocks > header) {
+		position: relative;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation:has(.wp-block-navigation-item.is-style-mega-menu),
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation:has(.wp-block-navigation-item.is-style-mega-menu) .wp-block-navigation__responsive-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation:has(.wp-block-navigation-item.is-style-mega-menu) .wp-block-navigation__responsive-dialog,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu {
+		position: static;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu > .wp-block-navigation__submenu-container {
+		top: 100%;
+		right: 0;
+		left: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+		gap: var(--wp--preset--spacing--40);
+		padding-block: var(--wp--preset--spacing--40);
+		padding-inline: max(var(--wp--style--root--padding-left), calc((100% - var(--wp--style--global--wide-size)) / 2));
+		border: 0;
+		background-color: var(--wp--preset--color--background);
+		box-shadow: var(--wp--preset--shadow--subtle);
+	}
+
+	/* Keeps the panel open while the pointer crosses the header's bottom padding. */
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu > .wp-block-navigation__submenu-container::before {
+		content: "";
+		position: absolute;
+		right: 0;
+		bottom: 100%;
+		left: 0;
+		height: 1.25rem;
+	}
+
+	/* Columns: a heading (link, or label when the item has no URL) above its links. */
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--wp--preset--spacing--10);
+	}
+
+	/* Core lets menu links grow; in a column that would push the link list to the bottom. */
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+		flex-grow: 0;
+		padding: 0;
+		font-weight: 600;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item > button.wp-block-navigation-item__content {
+		cursor: default;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container .wp-block-navigation__submenu-icon {
+		display: none;
+	}
+
+	/*
+	 * Column link lists stay open inside the panel. `inherit`, not `visible`: a visible child of the
+	 * closed (hidden) panel would stay reachable with Tab and by screen readers.
+	 */
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container {
+		position: static;
+		visibility: inherit;
+		overflow: visible;
+		width: auto;
+		min-width: 0;
+		height: auto;
+		padding: 0;
+		border: 0;
+		opacity: 1;
+		background: transparent;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container::before {
+		display: none;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+		padding: 0.25em 0;
+		font-weight: 400;
+	}
+}
+
+/*
  * Header branding: show the site logo when one is set and fall back to the site title otherwise.
  * The Site Logo block renders nothing without a logo, and its editor placeholder has no image.
  */

@@ -185,6 +185,23 @@ function ks_origin_find_font_face_url( $font_faces, $weight ) {
 }
 
 /**
+ * Registers theme block styles.
+ *
+ * "Mega menu" turns a top-level Navigation Submenu into a full-width panel on desktop, with its
+ * second-level items as column headings and their children as links (styled in style.css).
+ */
+function ks_origin_register_block_styles() {
+	register_block_style(
+		'core/navigation-submenu',
+		array(
+			'name'  => 'mega-menu',
+			'label' => __( 'Mega menu', 'ks-origin' ),
+		)
+	);
+}
+add_action( 'init', 'ks_origin_register_block_styles' );
+
+/**
  * Registers the KS Origin block pattern category.
  */
 function ks_origin_register_pattern_categories() {
