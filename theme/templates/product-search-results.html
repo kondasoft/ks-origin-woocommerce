@@ -1,0 +1,118 @@
+<!-- wp:template-part {
+	"slug": "header",
+	"tagName": "header"
+} /-->
+
+<!-- wp:group {
+	"tagName": "main",
+	"layout": { "type": "constrained" }
+} -->
+<main class="wp-block-group">
+	<!-- wp:woocommerce/breadcrumbs /-->
+
+	<!-- wp:query-title {
+		"type": "search",
+		"showPrefix": false,
+		"align": "wide"
+	} /-->
+
+	<!-- wp:woocommerce/store-notices /-->
+
+	<!-- wp:group {
+		"align": "wide",
+		"layout": {
+			"type": "flex",
+			"flexWrap": "wrap",
+			"justifyContent": "space-between",
+			"verticalAlignment": "center"
+		}
+	} -->
+	<div class="wp-block-group alignwide">
+		<!-- wp:woocommerce/product-results-count /-->
+		<!-- wp:woocommerce/catalog-sorting /-->
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:woocommerce/product-collection {
+		"queryId": 0,
+		"query": {
+			"perPage": 12,
+			"pages": 0,
+			"offset": 0,
+			"postType": "product",
+			"order": "asc",
+			"orderBy": "title",
+			"search": "",
+			"exclude": [],
+			"inherit": true,
+			"taxQuery": {},
+			"isProductCollectionBlock": true,
+			"woocommerceAttributes": [],
+			"woocommerceStockStatus": ["instock", "outofstock", "onbackorder"]
+		},
+		"tagName": "div",
+		"displayLayout": {
+			"type": "flex",
+			"columns": 4,
+			"shrinkColumns": true
+		},
+		"dimensions": { "widthType": "fill" },
+		"queryContextIncludes": ["collection"],
+		"align": "wide"
+	} -->
+	<div class="wp-block-woocommerce-product-collection alignwide">
+		<!-- wp:woocommerce/product-template -->
+			<!-- wp:woocommerce/product-image {
+				"showProductLink": false,
+				"showSaleBadge": false,
+				"imageSizing": "thumbnail"
+			} -->
+				<!-- wp:woocommerce/product-sale-badge {
+					"align": "right"
+				} /-->
+			<!-- /wp:woocommerce/product-image -->
+			<!-- wp:post-title {
+				"level": 2,
+				"isLink": true,
+				"fontSize": "medium",
+				"__woocommerceNamespace": "woocommerce/product-collection/product-title"
+			} /-->
+			<!-- wp:woocommerce/product-price {
+				"fontSize": "small"
+			} /-->
+			<!-- wp:woocommerce/product-button {
+				"fontSize": "small",
+				"width": 100
+			} /-->
+		<!-- /wp:woocommerce/product-template -->
+
+		<!-- wp:query-pagination {
+			"layout": {
+				"type": "flex",
+				"justifyContent": "center"
+			}
+		} -->
+			<!-- wp:query-pagination-previous /-->
+			<!-- wp:query-pagination-numbers /-->
+			<!-- wp:query-pagination-next /-->
+		<!-- /wp:query-pagination -->
+
+		<!-- wp:woocommerce/product-collection-no-results {
+			"align": "wide"
+		} -->
+			<!-- wp:pattern {
+				"slug": "woocommerce/no-products-found"
+			} /-->
+			<!-- wp:pattern {
+				"slug": "woocommerce/product-search-form"
+			} /-->
+		<!-- /wp:woocommerce/product-collection-no-results -->
+	</div>
+	<!-- /wp:woocommerce/product-collection -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {
+	"slug": "footer",
+	"tagName": "footer"
+} /-->
