@@ -36,6 +36,16 @@
 		"position": {
 			"sticky": true
 		},
+		"shadow": {
+			"defaultPresets": false,
+			"presets": [
+				{
+					"slug": "subtle",
+					"name": "Subtle",
+					"shadow": "0 0.125rem 0.25rem color-mix(in srgb, var(--wp--preset--color--foreground) 10%, transparent)"
+				}
+			]
+		},
 		"spacing": {
 			"defaultSpacingSizes": false,
 			"spacingSizes": [
