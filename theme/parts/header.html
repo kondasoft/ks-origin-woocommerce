@@ -26,13 +26,14 @@
 	">
 	<!-- wp:group {
 		"align": "wide",
+		"className": "ks-header-inner",
 		"layout": {
 			"type": "flex",
 			"flexWrap": "wrap",
 			"justifyContent": "space-between"
 		}
 	} -->
-	<div class="wp-block-group alignwide">
+	<div class="wp-block-group alignwide ks-header-inner">
 		<!-- wp:group {
 			"className": "ks-site-branding",
 			"layout": {
@@ -49,14 +50,15 @@
 			} /-->
 		</div>
 		<!-- /wp:group -->
+		<!-- wp:navigation /-->
 		<!-- wp:group {
+			"className": "ks-header-icons",
 			"layout": {
 				"type": "flex",
-				"flexWrap": "wrap"
+				"flexWrap": "nowrap"
 			}
 		} -->
-		<div class="wp-block-group">
-			<!-- wp:navigation /-->
+		<div class="wp-block-group ks-header-icons">
 			<!-- wp:woocommerce/customer-account {
 				"displayStyle": "icon_only"
 			} /-->

@@ -50,6 +50,32 @@ body.admin-bar .wp-site-blocks {
 }
 
 /*
+ * Header layout: logo, navigation and icons. Below 1200px the navigation (or its menu button)
+ * sits next to the icons; from 1200px a three-column grid centers it on the page, like the
+ * Shopify reference. The `.is-layout-flex` part outranks the flex layout rules that WordPress
+ * generates for the group block.
+ */
+.ks-header-inner > .wp-block-navigation {
+	margin-inline-start: auto;
+}
+
+@media (min-width: 1200px) {
+	.ks-header-inner.is-layout-flex {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+	}
+
+	.ks-header-inner > .wp-block-navigation {
+		margin-inline-start: 0;
+		justify-self: center;
+	}
+
+	.ks-header-inner > .ks-header-icons {
+		justify-self: end;
+	}
+}
+
+/*
  * Header branding: show the site logo when one is set and fall back to the site title otherwise.
  * The Site Logo block renders nothing without a logo, and its editor placeholder has no image.
  */
