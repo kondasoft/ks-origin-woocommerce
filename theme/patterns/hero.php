@@ -37,17 +37,13 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 		"textAlign": "center",
 		"level": 1
 	} -->
-	<h1 class="wp-block-heading has-text-align-center">
-		<?php esc_html_e( 'Essentials built for everyday use', 'ks-origin' ); ?>
-	</h1>
+	<h1 class="wp-block-heading has-text-align-center"><?php esc_html_e( 'Essentials built for everyday use', 'ks-origin' ); ?></h1>
 	<!-- /wp:heading -->
 
 	<!-- wp:paragraph {
 		"align": "center"
 	} -->
-	<p class="has-text-align-center">
-		<?php esc_html_e( 'Introduce your brand, highlight a seasonal collection, or guide shoppers straight to your catalog.', 'ks-origin' ); ?>
-	</p>
+	<p class="has-text-align-center"><?php esc_html_e( 'Introduce your brand, highlight a seasonal collection, or guide shoppers straight to your catalog.', 'ks-origin' ); ?></p>
 	<!-- /wp:paragraph -->
 
 	<!-- wp:buttons {
@@ -58,11 +54,7 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 	} -->
 	<div class="wp-block-buttons">
 		<!-- wp:button -->
-		<div class="wp-block-button">
-			<a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $ks_origin_shop_url ); ?>">
-				<?php esc_html_e( 'Shop now', 'ks-origin' ); ?>
-			</a>
-		</div>
+		<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $ks_origin_shop_url ); ?>"><?php esc_html_e( 'Shop now', 'ks-origin' ); ?></a></div>
 		<!-- /wp:button -->
 	</div>
 	<!-- /wp:buttons -->

@@ -44,9 +44,7 @@
 } -->
 <div class="wp-block-woocommerce-product-collection alignwide">
 	<!-- wp:heading -->
-	<h2 class="wp-block-heading">
-		<?php esc_html_e( 'Related products', 'ks-origin' ); ?>
-	</h2>
+	<h2 class="wp-block-heading"><?php esc_html_e( 'Related products', 'ks-origin' ); ?></h2>
 	<!-- /wp:heading -->
 
 	<!-- wp:woocommerce/product-template -->

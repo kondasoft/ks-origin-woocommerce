@@ -6,7 +6,5 @@
  */
 ?>
 <!-- wp:paragraph -->
-<p>
-	<?php esc_html_e( 'No results found. Try a different search.', 'ks-origin' ); ?>
-</p>
+<p><?php esc_html_e( 'No results found. Try a different search.', 'ks-origin' ); ?></p>
 <!-- /wp:paragraph -->

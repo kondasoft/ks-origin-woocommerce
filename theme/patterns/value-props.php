@@ -59,17 +59,13 @@
 				"level": 3,
 				"fontSize": "large"
 			} -->
-			<h3 class="wp-block-heading has-large-font-size">
-				<?php esc_html_e( 'Fast shipping', 'ks-origin' ); ?>
-			</h3>
+			<h3 class="wp-block-heading has-large-font-size"><?php esc_html_e( 'Fast shipping', 'ks-origin' ); ?></h3>
 			<!-- /wp:heading -->
 
 			<!-- wp:paragraph {
 				"fontSize":"small"
 			} -->
-			<p class="has-small-font-size">
-				<?php esc_html_e( 'Orders ship quickly with tracking so you always know when your package arrives.', 'ks-origin' ); ?>
-			</p>
+			<p class="has-small-font-size"><?php esc_html_e( 'Orders ship quickly with tracking so you always know when your package arrives.', 'ks-origin' ); ?></p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:column -->
@@ -99,17 +95,13 @@
 				"level": 3,
 				"fontSize": "large"
 			} -->
-			<h3 class="wp-block-heading has-large-font-size">
-				<?php esc_html_e( 'Easy returns', 'ks-origin' ); ?>
-			</h3>
+			<h3 class="wp-block-heading has-large-font-size"><?php esc_html_e( 'Easy returns', 'ks-origin' ); ?></h3>
 			<!-- /wp:heading -->
 
 			<!-- wp:paragraph {
 				"fontSize": "small"
 			} -->
-			<p class="has-small-font-size">
-				<?php esc_html_e( 'Simple, hassle-free returns within 30 days if something is not quite right.', 'ks-origin' ); ?>
-			</p>
+			<p class="has-small-font-size"><?php esc_html_e( 'Simple, hassle-free returns within 30 days if something is not quite right.', 'ks-origin' ); ?></p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:column -->
@@ -139,17 +131,13 @@
 				"level": 3,
 				"fontSize": "large"
 			} -->
-			<h3 class="wp-block-heading has-large-font-size">
-				<?php esc_html_e( 'Secure checkout', 'ks-origin' ); ?>
-			</h3>
+			<h3 class="wp-block-heading has-large-font-size"><?php esc_html_e( 'Secure checkout', 'ks-origin' ); ?></h3>
 			<!-- /wp:heading -->
 
 			<!-- wp:paragraph {
 				"fontSize": "small"
 			} -->
-			<p class="has-small-font-size">
-				<?php esc_html_e( 'Encrypted payments and trusted checkout options to keep every order protected.', 'ks-origin' ); ?>
-			</p>
+			<p class="has-small-font-size"><?php esc_html_e( 'Encrypted payments and trusted checkout options to keep every order protected.', 'ks-origin' ); ?></p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:column -->

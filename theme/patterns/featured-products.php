@@ -38,17 +38,11 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 	} -->
 	<div class="wp-block-group">
 		<!-- wp:heading -->
-		<h2 class="wp-block-heading">
-			<?php esc_html_e( 'Featured products', 'ks-origin' ); ?>
-		</h2>
+		<h2 class="wp-block-heading"><?php esc_html_e( 'Featured products', 'ks-origin' ); ?></h2>
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph -->
-		<p>
-			<a href="<?php echo esc_url( $ks_origin_shop_url ); ?>">
-				<?php esc_html_e( 'View all', 'ks-origin' ); ?>
-			</a>
-		</p>
+		<p><a href="<?php echo esc_url( $ks_origin_shop_url ); ?>"><?php esc_html_e( 'View all', 'ks-origin' ); ?></a></p>
 		<!-- /wp:paragraph -->
 	</div>
 	<!-- /wp:group -->
