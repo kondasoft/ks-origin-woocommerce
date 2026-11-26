@@ -49,6 +49,14 @@ body.admin-bar .wp-site-blocks {
 	padding-block: var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
 }
 
+/*
+ * Header branding: show the site logo when one is set and fall back to the site title otherwise.
+ * The Site Logo block renders nothing without a logo, and its editor placeholder has no image.
+ */
+.ks-site-branding:has(.wp-block-site-logo img) .wp-block-site-title {
+	display: none;
+}
+
 /* Fill the space between the header and footer (or the whole viewport) and center the coming soon message vertically. */
 .wp-site-blocks > .ks-coming-soon {
 	flex-grow: 1;
