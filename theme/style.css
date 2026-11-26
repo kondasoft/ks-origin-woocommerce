@@ -117,6 +117,11 @@ body.admin-bar .wp-site-blocks {
 	}
 }
 
+/* Header menu: mark the current page's link with the accent color, like the Shopify reference. */
+.ks-header-inner .current-menu-item > .wp-block-navigation-item__content {
+	color: var(--wp--preset--color--accent);
+}
+
 /*
  * Header branding: show the site logo when one is set and fall back to the site title otherwise.
  * The Site Logo block renders nothing without a logo, and its editor placeholder has no image.
