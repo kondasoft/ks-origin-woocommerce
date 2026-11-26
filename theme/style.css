@@ -117,6 +117,25 @@ body.admin-bar .wp-site-blocks {
 	}
 }
 
+/*
+ * Header menu button below 1200px, like the Shopify reference. Core switches the Navigation block
+ * from its menu button to inline links at a fixed 600px, so undo that switch until 1200px.
+ */
+@media (min-width: 600px) and (max-width: 1199.98px) {
+	.ks-header-inner .wp-block-navigation__responsive-container-open:not(.always-shown) {
+		display: flex;
+	}
+
+	.ks-header-inner .wp-block-navigation__responsive-container:not(.hidden-by-default):not(.is-menu-open) {
+		display: none;
+	}
+}
+
+/* Keep the open menu's content to a readable width on tablets, like the Shopify reference. */
+.ks-header-inner .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-close {
+	max-width: 800px;
+}
+
 /* Header menu: mark the current page's link with the accent color, like the Shopify reference. */
 .ks-header-inner .current-menu-item > .wp-block-navigation-item__content {
 	color: var(--wp--preset--color--accent);
