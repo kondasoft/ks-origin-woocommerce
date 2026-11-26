@@ -136,6 +136,17 @@ body.admin-bar .wp-site-blocks {
 	max-width: 800px;
 }
 
+/* Animate core's chevron flip when the submenu opens, like the Shopify reference (150ms). */
+.ks-header-inner .wp-block-navigation__submenu-icon svg {
+	transition: transform 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-header-inner .wp-block-navigation__submenu-icon svg {
+		transition: none;
+	}
+}
+
 /* Header menu: mark the current page's link with the accent color, like the Shopify reference. */
 .ks-header-inner .current-menu-item > .wp-block-navigation-item__content {
 	color: var(--wp--preset--color--accent);
