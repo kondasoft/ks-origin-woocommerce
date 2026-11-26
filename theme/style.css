@@ -125,6 +125,19 @@ body.admin-bar .wp-site-blocks {
 	display: none;
 }
 
+/*
+ * The Site Logo block sizes logos by width only, so a tall or square logo can make the mobile header
+ * too tall. Cap its height on small screens; object-fit keeps the merchant's width as the box and
+ * scales the image inside it, so wide logos below the cap are unaffected.
+ */
+@media (max-width: 599.98px) {
+	.ks-site-branding .wp-block-site-logo img {
+		max-height: 40px;
+		object-fit: contain;
+		object-position: left center;
+	}
+}
+
 /* Fill the space between the header and footer (or the whole viewport) and center the coming soon message vertically. */
 .wp-site-blocks > .ks-coming-soon {
 	flex-grow: 1;
