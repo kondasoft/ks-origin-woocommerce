@@ -1,0 +1,77 @@
+<?php
+/**
+ * Title: Related Products
+ * Slug: ks-origin/related-products
+ * Inserter: no
+ */
+?>
+<!-- wp:woocommerce/product-collection {
+	"queryId": 0,
+	"query": {
+		"perPage": 4,
+		"pages": 1,
+		"offset": 0,
+		"postType": "product",
+		"order": "asc",
+		"orderBy": "title",
+		"search": "",
+		"exclude": [],
+		"inherit": false,
+		"taxQuery": {},
+		"isProductCollectionBlock": true,
+		"featured": false,
+		"woocommerceOnSale": false,
+		"woocommerceStockStatus": ["instock", "onbackorder"],
+		"woocommerceAttributes": [],
+		"woocommerceHandPickedProducts": [],
+		"filterable": false,
+		"relatedBy": {
+			"categories": true,
+			"tags": true
+		}
+	},
+	"tagName": "div",
+	"displayLayout": {
+		"type": "flex",
+		"columns": 4,
+		"shrinkColumns": true
+	},
+	"dimensions": { "widthType": "fill" },
+	"collection": "woocommerce/product-collection/related",
+	"hideControls": ["inherit"],
+	"queryContextIncludes": ["collection"],
+	"align": "wide"
+} -->
+<div class="wp-block-woocommerce-product-collection alignwide">
+	<!-- wp:heading -->
+	<h2 class="wp-block-heading">
+		<?php esc_html_e( 'Related products', 'ks-origin' ); ?>
+	</h2>
+	<!-- /wp:heading -->
+
+	<!-- wp:woocommerce/product-template -->
+		<!-- wp:woocommerce/product-image {
+			"showProductLink": false,
+			"showSaleBadge": false,
+			"imageSizing": "thumbnail"
+		} -->
+			<!-- wp:woocommerce/product-sale-badge {
+				"align": "right"
+			} /-->
+		<!-- /wp:woocommerce/product-image -->
+		<!-- wp:post-title {
+			"level": 3,
+			"isLink": true,
+			"fontSize": "medium",
+			"__woocommerceNamespace": "woocommerce/product-collection/product-title"
+		} /-->
+		<!-- wp:woocommerce/product-price {
+			"fontSize": "small"
+		} /-->
+		<!-- wp:woocommerce/product-button {
+			"fontSize": "small",
+			"width": 100
+		} /-->
+	<!-- /wp:woocommerce/product-template -->
+</div>
+<!-- /wp:woocommerce/product-collection -->
