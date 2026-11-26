@@ -13,7 +13,7 @@
 					"color": "#ffffff"
 				},
 				{
-					"slug": "text",
+					"slug": "foreground",
 					"name": "Text",
 					"color": "#1a1a1a"
 				},
@@ -115,7 +115,7 @@
 				"elements": {
 					"link": {
 						"color": {
-							"text": "var:preset|color|text"
+							"text": "var:preset|color|foreground"
 						},
 						"typography": {
 							"textDecoration": "none"
@@ -131,7 +131,7 @@
 		},
 		"color": {
 			"background": "var:preset|color|background",
-			"text": "var:preset|color|text"
+			"text": "var:preset|color|foreground"
 		},
 		"elements": {
 			"button": {
@@ -208,18 +208,13 @@
 				"color": {
 					"text": "var:preset|color|accent"
 				},
-				"css": "text-underline-offset: 0.2em;",
+				"css": "text-underline-offset: 0.2em; transition: opacity 0.2s ease; &:hover { opacity: 0.8; } &:active { opacity: 0.6; }",
 				"typography": {
 					"textDecoration": "underline"
 				},
-				":hover": {
-					"typography": {
-						"textDecoration": "none"
-					}
-				},
 				":focus-visible": {
 					"outline": {
-						"color": "var:preset|color|accent",
+						"color": "currentColor",
 						"offset": "2px",
 						"style": "solid",
 						"width": "2px"
