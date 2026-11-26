@@ -50,6 +50,29 @@ body.admin-bar .wp-site-blocks {
 }
 
 /*
+ * Sticky header: core sticks a block only within its parent, and the header template part is
+ * exactly as tall as its content, so a sticky group inside it would never move. When the header
+ * contains a sticky group (Group block > Position > Sticky), stick the whole template part instead,
+ * announcement bar included, below the admin bar when it is shown.
+ */
+.wp-site-blocks > header:has(> .is-position-sticky) {
+	position: sticky;
+	top: var(--wp-admin--admin-bar--height, 0px);
+	z-index: 10;
+}
+
+/* Like core's sticky offset: at 600px and below the admin bar scrolls away with the page. */
+@media (max-width: 600px) {
+	.wp-site-blocks > header:has(> .is-position-sticky) {
+		top: 0;
+	}
+}
+
+.wp-site-blocks > header > .is-position-sticky {
+	position: static;
+}
+
+/*
  * Header layout: logo, navigation and icons. Below 1200px the navigation (or its menu button)
  * sits next to the icons; from 1200px a three-column grid centers it on the page, like the
  * Shopify reference. The `.is-layout-flex` part outranks the flex layout rules that WordPress

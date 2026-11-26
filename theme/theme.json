@@ -33,6 +33,9 @@
 			"contentSize": "720px",
 			"wideSize": "1440px"
 		},
+		"position": {
+			"sticky": true
+		},
 		"spacing": {
 			"defaultSpacingSizes": false,
 			"spacingSizes": [
