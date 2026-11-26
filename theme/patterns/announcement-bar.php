@@ -25,12 +25,12 @@
 			}
 		}
 	},
-	"backgroundColor": "accent",
+	"backgroundColor": "foreground",
 	"textColor": "background",
 	"layout": { "type": "constrained" }
 } -->
 <div
-	class="wp-block-group alignfull ks-announcement-bar has-background-color has-accent-background-color has-text-color has-background has-link-color"
+	class="wp-block-group alignfull ks-announcement-bar has-background-color has-foreground-background-color has-text-color has-background has-link-color"
 	style="
 		padding-top: var(--wp--preset--spacing--10);
 		padding-bottom: var(--wp--preset--spacing--10);
