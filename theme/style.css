@@ -72,7 +72,7 @@ body.admin-bar .wp-site-blocks {
 }
 
 /* Like core's sticky offset: at 600px and below the admin bar scrolls away with the page. */
-@media (max-width: 600px) {
+@media (width <= 600px) {
 	.wp-site-blocks > header:has(> .is-position-sticky) {
 		top: 0;
 	}
@@ -102,23 +102,73 @@ body.admin-bar .wp-site-blocks {
 }
 
 /*
- * Header layout: logo, navigation and icons. Below 1200px the navigation (or its menu button)
- * sits next to the icons; from 1200px a three-column grid centers it on the page, like the
- * Shopify reference. The `.is-layout-flex` part outranks the flex layout rules that WordPress
- * generates for the group block.
+ * Header layout: logo, navigation and icons. Below 1200px a five-column grid puts the menu button
+ * and account icon on the left, the centered logo in the middle, and search and cart on the right
+ * (using `display: contents` on `.ks-header-icons` so no blocks are duplicated). From 1200px a
+ * three-column grid puts branding on the left, inline navigation in the center, and all icons on
+ * the right. The `.is-layout-flex` part outranks the flex layout rules that WordPress generates
+ * for the group block.
  */
-.ks-header-inner > .wp-block-navigation {
-	margin-inline-start: auto;
+@media (width < 1200px) {
+	body:not(.editor-styles-wrapper) .ks-header-inner.is-layout-flex {
+		display: grid;
+		/* Equal `1fr` inner tracks keep the logo dead-center when Account or Search is removed,
+		   while `max-content` minimums prevent wide logos from collapsing into the icons. */
+		grid-template-columns: auto minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr) auto;
+		align-items: center;
+		gap: 0;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner > .wp-block-navigation {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__responsive-container-open {
+		padding: 0.5em;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner > .ks-site-branding {
+		grid-column: 3;
+		grid-row: 1;
+		justify-self: center;
+		justify-content: center;
+		min-width: 0;
+		max-width: 100%;
+		padding-inline: var(--wp--preset--spacing--10);
+		text-align: center;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner > .ks-header-icons {
+		display: contents;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-ks-origin-account-button {
+		grid-column: 2;
+		grid-row: 1;
+		justify-self: start;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-ks-origin-search-button {
+		grid-column: 4;
+		grid-row: 1;
+		justify-self: end;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-ks-origin-cart-button {
+		grid-column: 5;
+		grid-row: 1;
+		justify-self: end;
+	}
 }
 
-@media (min-width: 1200px) {
+@media (width >= 1200px) {
 	.ks-header-inner.is-layout-flex {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
 	}
 
 	.ks-header-inner > .wp-block-navigation {
-		margin-inline-start: 0;
 		justify-self: center;
 	}
 
@@ -131,7 +181,7 @@ body.admin-bar .wp-site-blocks {
  * Header menu button below 1200px, like the Shopify reference. Core switches the Navigation block
  * from its menu button to inline links at a fixed 600px, so undo that switch until 1200px.
  */
-@media (min-width: 600px) and (max-width: 1199.98px) {
+@media (600px <= width < 1200px) {
 	.ks-header-inner .wp-block-navigation__responsive-container-open:not(.always-shown) {
 		display: flex;
 	}
@@ -157,6 +207,24 @@ body.admin-bar .wp-site-blocks {
 	}
 }
 
+/*
+ * Top-level header nav links use padding instead of flex gap for a larger click target, like the
+ * Shopify reference (0.3em 0.8em). When a submenu chevron follows the link, split the trailing
+ * padding across the link and chevron so both stay easy to click and evenly spaced.
+ */
+.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+	padding: 0.3em 0.8em;
+}
+
+.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation-item__content {
+	padding-inline-end: 0.2em;
+}
+
+.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-icon {
+	margin-inline-start: 0;
+	padding: 0.3em 0.8em 0.3em 0.2em;
+}
+
 /* Header menu: mark the current page's link with the accent color, like the Shopify reference. */
 .ks-header-inner .current-menu-item > .wp-block-navigation-item__content {
 	color: var(--wp--preset--color--accent);
@@ -170,7 +238,7 @@ body.admin-bar .wp-site-blocks {
  * column headings and their submenus stay open as link lists. Storefront only: in the editor,
  * the submenu keeps core's dropdown so it stays easy to select and edit.
  */
-@media (min-width: 1200px) {
+@media (width >= 1200px) {
 	/* Anchor the panel to the header when it is not sticky; :where() keeps the sticky rule in charge. */
 	:where(.wp-site-blocks > header) {
 		position: relative;
@@ -322,16 +390,26 @@ body.admin-bar .wp-site-blocks {
 	display: none;
 }
 
+.ks-site-branding .wp-block-site-logo {
+	min-width: 0;
+	max-width: 100%;
+}
+
+.ks-site-branding .wp-block-site-logo img {
+	max-width: 100%;
+	height: auto;
+}
+
 /*
  * The Site Logo block sizes logos by width only, so a tall or square logo can make the mobile header
  * too tall. Cap its height on small screens; object-fit keeps the merchant's width as the box and
  * scales the image inside it, so wide logos below the cap are unaffected.
  */
-@media (max-width: 599.98px) {
+@media (width < 600px) {
 	.ks-site-branding .wp-block-site-logo img {
 		max-height: 40px;
 		object-fit: contain;
-		object-position: left center;
+		object-position: center;
 	}
 }
 
