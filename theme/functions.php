@@ -4,7 +4,13 @@
  * Sets up theme defaults and registers support for WordPress features.
  */
 function ks_origin_setup() {
-	add_editor_style( 'style.css' );
+	add_editor_style(
+		array(
+			'style.css',
+			'assets/css/header.css',
+			'assets/css/product-card.css',
+		)
+	);
 }
 add_action( 'after_setup_theme', 'ks_origin_setup' );
 
@@ -18,16 +24,82 @@ function ks_origin_enqueue_styles() {
 		array(),
 		filemtime( get_stylesheet_directory() . '/style.css' )
 	);
+
+	wp_enqueue_style(
+		'ks-origin-header',
+		get_theme_file_uri( 'assets/css/header.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/header.css' ) )
+	);
 }
 add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
 
 /**
- * Registers front-end theme scripts.
+ * Loads block-specific stylesheets only on pages that render those blocks.
+ *
+ * Passing `path` allows WordPress to inline small block stylesheets directly into `<head>` instead
+ * of adding an extra HTTP request.
+ */
+function ks_origin_enqueue_block_styles() {
+	wp_enqueue_block_style(
+		'woocommerce/product-template',
+		array(
+			'handle' => 'ks-origin-product-card',
+			'src'    => get_theme_file_uri( 'assets/css/product-card.css' ),
+			'path'   => get_theme_file_path( 'assets/css/product-card.css' ),
+			'ver'    => filemtime( get_theme_file_path( 'assets/css/product-card.css' ) ),
+		)
+	);
+}
+add_action( 'init', 'ks_origin_enqueue_block_styles' );
+
+/**
+ * Defers interactive-only overlay stylesheets so they do not block initial page rendering.
+ *
+ * Mirrors Shopify KS Origin's `lazy-styles.css` pattern for elements that start `hidden` until
+ * triggered by the shopper (mobile menu, and upcoming cart and search drawers).
+ *
+ * @param string $html   Link tag HTML for the enqueued style.
+ * @param string $handle Registered stylesheet handle.
+ * @return string Modified link tag with `media="print"` + `onload` swap and `<noscript>` fallback.
+ */
+function ks_origin_defer_overlay_styles( $html, $handle ) {
+	$deferred_handles = array(
+		'ks-origin-mobile-menu',
+	);
+
+	if ( is_admin() || ! in_array( $handle, $deferred_handles, true ) ) {
+		return $html;
+	}
+
+	$deferred = str_replace(
+		array( "media='all'", 'media="all"' ),
+		array( "media='print' onload=\"this.media='all'\"", 'media="print" onload="this.media=\'all\'"' ),
+		$html
+	);
+
+	if ( $deferred === $html ) {
+		return $html;
+	}
+
+	return $deferred . '<noscript>' . $html . '</noscript>';
+}
+add_filter( 'style_loader_tag', 'ks_origin_defer_overlay_styles', 10, 2 );
+
+/**
+ * Registers front-end theme scripts and conditionally loaded styles.
  *
  * Registered on `init` because block templates render before `wp_enqueue_scripts` runs, and
- * render-time hooks enqueue each script only when its block/feature appears on the page.
+ * render-time hooks enqueue each asset only when its block/feature appears on the page.
  */
 function ks_origin_register_scripts() {
+	wp_register_style(
+		'ks-origin-mobile-menu',
+		get_theme_file_uri( 'assets/css/mobile-menu.css' ),
+		array( 'ks-origin-header' ),
+		filemtime( get_theme_file_path( 'assets/css/mobile-menu.css' ) )
+	);
+
 	wp_register_script(
 		'ks-origin-header-reveal',
 		get_theme_file_uri( 'assets/js/header-reveal.js' ),
@@ -566,6 +638,7 @@ function ks_origin_enhance_header_navigation( $block_content, $block, $instance 
 	}
 
 	$GLOBALS['ks_origin_mobile_menu_items'] = $items;
+	wp_enqueue_style( 'ks-origin-mobile-menu' );
 	wp_enqueue_script( 'ks-origin-mobile-menu' );
 
 	$toggle_button = sprintf(

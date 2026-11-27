@@ -1,0 +1,541 @@
+/*
+ * Header, announcement bar, branding, icon buttons, desktop navigation, dropdowns, and Mega menu
+ * styles owned by KS Origin.
+ */
+
+/*
+ * Stretched-link announcement bar: when a single link is present, stretch its hit target across
+ * the full bar (including padding) on the storefront without interfering with Site Editor clicks.
+ */
+.ks-announcement-bar {
+	position: relative;
+}
+
+body:not(.editor-styles-wrapper) .ks-announcement-bar a:only-of-type::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+body:not(.editor-styles-wrapper) .ks-announcement-bar a:only-of-type:focus-visible {
+	outline-color: transparent;
+}
+
+body:not(.editor-styles-wrapper) .ks-announcement-bar a:only-of-type:focus-visible::after {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+}
+
+/*
+ * Sticky header: core sticks a block only within its parent, and the header template part is
+ * exactly as tall as its content, so a sticky group inside it would never move. When the header
+ * contains a sticky group (Group block > Position > Sticky), stick the whole template part instead,
+ * announcement bar included, below the admin bar when it is shown.
+ */
+.wp-site-blocks > header:has(> .is-position-sticky) {
+	position: sticky;
+	top: var(--wp-admin--admin-bar--height, 0px);
+	z-index: 10;
+}
+
+/* Like core's sticky offset: at 600px and below the admin bar scrolls away with the page. */
+@media (width <= 600px) {
+	.wp-site-blocks > header:has(> .is-position-sticky) {
+		top: 0;
+	}
+}
+
+.wp-site-blocks > header > .is-position-sticky {
+	position: static;
+}
+
+/*
+ * Header reveal ("Hide on scroll down"): assets/js/header-reveal.js toggles `ks-header-hidden`.
+ * The extra offset also hides the header's bottom shadow. Only the hidden state sets a transform,
+ * because a transform would otherwise trap the fixed-position mobile menu inside the header.
+ */
+.wp-site-blocks > header:has(> .is-position-sticky.ks-header-reveal) {
+	transition: transform 300ms ease-out;
+}
+
+.wp-site-blocks > header.ks-header-hidden {
+	transform: translateY(calc(-100% - 0.5rem));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-site-blocks > header:has(> .is-position-sticky.ks-header-reveal) {
+		transition: none;
+	}
+}
+
+/*
+ * Header layout: logo, navigation and icons. Below 1200px a five-column grid puts the menu button
+ * and account icon on the left, the centered logo in the middle, and search and cart on the right
+ * (using `display: contents` on `.ks-header-icons` so no blocks are duplicated). From 1200px a
+ * three-column grid puts branding on the left, inline navigation in the center, and all icons on
+ * the right. The `.is-layout-flex` part outranks the flex layout rules that WordPress generates
+ * for the group block.
+ */
+@media (width < 1200px) {
+	/* Match Shopify KS Origin's tighter 0.75rem horizontal padding on mobile/tablet so outer icon buttons sit closer to the edges. */
+	body:not(.editor-styles-wrapper) .wp-site-blocks > header > .wp-block-group:has(> .ks-header-inner) {
+		padding-inline: 0.75rem;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner.is-layout-flex {
+		display: grid;
+		/* Equal `1fr` inner tracks keep the logo dead-center when Account or Search is removed,
+		   while `max-content` minimums prevent wide logos from collapsing into the icons. */
+		grid-template-columns: auto minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr) auto;
+		align-items: center;
+		gap: 0;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner > .wp-block-navigation {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__responsive-container-open {
+		padding: 0.5em;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__responsive-container-open svg {
+		width: 1.375em;
+		height: 1.375em;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner > .ks-site-branding {
+		grid-column: 3;
+		grid-row: 1;
+		justify-self: center;
+		justify-content: center;
+		min-width: 0;
+		max-width: 100%;
+		padding-inline: var(--wp--preset--spacing--10);
+		text-align: center;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner > .ks-header-icons {
+		display: contents;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-ks-origin-account-button {
+		grid-column: 2;
+		grid-row: 1;
+		justify-self: start;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-ks-origin-search-button {
+		grid-column: 4;
+		grid-row: 1;
+		justify-self: end;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-ks-origin-cart-button {
+		grid-column: 5;
+		grid-row: 1;
+		justify-self: end;
+	}
+}
+
+@media (width >= 1200px) {
+	.ks-header-inner.is-layout-flex {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+	}
+
+	.ks-header-inner > .wp-block-navigation {
+		justify-self: center;
+	}
+
+	.ks-header-inner > .ks-header-icons {
+		justify-self: end;
+	}
+}
+
+/*
+ * Header menu button below 1200px, like the Shopify reference. Core switches the Navigation block
+ * from its menu button to inline links at a fixed 600px, so undo that switch until 1200px.
+ */
+@media (600px <= width < 1200px) {
+	.ks-header-inner .wp-block-navigation__responsive-container-open:not(.always-shown) {
+		display: flex;
+	}
+
+	.ks-header-inner .wp-block-navigation__responsive-container:not(.hidden-by-default):not(.is-menu-open) {
+		display: none;
+	}
+}
+
+/*
+ * Header branding: show the site logo when one is set and fall back to the site title otherwise.
+ * The Site Logo block renders nothing without a logo, and its editor placeholder has no image.
+ */
+.ks-site-branding:has(.wp-block-site-logo img) .wp-block-site-title {
+	display: none;
+}
+
+.ks-site-branding .wp-block-site-logo {
+	min-width: 0;
+	max-width: 100%;
+}
+
+.ks-site-branding .wp-block-site-logo img {
+	max-width: 100%;
+	height: auto;
+}
+
+/*
+ * The Site Logo block sizes logos by width only, so a tall or square logo can make the mobile header
+ * too tall. Cap its height on small screens; object-fit keeps the merchant's width as the box and
+ * scales the image inside it, so wide logos below the cap are unaffected.
+ */
+@media (width < 600px) {
+	.ks-site-branding .wp-block-site-logo img {
+		max-height: 40px;
+		object-fit: contain;
+		object-position: center;
+	}
+}
+
+/*
+ * Header icon buttons (ks-origin/search-button, ks-origin/account-button, ks-origin/cart-button)
+ * and live cart count badge, matching Shopify KS Origin (22px / 1.375em icon inside 0.5em padding).
+ */
+.ks-header-icon-button {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.5em;
+	color: inherit;
+	line-height: 1;
+	text-decoration: none;
+}
+
+/* Override the global link hover/active opacity so only the icon dims, keeping badges crisp. */
+.ks-header-icon-button:hover,
+.ks-header-icon-button:active {
+	opacity: 1;
+}
+
+.ks-header-icon-button__icon {
+	display: block;
+	width: 1.375em;
+	height: 1.375em;
+	transition: opacity 0.2s ease;
+}
+
+.ks-header-icon-button:hover .ks-header-icon-button__icon {
+	opacity: 0.8;
+}
+
+.ks-header-icon-button:active .ks-header-icon-button__icon {
+	opacity: 0.6;
+}
+
+.ks-cart-count-badge {
+	position: absolute;
+	top: 0.25rem;
+	right: 0.125rem;
+	display: grid;
+	place-items: center;
+	min-width: 1.4em;
+	height: 1.4em;
+	padding: 0;
+	border-radius: 999px;
+	background-color: var(--wp--preset--color--accent);
+	color: var(--wp--preset--color--background);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.ks-cart-count-badge[hidden],
+.ks-cart-count-badge[data-ks-cart-count="0"] {
+	display: none;
+}
+
+/* Animate core's chevron flip when the submenu opens, like the Shopify reference (150ms). */
+.ks-header-inner .wp-block-navigation__submenu-icon svg {
+	transition: transform 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-header-inner .wp-block-navigation__submenu-icon svg {
+		transition: none;
+	}
+}
+
+/*
+ * Top-level header nav links use padding instead of flex gap for a larger click target, like the
+ * Shopify reference (0.3em 0.8em). On desktop, split the trailing padding across the link and
+ * submenu chevron button so both stay easy to click; core sizes the chevron svg via `inherit`
+ * from a fixed 0.6em button, so give the svg its own 0.6em size when expanding the button box.
+ */
+.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+	padding: 0.3em 0.8em;
+}
+
+@media (width >= 1200px) {
+	.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation-item__content {
+		padding-inline-end: 0.2em;
+	}
+
+	.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: auto;
+		height: auto;
+		margin-inline-start: 0;
+		padding: 0.3em 0.5em 0.3em 0.2em;
+	}
+
+	.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-icon svg {
+		width: 0.6em;
+		height: 0.6em;
+	}
+}
+
+/* Header menu: mark the current page's link with the accent color, like the Shopify reference. */
+.ks-header-inner .current-menu-item > .wp-block-navigation-item__content {
+	color: var(--wp--preset--color--accent);
+}
+
+/*
+ * Desktop header submenu animations and standard dropdown styling (non-Mega menu): smooth 200ms
+ * fade + slight vertical slide on open and close, matching Shopify KS Origin. Keeps closed panels
+ * at their real size with `pointer-events: none` and delayed `visibility` so the closing fade
+ * plays instead of core's instant 0x0 collapse.
+ */
+@media (width >= 1200px) {
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-container {
+		width: auto;
+		height: auto;
+		overflow: visible;
+		transform: translateY(-0.5rem);
+		pointer-events: none;
+		transition:
+			opacity 200ms ease-out,
+			transform 200ms ease-out,
+			visibility 0s linear 200ms;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child:not(.open-on-click):hover > .wp-block-navigation__submenu-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > [aria-expanded="true"] ~ .wp-block-navigation__submenu-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-container:focus-within {
+		z-index: 3;
+		transform: translateY(0);
+		pointer-events: auto;
+		transition:
+			opacity 200ms ease-out,
+			transform 200ms ease-out,
+			visibility 0s linear 0s;
+	}
+
+	/* Swap Mega menu panels immediately when moving directly between two Mega menus. */
+	body:not(.editor-styles-wrapper) .ks-header-inner.ks-megamenu-instant .wp-block-navigation__container > .wp-block-navigation-item.is-style-mega-menu > .wp-block-navigation__submenu-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner.ks-megamenu-instant .wp-block-navigation__container > .wp-block-navigation-item.is-style-mega-menu:not(.open-on-click):hover > .wp-block-navigation__submenu-container {
+		transition: none;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item:not(.is-style-mega-menu) > .wp-block-navigation__submenu-container {
+		min-width: 200px;
+		padding-block: var(--wp--preset--spacing--10);
+		border: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) 12%, transparent);
+		border-radius: 0.375rem;
+		background-color: var(--wp--preset--color--background);
+		box-shadow: var(--wp--preset--shadow--subtle);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-container {
+			transform: none;
+			transition: none;
+		}
+	}
+}
+
+/*
+ * Mega menu (Navigation Submenu > Styles > Mega menu), from 1200px where the navigation shows inline;
+ * below that, the mobile menu drawer handles navigation.
+ * The panel spans the header instead of the menu item, so the navigation's positioned wrappers
+ * are reset to static and the panel is placed against the header. Second-level items become
+ * column headings (or image cards) and their submenus stay open as link lists. Storefront only:
+ * in the editor, the submenu keeps core's dropdown so it stays easy to select and edit.
+ */
+@media (width >= 1200px) {
+	/* Anchor the panel to the header and keep it above the mega menu backdrop when not sticky. */
+	:where(.wp-site-blocks > header) {
+		position: relative;
+		z-index: 10;
+	}
+
+	/* Dim the page behind an open Mega menu, matching Shopify KS Origin's backdrop. */
+	body:not(.editor-styles-wrapper)::after {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: 9;
+		background-color: color-mix(in srgb, var(--wp--preset--color--foreground) 50%, transparent);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 200ms ease-out;
+	}
+
+	body:not(.editor-styles-wrapper):has(
+		.ks-header-inner .is-style-mega-menu:not(.open-on-click):hover,
+		.ks-header-inner .is-style-mega-menu > [aria-expanded="true"],
+		.ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container:focus-within
+	)::after {
+		opacity: 1;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		body:not(.editor-styles-wrapper)::after {
+			transition: none;
+		}
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation:has(.wp-block-navigation-item.is-style-mega-menu),
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation:has(.wp-block-navigation-item.is-style-mega-menu) .wp-block-navigation__responsive-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation:has(.wp-block-navigation-item.is-style-mega-menu) .wp-block-navigation__responsive-dialog,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu {
+		position: static;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu > .wp-block-navigation__submenu-container {
+		top: 100%;
+		right: 0;
+		left: 0;
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: flex-start;
+		gap: var(--wp--preset--spacing--40);
+		padding-block: var(--wp--preset--spacing--40);
+		padding-inline: max(var(--wp--style--root--padding-left), calc((100% - var(--wp--style--global--wide-size)) / 2));
+		border: 0;
+		background-color: var(--wp--preset--color--background);
+		box-shadow: var(--wp--preset--shadow--subtle);
+	}
+
+	/* Keeps the panel open while the pointer crosses the header's bottom padding. */
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu > .wp-block-navigation__submenu-container::before {
+		content: "";
+		position: absolute;
+		right: 0;
+		bottom: 100%;
+		left: 0;
+		height: 1.25rem;
+	}
+
+	/* Columns: grow evenly between 10rem and 18rem so 5-6 columns fill the row while 2-3 never stretch to 50%. */
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item {
+		flex: 1 1 10rem;
+		max-width: 18rem;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--wp--preset--spacing--10);
+	}
+
+	/* Core lets menu links grow; in a column that would push the link list to the bottom. */
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+		flex-grow: 0;
+		padding: 0;
+		font-weight: 600;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item > button.wp-block-navigation-item__content {
+		cursor: default;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container .wp-block-navigation__submenu-icon {
+		display: none;
+	}
+
+	/*
+	 * Column link lists stay open inside the panel. `inherit`, not `visible`: a visible child of the
+	 * closed (hidden) panel would stay reachable with Tab and by screen readers.
+	 */
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container {
+		position: static;
+		visibility: inherit;
+		overflow: visible;
+		width: auto;
+		min-width: 0;
+		height: auto;
+		padding: 0;
+		border: 0;
+		opacity: 1;
+		background: transparent;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container::before {
+		display: none;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+		padding: 0.375em 0;
+		font-weight: 400;
+	}
+
+	/* Level-2 Mega menu image cards (custom images, product categories, and products). */
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item > .ks-megamenu-image-link {
+		display: grid;
+		gap: 0.5em;
+		width: 100%;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:hover,
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:active {
+		opacity: 1;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image {
+		display: block;
+		overflow: hidden;
+		border-radius: 0.375rem;
+		background-color: var(--wp--preset--color--surface);
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image img {
+		display: block;
+		width: 100%;
+		height: auto;
+		object-fit: cover;
+		transition: opacity 200ms ease-out;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu.ks-megamenu-ratio-square .ks-megamenu-image {
+		aspect-ratio: 1 / 1;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu.ks-megamenu-ratio-landscape .ks-megamenu-image {
+		aspect-ratio: 4 / 3;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu.ks-megamenu-ratio-portrait .ks-megamenu-image {
+		aspect-ratio: 3 / 4;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu:is(.ks-megamenu-ratio-square, .ks-megamenu-ratio-landscape, .ks-megamenu-ratio-portrait) .ks-megamenu-image img {
+		height: 100%;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:hover .ks-megamenu-image img {
+		opacity: 0.85;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:active .ks-megamenu-image img {
+		opacity: 0.7;
+	}
+}
+
+/* Hide Mega menu card thumbnails below 1200px so non-desktop menus stay clean text lists. */
+.ks-megamenu-image {
+	display: none;
+}
