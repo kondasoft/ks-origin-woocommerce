@@ -128,6 +128,11 @@ body.admin-bar .wp-site-blocks {
 		padding: 0.5em;
 	}
 
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__responsive-container-open svg {
+		width: 1.375em;
+		height: 1.375em;
+	}
+
 	body:not(.editor-styles-wrapper) .ks-header-inner > .ks-site-branding {
 		grid-column: 3;
 		grid-row: 1;
@@ -209,20 +214,33 @@ body.admin-bar .wp-site-blocks {
 
 /*
  * Top-level header nav links use padding instead of flex gap for a larger click target, like the
- * Shopify reference (0.3em 0.8em). When a submenu chevron follows the link, split the trailing
- * padding across the link and chevron so both stay easy to click and evenly spaced.
+ * Shopify reference (0.3em 0.8em). On desktop, split the trailing padding across the link and
+ * submenu chevron button so both stay easy to click; core sizes the chevron svg via `inherit`
+ * from a fixed 0.6em button, so give the svg its own 0.6em size when expanding the button box.
  */
 .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
 	padding: 0.3em 0.8em;
 }
 
-.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation-item__content {
-	padding-inline-end: 0.2em;
-}
+@media (width >= 1200px) {
+	.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation-item__content {
+		padding-inline-end: 0.2em;
+	}
 
-.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-icon {
-	margin-inline-start: 0;
-	padding: 0.3em 0.8em 0.3em 0.2em;
+	.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: auto;
+		height: auto;
+		margin-inline-start: 0;
+		padding: 0.3em 0.5em 0.3em 0.2em;
+	}
+
+	.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-icon svg {
+		width: 0.6em;
+		height: 0.6em;
+	}
 }
 
 /* Header menu: mark the current page's link with the accent color, like the Shopify reference. */
@@ -325,8 +343,8 @@ body.admin-bar .wp-site-blocks {
 }
 
 /*
- * Header icon buttons (ks-origin/search-button, ks-origin/cart-button) and live cart count badge,
- * matching Shopify KS Origin's icon hit target (1.5em icon inside 0.5em padding).
+ * Header icon buttons (ks-origin/search-button, ks-origin/account-button, ks-origin/cart-button)
+ * and live cart count badge, matching Shopify KS Origin (22px / 1.375em icon inside 0.5em padding).
  */
 .ks-header-icon-button {
 	position: relative;
@@ -347,8 +365,8 @@ body.admin-bar .wp-site-blocks {
 
 .ks-header-icon-button__icon {
 	display: block;
-	width: 1.5em;
-	height: 1.5em;
+	width: 1.375em;
+	height: 1.375em;
 	transition: opacity 0.2s ease;
 }
 
