@@ -49,14 +49,14 @@
 		"spacing": {
 			"defaultSpacingSizes": false,
 			"spacingSizes": [
-				{ "slug": "10", "name": "1", "size": "0.5rem" },
-				{ "slug": "20", "name": "2", "size": "1rem" },
-				{ "slug": "30", "name": "3", "size": "1.5rem" },
-				{ "slug": "40", "name": "4", "size": "2rem" },
-				{ "slug": "50", "name": "5", "size": "3rem" },
-				{ "slug": "60", "name": "6", "size": "4rem" },
-				{ "slug": "70", "name": "7", "size": "5rem" },
-				{ "slug": "80", "name": "8", "size": "6rem" }
+				{ "slug": "10", "name": "1", "size": "calc(0.5rem * var(--ks-spacing-scale, 1))" },
+				{ "slug": "20", "name": "2", "size": "calc(1rem * var(--ks-spacing-scale, 1))" },
+				{ "slug": "30", "name": "3", "size": "calc(1.5rem * var(--ks-spacing-scale, 1))" },
+				{ "slug": "40", "name": "4", "size": "calc(2rem * var(--ks-spacing-scale, 1))" },
+				{ "slug": "50", "name": "5", "size": "calc(3rem * var(--ks-spacing-scale, 1))" },
+				{ "slug": "60", "name": "6", "size": "calc(4rem * var(--ks-spacing-scale, 1))" },
+				{ "slug": "70", "name": "7", "size": "calc(5rem * var(--ks-spacing-scale, 1))" },
+				{ "slug": "80", "name": "8", "size": "calc(6rem * var(--ks-spacing-scale, 1))" }
 			]
 		},
 		"typography": {
@@ -277,9 +277,9 @@
 			"blockGap": "var:preset|spacing|30",
 			"padding": {
 				"top": "0px",
-				"right": "var:preset|spacing|20",
+				"right": "1rem",
 				"bottom": "0px",
-				"left": "var:preset|spacing|20"
+				"left": "1rem"
 			}
 		},
 		"typography": {
