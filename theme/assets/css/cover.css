@@ -4,6 +4,14 @@
 
 
 /*
+	Keep the optional mobile-image <picture> wrapper transparent to Cover's absolute positioning.
+*/
+.wp-block-cover > .ks-cover-picture {
+	display: contents;
+}
+
+
+/*
 	Overlay fade-in on paint for image-backed covers.
 */
 @keyframes ks-cover-overlay-fade {
@@ -12,12 +20,12 @@
 	}
 }
 
-.wp-block-cover:has(> .wp-block-cover__image-background) .wp-block-cover__background.has-background-dim {
+.wp-block-cover:has(> .wp-block-cover__image-background, > .ks-cover-picture > .wp-block-cover__image-background) .wp-block-cover__background.has-background-dim {
 	animation: ks-cover-overlay-fade 500ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.wp-block-cover:has(> .wp-block-cover__image-background) .wp-block-cover__background.has-background-dim {
+	.wp-block-cover:has(> .wp-block-cover__image-background, > .ks-cover-picture > .wp-block-cover__image-background) .wp-block-cover__background.has-background-dim {
 		animation: none;
 	}
 }
