@@ -24,19 +24,8 @@ The terminal shows startup messages and errors. Startup messages, errors, and
 the project folder.
 
 Open [the store](http://localhost:8083) or [WordPress admin](http://localhost:8083/wp-admin/).
+When on Wi-Fi, `start.sh` also prints a `Network` URL (e.g. `http://<lan-ip>:8083`) for testing on a phone on the same network.
 Use the WordPress test login from `../../local-platforms/credentials.env`.
-
-### CSS live updates
-
-With `npm run dev` running, open a second terminal in the project folder and run:
-
-```sh
-npm install
-npm run watch:css
-```
-
-Open the [live CSS preview](http://127.0.0.1:3000/). Saving a CSS file in
-`theme/` updates the preview. Refresh manually after PHP or template edits.
 
 ## Packaging the theme
 
