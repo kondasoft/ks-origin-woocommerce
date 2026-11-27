@@ -249,6 +249,59 @@ body.admin-bar .wp-site-blocks {
 }
 
 /*
+ * Desktop header submenu animations and standard dropdown styling (non-Mega menu): smooth 200ms
+ * fade + slight vertical slide on open and close, matching Shopify KS Origin. Keeps closed panels
+ * at their real size with `pointer-events: none` and delayed `visibility` so the closing fade
+ * plays instead of core's instant 0x0 collapse.
+ */
+@media (width >= 1200px) {
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-container {
+		width: auto;
+		height: auto;
+		overflow: visible;
+		transform: translateY(-0.5rem);
+		pointer-events: none;
+		transition:
+			opacity 200ms ease-out,
+			transform 200ms ease-out,
+			visibility 0s linear 200ms;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child:not(.open-on-click):is(:hover, :focus-within) > .wp-block-navigation__submenu-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > [aria-expanded="true"] ~ .wp-block-navigation__submenu-container {
+		z-index: 3;
+		transform: translateY(0);
+		pointer-events: auto;
+		transition:
+			opacity 200ms ease-out,
+			transform 200ms ease-out,
+			visibility 0s linear 0s;
+	}
+
+	/* Swap Mega menu panels immediately when moving directly between two Mega menus. */
+	body:not(.editor-styles-wrapper) .ks-header-inner.ks-megamenu-instant .wp-block-navigation__container > .wp-block-navigation-item.is-style-mega-menu > .wp-block-navigation__submenu-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner.ks-megamenu-instant .wp-block-navigation__container > .wp-block-navigation-item.is-style-mega-menu:not(.open-on-click):is(:hover, :focus-within) > .wp-block-navigation__submenu-container {
+		transition: none;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item:not(.is-style-mega-menu) > .wp-block-navigation__submenu-container {
+		min-width: 200px;
+		padding-block: var(--wp--preset--spacing--10);
+		border: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) 12%, transparent);
+		border-radius: 0.375rem;
+		background-color: var(--wp--preset--color--background);
+		box-shadow: var(--wp--preset--shadow--subtle);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-container {
+			transform: none;
+			transition: none;
+		}
+	}
+}
+
+/*
  * Mega menu (Navigation Submenu > Styles > Mega menu), from 1200px where the navigation shows inline;
  * below that, the menu button's overlay lists the links.
  * The panel spans the header instead of the menu item, so the navigation's positioned wrappers
@@ -257,9 +310,35 @@ body.admin-bar .wp-site-blocks {
  * the submenu keeps core's dropdown so it stays easy to select and edit.
  */
 @media (width >= 1200px) {
-	/* Anchor the panel to the header when it is not sticky; :where() keeps the sticky rule in charge. */
+	/* Anchor the panel to the header and keep it above the mega menu backdrop when not sticky. */
 	:where(.wp-site-blocks > header) {
 		position: relative;
+		z-index: 10;
+	}
+
+	/* Dim the page behind an open Mega menu, matching Shopify KS Origin's backdrop. */
+	body:not(.editor-styles-wrapper)::after {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: 9;
+		background-color: color-mix(in srgb, var(--wp--preset--color--foreground) 50%, transparent);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 200ms ease-out;
+	}
+
+	body:not(.editor-styles-wrapper):has(
+		.ks-header-inner .is-style-mega-menu:not(.open-on-click):is(:hover, :focus-within),
+		.ks-header-inner .is-style-mega-menu > [aria-expanded="true"]
+	)::after {
+		opacity: 1;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		body:not(.editor-styles-wrapper)::after {
+			transition: none;
+		}
 	}
 
 	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation:has(.wp-block-navigation-item.is-style-mega-menu),
@@ -342,7 +421,7 @@ body.admin-bar .wp-site-blocks {
 	}
 
 	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
-		padding: 0.25em 0;
+		padding: 0.375em 0;
 		font-weight: 400;
 	}
 

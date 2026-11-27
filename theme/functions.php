@@ -22,10 +22,10 @@ function ks_origin_enqueue_styles() {
 add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
 
 /**
- * Registers the header reveal script.
+ * Registers front-end theme scripts.
  *
  * Registered on `init` because block templates render before `wp_enqueue_scripts` runs, and
- * ks_origin_enqueue_header_reveal() enqueues it while the header renders.
+ * render-time hooks enqueue each script only when its block/feature appears on the page.
  */
 function ks_origin_register_scripts() {
 	wp_register_script(
@@ -33,6 +33,17 @@ function ks_origin_register_scripts() {
 		get_theme_file_uri( 'assets/js/header-reveal.js' ),
 		array(),
 		filemtime( get_theme_file_path( 'assets/js/header-reveal.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-megamenu',
+		get_theme_file_uri( 'assets/js/megamenu.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/megamenu.js' ) ),
 		array(
 			'in_footer' => true,
 			'strategy'  => 'defer',
@@ -392,16 +403,18 @@ add_action( 'init', 'ks_origin_register_block_styles' );
  * @return array Modified block context.
  */
 function ks_origin_megamenu_link_context( $context, $parsed_block, $parent_block ) {
-	if ( 'core/navigation-link' !== ( $parsed_block['blockName'] ?? '' ) || ! empty( $parsed_block['innerBlocks'] ) ) {
-		return $context;
-	}
-
 	if ( ! $parent_block || 'core/navigation-submenu' !== $parent_block->name ) {
 		return $context;
 	}
 
 	$class_names = explode( ' ', $parent_block->attributes['className'] ?? '' );
-	if ( in_array( 'is-style-mega-menu', $class_names, true ) ) {
+	if ( ! in_array( 'is-style-mega-menu', $class_names, true ) ) {
+		return $context;
+	}
+
+	wp_enqueue_script( 'ks-origin-megamenu' );
+
+	if ( 'core/navigation-link' === ( $parsed_block['blockName'] ?? '' ) && empty( $parsed_block['innerBlocks'] ) ) {
 		$context['ksOriginMegaMenuCard'] = true;
 	}
 
