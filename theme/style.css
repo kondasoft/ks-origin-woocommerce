@@ -273,8 +273,11 @@ body.admin-bar .wp-site-blocks {
 		top: 100%;
 		right: 0;
 		left: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: flex-start;
 		gap: var(--wp--preset--spacing--40);
 		padding-block: var(--wp--preset--spacing--40);
 		padding-inline: max(var(--wp--style--root--padding-left), calc((100% - var(--wp--style--global--wide-size)) / 2));
@@ -293,8 +296,10 @@ body.admin-bar .wp-site-blocks {
 		height: 1.25rem;
 	}
 
-	/* Columns: a heading (link, or label when the item has no URL) above its links. */
+	/* Columns: grow evenly between 10rem and 18rem so 5-6 columns fill the row while 2-3 never stretch to 50%. */
 	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item {
+		flex: 1 1 10rem;
+		max-width: 18rem;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: var(--wp--preset--spacing--10);
@@ -340,6 +345,97 @@ body.admin-bar .wp-site-blocks {
 		padding: 0.25em 0;
 		font-weight: 400;
 	}
+
+	/* Level-2 Mega menu image cards (product categories and products with a featured image). */
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item > .ks-megamenu-image-link {
+		display: grid;
+		gap: 0.75em;
+		width: 100%;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:hover,
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:active {
+		opacity: 1;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image {
+		display: block;
+		overflow: hidden;
+		border-radius: 0.375rem;
+		background-color: var(--wp--preset--color--surface);
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image img {
+		display: block;
+		width: 100%;
+		height: auto;
+		object-fit: cover;
+		transition: opacity 200ms ease-out;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu.ks-megamenu-ratio-square .ks-megamenu-image {
+		aspect-ratio: 1 / 1;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu.ks-megamenu-ratio-landscape .ks-megamenu-image {
+		aspect-ratio: 4 / 3;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu.ks-megamenu-ratio-portrait .ks-megamenu-image {
+		aspect-ratio: 3 / 4;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu:is(.ks-megamenu-ratio-square, .ks-megamenu-ratio-landscape, .ks-megamenu-ratio-portrait) .ks-megamenu-image img {
+		height: 100%;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:hover .ks-megamenu-image img {
+		opacity: 0.85;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:active .ks-megamenu-image img {
+		opacity: 0.7;
+	}
+
+	/* Level-2 Mega menu image cards (product categories and products with a featured image). */
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item > .ks-megamenu-image-link {
+		display: grid;
+		gap: 0.5em;
+		width: 100%;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:hover,
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:active {
+		opacity: 1;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image {
+		display: block;
+		overflow: hidden;
+		border-radius: 0.375rem;
+		background-color: var(--wp--preset--color--surface);
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image img {
+		display: block;
+		width: 100%;
+		height: auto;
+		object-fit: cover;
+		transition: opacity 200ms ease-out;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:hover .ks-megamenu-image img {
+		opacity: 0.85;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:active .ks-megamenu-image img {
+		opacity: 0.7;
+	}
+}
+
+/* Hide Mega menu card thumbnails below 1200px so the mobile overlay stays a clean text list. */
+.ks-megamenu-image {
+	display: none;
 }
 
 /*
