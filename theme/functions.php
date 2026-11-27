@@ -49,6 +49,16 @@ add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
  */
 function ks_origin_enqueue_block_styles() {
 	wp_enqueue_block_style(
+		'core/cover',
+		array(
+			'handle' => 'ks-origin-cover',
+			'src'    => get_theme_file_uri( 'assets/css/cover.css' ),
+			'path'   => get_theme_file_path( 'assets/css/cover.css' ),
+			'ver'    => filemtime( get_theme_file_path( 'assets/css/cover.css' ) ),
+		)
+	);
+
+	wp_enqueue_block_style(
 		'woocommerce/product-template',
 		array(
 			'handle' => 'ks-origin-product-card',

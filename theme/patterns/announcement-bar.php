@@ -39,12 +39,13 @@
 		"align": "center",
 		"style": {
 			"typography": {
+				"letterSpacing": "0.03em",
 				"lineHeight": "1.2"
 			}
 		},
 		"fontSize": "small"
 	} -->
-	<p class="has-text-align-center has-small-font-size" style="line-height: 1.2"><?php esc_html_e( 'Announce something important here', 'ks-origin' ); ?></p>
+	<p class="has-text-align-center has-small-font-size" style="letter-spacing:0.03em;line-height:1.2"><?php esc_html_e( 'Announce something important here', 'ks-origin' ); ?></p>
 	<!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->

@@ -15,7 +15,7 @@
 				{
 					"slug": "foreground",
 					"name": "Text",
-					"color": "#1a1a1a"
+					"color": "#0a0a0a"
 				},
 				{
 					"slug": "surface",
@@ -139,6 +139,7 @@
 	"styles": {
 		"blocks": {
 			"core/button": {
+				"css": "min-width: 10rem;",
 				"variations": {
 					"outline": {
 						"border": {
@@ -167,6 +168,11 @@
 							}
 						}
 					}
+				}
+			},
+			"core/buttons": {
+				"spacing": {
+					"blockGap": "var:preset|spacing|20"
 				}
 			},
 			"core/navigation": {
@@ -226,7 +232,7 @@
 					"background": "var:preset|color|accent",
 					"text": "var:preset|color|background"
 				},
-				"css": "transition: opacity 200ms ease-out; &:hover { opacity: 0.85; } &:active { opacity: 0.7; } &.has-foreground-background-color:focus-visible { outline-color: var(--wp--preset--color--foreground); }",
+				"css": "transition: opacity 200ms ease-out; &:hover { opacity: 0.85; } &:active { opacity: 0.7; } &.has-foreground-background-color:focus-visible { outline-color: var(--wp--preset--color--foreground); } &.has-background-background-color:focus-visible { outline-color: var(--wp--preset--color--background); }",
 				"spacing": {
 					"padding": {
 						"top": "0.625rem",

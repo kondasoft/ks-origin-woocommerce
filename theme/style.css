@@ -66,8 +66,17 @@ body.admin-bar .wp-site-blocks {
 }
 
 /* Give main content regions default vertical breathing room across WordPress and WooCommerce templates. */
+.wp-site-blocks > main {
+	margin-block-start: 0;
+}
+
 :where(.wp-site-blocks main) {
 	padding-block: var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
+}
+
+/* Let full-bleed opening sections (such as the storefront hero) sit flush beneath the header. */
+:where(.wp-site-blocks main:has(> .alignfull:first-child)) {
+	padding-top: 0;
 }
 
 /* Fill the space between the header and footer (or the whole viewport) and center the coming soon message vertically. */

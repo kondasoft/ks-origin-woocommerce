@@ -1,0 +1,22 @@
+/**
+ * Cover block enhancements.
+ *
+ * Fades the cover overlay in smoothly on paint for image-backed covers,
+ * mirroring Shopify KS Origin's hero overlay reveal.
+ */
+
+@keyframes ks-cover-overlay-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+.wp-block-cover:has(> .wp-block-cover__image-background) .wp-block-cover__background.has-background-dim {
+	animation: ks-cover-overlay-fade 500ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-cover:has(> .wp-block-cover__image-background) .wp-block-cover__background.has-background-dim {
+		animation: none;
+	}
+}
