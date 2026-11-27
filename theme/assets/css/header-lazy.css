@@ -1,0 +1,443 @@
+/*
+ * Non-critical header overlay styles owned by KS Origin, loaded asynchronously (`media="print"`
+ * swapped to `all` on load) because none of these elements are visible on initial paint:
+ * - Mobile drill-down navigation drawer (< 1200px)
+ * - Desktop dropdown panels and open/close transitions (>= 1200px)
+ * - Desktop Mega menu panel, backdrop, columns, and image cards (>= 1200px)
+ */
+
+/*
+ * Mobile menu (< 1200px), modeled after Shopify KS Origin:
+ * - Header stays visible at the top (`z-index: 20` while open) and the 3-line menu button morphs
+ *   into an `X` close icon in place via `aria-expanded="true"`.
+ * - Full-height panel opens directly below the header (`--ks-mobile-menu-top`, `z-index: 21`) with
+ *   horizontal slide-in drill-down submenus and `<- Title` back buttons.
+ */
+body[data-ks-mobile-menu-open="true"] .wp-site-blocks > header {
+	position: relative;
+	z-index: 20;
+}
+
+body[data-ks-mobile-menu-open="true"] .wp-site-blocks > header:has(> .is-position-sticky) {
+	position: sticky;
+	z-index: 20;
+}
+
+@media (width < 1200px) {
+	.ks-mobile-menu-button .ks-mobile-menu-icon line {
+		opacity: 1;
+		transform: rotate(0) translateY(0) translateX(0);
+		transition:
+			transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 140ms ease-out;
+	}
+
+	.ks-mobile-menu-button[aria-expanded="true"] .ks-mobile-menu-icon line:nth-child(1) {
+		transform: rotate(45deg) translate(6px, -12px);
+	}
+
+	.ks-mobile-menu-button[aria-expanded="true"] .ks-mobile-menu-icon line:nth-child(2) {
+		opacity: 0;
+	}
+
+	.ks-mobile-menu-button[aria-expanded="true"] .ks-mobile-menu-icon line:nth-child(3) {
+		transform: rotate(-45deg) translate(-12px, 0);
+	}
+}
+
+.ks-mobile-menu {
+	--ks-mobile-menu-open-duration: 300ms;
+	--ks-mobile-menu-close-duration: 200ms;
+	--ks-mobile-menu-open-easing: cubic-bezier(0.22, 1, 0.36, 1);
+	--ks-mobile-menu-close-easing: cubic-bezier(0.4, 0, 1, 1);
+	display: block;
+}
+
+.ks-mobile-menu-panel[hidden],
+.ks-mobile-menu-backdrop[hidden],
+.ks-mobile-menu-submenu[hidden] {
+	display: none;
+}
+
+.ks-mobile-menu-backdrop {
+	position: fixed;
+	top: var(--ks-mobile-menu-top, 0px);
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 14;
+	background-color: color-mix(in srgb, var(--wp--preset--color--foreground) 50%, transparent);
+	opacity: 0;
+	transition: opacity var(--ks-mobile-menu-close-duration) ease-out;
+}
+
+.ks-mobile-menu[data-open="true"] .ks-mobile-menu-backdrop {
+	opacity: 1;
+	transition-duration: var(--ks-mobile-menu-open-duration);
+}
+
+.ks-mobile-menu-panel {
+	position: fixed;
+	top: var(--ks-mobile-menu-top, 0px);
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 21;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	background-color: var(--wp--preset--color--background);
+	color: var(--wp--preset--color--foreground);
+	border-top: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) 12%, transparent);
+	transform: translateY(100%);
+	transition: transform var(--ks-mobile-menu-close-duration) var(--ks-mobile-menu-close-easing);
+	will-change: transform;
+}
+
+.ks-mobile-menu[data-open="true"] .ks-mobile-menu-panel {
+	transform: none;
+	transition-duration: var(--ks-mobile-menu-open-duration);
+	transition-timing-function: var(--ks-mobile-menu-open-easing);
+}
+
+.ks-mobile-menu-body {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	padding: 0.75rem var(--wp--style--root--padding-left, 1rem);
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+.ks-mobile-menu-list,
+.ks-mobile-menu-submenu {
+	max-width: 50rem;
+	margin: 0 auto;
+	padding: 0;
+	list-style: none;
+}
+
+.ks-mobile-menu-link {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5em;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 0.85em 0;
+	border: 0;
+	border-bottom: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) 12%, transparent);
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-weight: 500;
+	line-height: 1.3;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.ks-mobile-menu-link:hover {
+	opacity: 0.8;
+}
+
+.ks-mobile-menu-link.is-active {
+	color: var(--wp--preset--color--accent);
+}
+
+.ks-mobile-menu-link:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+.ks-mobile-menu-arrow {
+	flex-shrink: 0;
+}
+
+.ks-mobile-menu-submenu {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	box-sizing: border-box;
+	max-width: none;
+	padding: 0.75rem var(--wp--style--root--padding-left, 1rem);
+	overflow-y: auto;
+	background-color: var(--wp--preset--color--background);
+}
+
+.ks-mobile-menu-submenu > li {
+	max-width: 50rem;
+	margin-inline: auto;
+}
+
+.ks-mobile-menu-body:has(> .ks-mobile-menu-list > li > .ks-mobile-menu-submenu:not([hidden])),
+.ks-mobile-menu-submenu:has(> li > .ks-mobile-menu-submenu:not([hidden])) {
+	overflow-y: hidden;
+}
+
+.ks-mobile-menu-submenu:not([hidden]) {
+	animation: ks-mobile-submenu-in 300ms var(--ks-mobile-menu-open-easing) both;
+}
+
+@keyframes ks-mobile-submenu-in {
+	from {
+		transform: translateX(100%);
+	}
+
+	to {
+		transform: none;
+	}
+}
+
+.ks-mobile-menu-back {
+	justify-content: center;
+	margin-bottom: 0.25em;
+	border-bottom: 0;
+	border-radius: 0.375rem;
+	background-color: var(--wp--preset--color--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-mobile-menu-button .ks-mobile-menu-icon line,
+	.ks-mobile-menu-panel,
+	.ks-mobile-menu-backdrop {
+		transition: none;
+	}
+
+	.ks-mobile-menu-submenu:not([hidden]) {
+		animation: none;
+	}
+}
+
+/*
+ * Desktop header submenu animations and standard dropdown styling (non-Mega menu): smooth 200ms
+ * fade + slight vertical slide on open and close, matching Shopify KS Origin. Keeps closed panels
+ * at their real size with `pointer-events: none` and delayed `visibility` so the closing fade
+ * plays instead of core's instant 0x0 collapse.
+ */
+@media (width >= 1200px) {
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-container {
+		width: auto;
+		height: auto;
+		overflow: visible;
+		transform: translateY(-0.5rem);
+		pointer-events: none;
+		transition:
+			opacity 200ms ease-out,
+			transform 200ms ease-out,
+			visibility 0s linear 200ms;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child:not(.open-on-click):hover > .wp-block-navigation__submenu-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > [aria-expanded="true"] ~ .wp-block-navigation__submenu-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-container:focus-within {
+		z-index: 3;
+		transform: translateY(0);
+		pointer-events: auto;
+		transition:
+			opacity 200ms ease-out,
+			transform 200ms ease-out,
+			visibility 0s linear 0s;
+	}
+
+	/* Swap Mega menu panels immediately when moving directly between two Mega menus. */
+	body:not(.editor-styles-wrapper) .ks-header-inner.ks-megamenu-instant .wp-block-navigation__container > .wp-block-navigation-item.is-style-mega-menu > .wp-block-navigation__submenu-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner.ks-megamenu-instant .wp-block-navigation__container > .wp-block-navigation-item.is-style-mega-menu:not(.open-on-click):hover > .wp-block-navigation__submenu-container {
+		transition: none;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item:not(.is-style-mega-menu) > .wp-block-navigation__submenu-container {
+		min-width: 200px;
+		padding-block: var(--wp--preset--spacing--10);
+		border: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) 12%, transparent);
+		border-radius: 0.375rem;
+		background-color: var(--wp--preset--color--background);
+		box-shadow: var(--wp--preset--shadow--subtle);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-container {
+			transform: none;
+			transition: none;
+		}
+	}
+}
+
+/*
+ * Mega menu (Navigation Submenu > Styles > Mega menu), from 1200px where the navigation shows inline;
+ * below that, the mobile menu drawer handles navigation.
+ * The panel spans the header instead of the menu item, so the navigation's positioned wrappers
+ * are reset to static and the panel is placed against the header. Second-level items become
+ * column headings (or image cards) and their submenus stay open as link lists. Storefront only:
+ * in the editor, the submenu keeps core's dropdown so it stays easy to select and edit.
+ */
+@media (width >= 1200px) {
+	/* Anchor the panel to the header and keep it above the mega menu backdrop when not sticky. */
+	:where(.wp-site-blocks > header) {
+		position: relative;
+		z-index: 10;
+	}
+
+	/* Dim the page behind an open Mega menu, matching Shopify KS Origin's backdrop. */
+	body:not(.editor-styles-wrapper)::after {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: 9;
+		background-color: color-mix(in srgb, var(--wp--preset--color--foreground) 50%, transparent);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 200ms ease-out;
+	}
+
+	body:not(.editor-styles-wrapper):has(
+		.ks-header-inner .is-style-mega-menu:not(.open-on-click):hover,
+		.ks-header-inner .is-style-mega-menu > [aria-expanded="true"],
+		.ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container:focus-within
+	)::after {
+		opacity: 1;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		body:not(.editor-styles-wrapper)::after {
+			transition: none;
+		}
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation:has(.wp-block-navigation-item.is-style-mega-menu),
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation:has(.wp-block-navigation-item.is-style-mega-menu) .wp-block-navigation__responsive-container,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation:has(.wp-block-navigation-item.is-style-mega-menu) .wp-block-navigation__responsive-dialog,
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu {
+		position: static;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu > .wp-block-navigation__submenu-container {
+		top: 100%;
+		right: 0;
+		left: 0;
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: flex-start;
+		gap: var(--wp--preset--spacing--40);
+		padding-block: var(--wp--preset--spacing--40);
+		padding-inline: max(var(--wp--style--root--padding-left), calc((100% - var(--wp--style--global--wide-size)) / 2));
+		border: 0;
+		background-color: var(--wp--preset--color--background);
+		box-shadow: var(--wp--preset--shadow--subtle);
+	}
+
+	/* Keeps the panel open while the pointer crosses the header's bottom padding. */
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu > .wp-block-navigation__submenu-container::before {
+		content: "";
+		position: absolute;
+		right: 0;
+		bottom: 100%;
+		left: 0;
+		height: 1.25rem;
+	}
+
+	/* Columns: grow evenly between 10rem and 18rem so 5-6 columns fill the row while 2-3 never stretch to 50%. */
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item {
+		flex: 1 1 10rem;
+		max-width: 18rem;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--wp--preset--spacing--10);
+	}
+
+	/* Core lets menu links grow; in a column that would push the link list to the bottom. */
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+		flex-grow: 0;
+		padding: 0;
+		font-weight: 600;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item > button.wp-block-navigation-item__content {
+		cursor: default;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container .wp-block-navigation__submenu-icon {
+		display: none;
+	}
+
+	/*
+	 * Column link lists stay open inside the panel. `inherit`, not `visible`: a visible child of the
+	 * closed (hidden) panel would stay reachable with Tab and by screen readers.
+	 */
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container {
+		position: static;
+		visibility: inherit;
+		overflow: visible;
+		width: auto;
+		min-width: 0;
+		height: auto;
+		padding: 0;
+		border: 0;
+		opacity: 1;
+		background: transparent;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container::before {
+		display: none;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation-item.is-style-mega-menu .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+		padding: 0.375em 0;
+		font-weight: 400;
+	}
+
+	/* Level-2 Mega menu image cards (custom images, product categories, and products). */
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu > .wp-block-navigation__submenu-container > .wp-block-navigation-item > .ks-megamenu-image-link {
+		display: grid;
+		gap: 0.5em;
+		width: 100%;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:hover,
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:active {
+		opacity: 1;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image {
+		display: block;
+		overflow: hidden;
+		border-radius: 0.375rem;
+		background-color: var(--wp--preset--color--surface);
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image img {
+		display: block;
+		width: 100%;
+		height: auto;
+		object-fit: cover;
+		transition: opacity 200ms ease-out;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu.ks-megamenu-ratio-square .ks-megamenu-image {
+		aspect-ratio: 1 / 1;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu.ks-megamenu-ratio-landscape .ks-megamenu-image {
+		aspect-ratio: 4 / 3;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu.ks-megamenu-ratio-portrait .ks-megamenu-image {
+		aspect-ratio: 3 / 4;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu:is(.ks-megamenu-ratio-square, .ks-megamenu-ratio-landscape, .ks-megamenu-ratio-portrait) .ks-megamenu-image img {
+		height: 100%;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:hover .ks-megamenu-image img {
+		opacity: 0.85;
+	}
+
+	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image-link:active .ks-megamenu-image img {
+		opacity: 0.7;
+	}
+}

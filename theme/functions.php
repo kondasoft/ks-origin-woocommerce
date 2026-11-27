@@ -31,6 +31,13 @@ function ks_origin_enqueue_styles() {
 		array( 'ks-origin' ),
 		filemtime( get_theme_file_path( 'assets/css/header.css' ) )
 	);
+
+	wp_enqueue_style(
+		'ks-origin-header-lazy',
+		get_theme_file_uri( 'assets/css/header-lazy.css' ),
+		array( 'ks-origin-header' ),
+		filemtime( get_theme_file_path( 'assets/css/header-lazy.css' ) )
+	);
 }
 add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
 
@@ -65,7 +72,7 @@ add_action( 'init', 'ks_origin_enqueue_block_styles' );
  */
 function ks_origin_defer_overlay_styles( $html, $handle ) {
 	$deferred_handles = array(
-		'ks-origin-mobile-menu',
+		'ks-origin-header-lazy',
 	);
 
 	if ( is_admin() || ! in_array( $handle, $deferred_handles, true ) ) {
@@ -87,19 +94,12 @@ function ks_origin_defer_overlay_styles( $html, $handle ) {
 add_filter( 'style_loader_tag', 'ks_origin_defer_overlay_styles', 10, 2 );
 
 /**
- * Registers front-end theme scripts and conditionally loaded styles.
+ * Registers front-end theme scripts.
  *
  * Registered on `init` because block templates render before `wp_enqueue_scripts` runs, and
- * render-time hooks enqueue each asset only when its block/feature appears on the page.
+ * render-time hooks enqueue each script only when its block/feature appears on the page.
  */
 function ks_origin_register_scripts() {
-	wp_register_style(
-		'ks-origin-mobile-menu',
-		get_theme_file_uri( 'assets/css/mobile-menu.css' ),
-		array( 'ks-origin-header' ),
-		filemtime( get_theme_file_path( 'assets/css/mobile-menu.css' ) )
-	);
-
 	wp_register_script(
 		'ks-origin-header-reveal',
 		get_theme_file_uri( 'assets/js/header-reveal.js' ),
@@ -638,7 +638,6 @@ function ks_origin_enhance_header_navigation( $block_content, $block, $instance 
 	}
 
 	$GLOBALS['ks_origin_mobile_menu_items'] = $items;
-	wp_enqueue_style( 'ks-origin-mobile-menu' );
 	wp_enqueue_script( 'ks-origin-mobile-menu' );
 
 	$toggle_button = sprintf(
