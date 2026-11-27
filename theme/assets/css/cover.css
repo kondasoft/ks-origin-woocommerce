@@ -1,10 +1,11 @@
 /**
- * Cover block enhancements.
- *
- * Fades the cover overlay in smoothly on paint for image-backed covers,
- * mirroring Shopify KS Origin's hero overlay reveal.
+ * Cover block styles owned by KS Origin.
  */
 
+
+/*
+	Overlay fade-in on paint for image-backed covers.
+*/
 @keyframes ks-cover-overlay-fade {
 	from {
 		opacity: 0;
@@ -18,5 +19,63 @@
 @media (prefers-reduced-motion: reduce) {
 	.wp-block-cover:has(> .wp-block-cover__image-background) .wp-block-cover__background.has-background-dim {
 		animation: none;
+	}
+}
+
+
+/*
+	Desktop alignment overrides from the Cover block's Responsive panel.
+	Bounds the inner container to the wide layout width (1440px) while keeping
+	content constrained to the narrow content width (720px), matching Shopify KS Origin.
+*/
+@media (width >= 1200px) {
+	.wp-block-cover:is(.ks-desktop-align-left, .ks-desktop-align-center, .ks-desktop-align-right) .wp-block-cover__inner-container {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: calc(var(--wp--style--global--wide-size) + var(--wp--style--root--padding-left) + var(--wp--style--root--padding-right));
+		margin-inline: auto;
+	}
+
+	/* Core's .is-layout-constrained centers children with `!important`, so match it here. */
+	.wp-block-cover.ks-desktop-align-left .wp-block-cover__inner-container > :where(:not(.alignleft):not(.alignright):not(.alignfull)) {
+		margin-left: 0 !important;
+		margin-right: auto !important;
+	}
+
+	.wp-block-cover.ks-desktop-align-left .wp-block-cover__inner-container,
+	.wp-block-cover.ks-desktop-align-left .wp-block-cover__inner-container :is(.has-text-align-center, .has-text-align-right) {
+		text-align: left;
+	}
+
+	.wp-block-cover.ks-desktop-align-left .wp-block-buttons {
+		justify-content: flex-start;
+	}
+
+	.wp-block-cover.ks-desktop-align-center .wp-block-cover__inner-container > :where(:not(.alignleft):not(.alignright):not(.alignfull)) {
+		margin-left: auto !important;
+		margin-right: auto !important;
+	}
+
+	.wp-block-cover.ks-desktop-align-center .wp-block-cover__inner-container,
+	.wp-block-cover.ks-desktop-align-center .wp-block-cover__inner-container :is(.has-text-align-left, .has-text-align-right) {
+		text-align: center;
+	}
+
+	.wp-block-cover.ks-desktop-align-center .wp-block-buttons {
+		justify-content: center;
+	}
+
+	.wp-block-cover.ks-desktop-align-right .wp-block-cover__inner-container > :where(:not(.alignleft):not(.alignright):not(.alignfull)) {
+		margin-left: auto !important;
+		margin-right: 0 !important;
+	}
+
+	.wp-block-cover.ks-desktop-align-right .wp-block-cover__inner-container,
+	.wp-block-cover.ks-desktop-align-right .wp-block-cover__inner-container :is(.has-text-align-left, .has-text-align-center) {
+		text-align: right;
+	}
+
+	.wp-block-cover.ks-desktop-align-right .wp-block-buttons {
+		justify-content: flex-end;
 	}
 }

@@ -247,6 +247,62 @@
 
 	wp.hooks.addFilter( 'editor.BlockEdit', 'ks-origin/megamenu-link-image', withMegaMenuLinkImage );
 
+	const DESKTOP_ALIGN_CLASSES = [
+		'ks-desktop-align-left',
+		'ks-desktop-align-center',
+		'ks-desktop-align-right',
+	];
+
+	const withCoverDesktopAlign = wp.compose.createHigherOrderComponent(
+		( BlockEdit ) => ( props ) => {
+			if ( 'core/cover' !== props.name ) {
+				return el( BlockEdit, props );
+			}
+
+			const classes = ( props.attributes.className || '' ).split( /\s+/ ).filter( Boolean );
+			const currentAlign = DESKTOP_ALIGN_CLASSES.find( ( className ) => classes.includes( className ) ) || '';
+
+			const setDesktopAlign = ( nextAlign ) => {
+				const nextClasses = classes.filter( ( className ) => ! DESKTOP_ALIGN_CLASSES.includes( className ) );
+				if ( nextAlign ) {
+					nextClasses.push( nextAlign );
+				}
+
+				props.setAttributes( { className: nextClasses.length ? nextClasses.join( ' ' ) : undefined } );
+			};
+
+			return el(
+				Fragment,
+				null,
+				el( BlockEdit, props ),
+				el(
+					InspectorControls,
+					null,
+					el(
+						PanelBody,
+						{ title: __( 'Responsive', 'ks-origin' ) },
+						el( SelectControl, {
+							__nextHasNoMarginBottom: true,
+							label: __( 'Desktop alignment', 'ks-origin' ),
+							help: __( 'Overrides text and button alignment at 1200px and wider.', 'ks-origin' ),
+							value: currentAlign,
+							options: [
+								{ label: __( 'Same as mobile', 'ks-origin' ), value: '' },
+								{ label: __( 'Left', 'ks-origin' ), value: 'ks-desktop-align-left' },
+								{ label: __( 'Center', 'ks-origin' ), value: 'ks-desktop-align-center' },
+								{ label: __( 'Right', 'ks-origin' ), value: 'ks-desktop-align-right' },
+							],
+							onChange: setDesktopAlign,
+						} )
+					)
+				)
+			);
+		},
+		'withCoverDesktopAlign'
+	);
+
+	wp.hooks.addFilter( 'editor.BlockEdit', 'ks-origin/cover-desktop-align', withCoverDesktopAlign );
+
 	const searchIcon = el(
 		'svg',
 		{

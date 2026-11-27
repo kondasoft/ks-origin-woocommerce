@@ -8,6 +8,7 @@ function ks_origin_setup() {
 		array(
 			'style.css',
 			'assets/css/header.css',
+			'assets/css/cover.css',
 			'assets/css/product-card.css',
 		)
 	);
