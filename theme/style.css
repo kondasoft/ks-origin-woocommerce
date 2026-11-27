@@ -257,6 +257,64 @@ body.admin-bar .wp-site-blocks {
 }
 
 /*
+ * Header icon buttons (ks-origin/search-button, ks-origin/cart-button) and live cart count badge,
+ * matching Shopify KS Origin's icon hit target (1.5em icon inside 0.5em padding).
+ */
+.ks-header-icon-button {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.5em;
+	color: inherit;
+	line-height: 1;
+	text-decoration: none;
+}
+
+/* Override the global link hover/active opacity so only the icon dims, keeping badges crisp. */
+.ks-header-icon-button:hover,
+.ks-header-icon-button:active {
+	opacity: 1;
+}
+
+.ks-header-icon-button__icon {
+	display: block;
+	width: 1.5em;
+	height: 1.5em;
+	transition: opacity 0.2s ease;
+}
+
+.ks-header-icon-button:hover .ks-header-icon-button__icon {
+	opacity: 0.8;
+}
+
+.ks-header-icon-button:active .ks-header-icon-button__icon {
+	opacity: 0.6;
+}
+
+.ks-cart-count-badge {
+	position: absolute;
+	top: 0.25rem;
+	right: 0.125rem;
+	display: grid;
+	place-items: center;
+	min-width: 1.4em;
+	height: 1.4em;
+	padding: 0;
+	border-radius: 999px;
+	background-color: var(--wp--preset--color--accent);
+	color: var(--wp--preset--color--background);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.ks-cart-count-badge[hidden],
+.ks-cart-count-badge[data-ks-cart-count="0"] {
+	display: none;
+}
+
+/*
  * Header branding: show the site logo when one is set and fall back to the site title otherwise.
  * The Site Logo block renders nothing without a logo, and its editor placeholder has no image.
  */
