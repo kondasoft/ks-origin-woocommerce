@@ -1,8 +1,220 @@
 /*
- * Critical above-the-fold header styles owned by KS Origin: announcement bar, sticky/reveal bar,
- * responsive header grid, branding, icon buttons, and top-level navigation links.
- * Non-critical overlay styles (mobile menu drawer, dropdowns, Mega menu) live in header-lazy.css.
+ * Critical above-the-fold header styles owned by KS Origin: the Navigation block foundation,
+ * announcement bar, sticky/reveal bar, responsive header grid, branding, icon buttons, and
+ * top-level navigation links. Styles that only matter once a shopper opens something (dropdowns,
+ * Mega menu, mobile menu drawer, the Navigation block overlay) live in lazy.css.
  */
+
+/*
+ * Navigation block foundation, replacing WordPress's core Navigation styles (removed in
+ * inc/block-styles.php) for every Navigation block, header and footer alike. Only what is visible
+ * on first paint lives here: list resets, the menu row, links, submenu toggles, the hidden state
+ * of dropdowns, and which of the menu button or inline menu shows. Open states and dropdown panel
+ * styles are in lazy.css.
+ */
+.wp-block-navigation {
+	--navigation-layout-direction: row;
+	--navigation-layout-wrap: wrap;
+	--navigation-layout-justify: flex-start;
+	--navigation-layout-align: center;
+	--navigation-layout-justification-setting: flex-start;
+	position: relative;
+}
+
+/* Layout options from the block's Layout panel (orientation, justification, wrapping). */
+.wp-block-navigation.is-vertical {
+	--navigation-layout-direction: column;
+	--navigation-layout-justify: initial;
+	--navigation-layout-align: flex-start;
+}
+
+.wp-block-navigation.no-wrap {
+	--navigation-layout-wrap: nowrap;
+}
+
+.wp-block-navigation.items-justified-center {
+	--navigation-layout-justify: center;
+	--navigation-layout-justification-setting: center;
+}
+
+.wp-block-navigation.items-justified-center.is-vertical {
+	--navigation-layout-align: center;
+}
+
+.wp-block-navigation.items-justified-right {
+	--navigation-layout-justify: flex-end;
+	--navigation-layout-justification-setting: flex-end;
+}
+
+.wp-block-navigation.items-justified-right.is-vertical {
+	--navigation-layout-align: flex-end;
+}
+
+.wp-block-navigation.items-justified-space-between {
+	--navigation-layout-justify: space-between;
+	--navigation-layout-justification-setting: space-between;
+}
+
+.wp-block-navigation ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Menu rows pass the block's gap setting down from the <nav>, which carries the layout gap. */
+.wp-block-navigation__container,
+.wp-block-navigation__responsive-container-content {
+	display: flex;
+	flex-direction: var(--navigation-layout-direction);
+	flex-wrap: var(--navigation-layout-wrap);
+	justify-content: var(--navigation-layout-justify);
+	align-items: var(--navigation-layout-align);
+	gap: inherit;
+}
+
+.wp-block-navigation__container:only-child {
+	flex-grow: 1;
+}
+
+.wp-block-navigation__responsive-container,
+.wp-block-navigation__responsive-close,
+.wp-block-navigation__responsive-dialog {
+	gap: inherit;
+}
+
+.wp-block-navigation-item {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.wp-block-navigation-item__content {
+	display: block;
+	color: inherit;
+	text-decoration: none;
+}
+
+.wp-block-navigation.has-text-decoration-underline .wp-block-navigation-item__content {
+	text-decoration: underline;
+}
+
+.wp-block-navigation.has-text-decoration-line-through .wp-block-navigation-item__content {
+	text-decoration: line-through;
+}
+
+.wp-block-navigation-item__label {
+	overflow-wrap: break-word;
+}
+
+.wp-block-navigation-item__description {
+	display: none;
+}
+
+/* Submenu items without a link render as buttons; make them read like links. */
+button.wp-block-navigation-item__content {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-align: left;
+	text-transform: inherit;
+	cursor: pointer;
+}
+
+/* Submenu toggle: the chevron button after a parent item. */
+.wp-block-navigation__submenu-icon {
+	display: inline-flex;
+	align-self: center;
+	align-items: center;
+	justify-content: center;
+	width: 0.6em;
+	height: 0.6em;
+	margin-inline-start: 0.25rem;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: currentColor;
+	font-size: inherit;
+	line-height: 0;
+	cursor: pointer;
+}
+
+.wp-block-navigation__submenu-icon svg {
+	display: block;
+	width: inherit;
+	height: inherit;
+	stroke: currentColor;
+}
+
+/*
+ * Dropdowns start hidden and out of the layout. Closed panels keep their size and use visibility,
+ * so lazy.css can fade them in and out instead of collapsing them.
+ */
+.wp-block-navigation__submenu-container {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	visibility: hidden;
+	opacity: 0;
+}
+
+.wp-block-navigation__submenu-container:empty {
+	display: none;
+}
+
+/*
+ * Menu button or inline menu: core shows the menu button below 600px (or always, with Overlay
+ * Menu > Always) and the inline menu above. The header swaps the button for its own drawer
+ * (inc/mobile-menu.php) and moves the switch to 1200px below.
+ */
+.wp-block-navigation__responsive-container-open,
+.wp-block-navigation__responsive-container-close {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: currentColor;
+	font: inherit;
+	text-transform: inherit;
+	cursor: pointer;
+}
+
+.wp-block-navigation__responsive-container-open svg,
+.wp-block-navigation__responsive-container-close svg {
+	display: block;
+	width: 1.5rem;
+	height: 1.5rem;
+	fill: currentColor;
+	pointer-events: none;
+}
+
+.wp-block-navigation__responsive-container-open {
+	display: flex;
+}
+
+.wp-block-navigation__responsive-container {
+	display: none;
+}
+
+@media (width >= 600px) {
+	.wp-block-navigation__responsive-container-open:not(.always-shown) {
+		display: none;
+	}
+
+	.wp-block-navigation__responsive-container:not(.hidden-by-default):not(.is-menu-open) {
+		display: block;
+		width: 100%;
+	}
+
+	.wp-block-navigation__responsive-container:not(.hidden-by-default):not(.is-menu-open) .wp-block-navigation__responsive-container-close {
+		display: none;
+	}
+}
 
 /*
  * Stretched-link announcement bar: when a single link is present, stretch its hit target across
@@ -275,12 +487,15 @@ body:not(.editor-styles-wrapper) .ks-announcement-bar a:only-of-type:focus-visib
  * submenu chevron button so both stay easy to click; core sizes the chevron svg via `inherit`
  * from a fixed 0.6em button, so give the svg its own 0.6em size when expanding the button box.
  */
-.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content,
+.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.open-on-click > button.wp-block-navigation-item__content {
+	/* The second selector outranks core's `open-on-click` button reset, which the Site Editor applies to every submenu parent. */
 	padding: 0.3em 0.8em;
 }
 
 @media (width >= 1200px) {
-	.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation-item__content {
+	.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child > .wp-block-navigation-item__content,
+	.ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item.has-child.open-on-click > button.wp-block-navigation-item__content {
 		padding-inline-end: 0.2em;
 	}
 

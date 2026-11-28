@@ -134,6 +134,74 @@ body.admin-bar .skip-link.screen-reader-text:focus {
 }
 
 /*
+ * Base elements, adapted from Shopify KS Origin's base.css. Spacing between blocks comes from the
+ * theme.json block gap, so these rules set only what happens inside an element.
+ */
+
+/*
+ * Lists: a smaller indent than the browser's 40px. Item spacing applies to content lists (the List
+ * block) only, so menus and component lists built on <ul> keep their own layout.
+ */
+:where(ul, ol) {
+	padding-inline-start: 1.5rem;
+}
+
+:where(.wp-block-list) > li + li {
+	margin-top: 0.375rem;
+}
+
+/* Quotes: an accent bar on a surface background; the citation sits below in smaller, softer text. */
+blockquote {
+	margin-inline: 0;
+	padding: 1rem 1.25rem;
+	border-left: 3px solid var(--wp--preset--color--accent);
+	border-radius: 0 var(--wp--preset--border-radius--medium) var(--wp--preset--border-radius--medium) 0;
+	background-color: var(--wp--preset--color--surface);
+	overflow-wrap: break-word;
+}
+
+cite {
+	display: block;
+	font-size: var(--wp--preset--font-size--small);
+	font-style: normal;
+	opacity: 0.75;
+}
+
+/* Tables: full width with divider rows; WooCommerce account and order pages use plain tables. */
+table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: left;
+}
+
+caption {
+	margin-bottom: 0.75rem;
+	font-weight: 500;
+	text-align: left;
+}
+
+th,
+td {
+	padding: 0.75rem;
+	border-bottom: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+}
+
+thead th {
+	background-color: var(--wp--preset--color--surface);
+	font-weight: 500;
+}
+
+/* Site logo: no baseline gap under the image. */
+.wp-block-site-logo,
+.wp-block-site-logo a {
+	line-height: 0;
+}
+
+.wp-block-site-logo a {
+	display: inline-block;
+}
+
+/*
  * Plain <hr> elements (classic content, WooCommerce templates) draw a 1px divider in the text color
  * at the theme's border opacity and divider style, like Shopify KS Origin's hr. The Separator block
  * gets the same line from theme.json.

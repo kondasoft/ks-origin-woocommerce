@@ -7,7 +7,7 @@
  * Registers theme block styles.
  *
  * "Mega menu" turns a top-level Navigation Submenu into a full-width panel on desktop, with its
- * second-level items as column headings and their children as links (styled in header-lazy.css).
+ * second-level items as column headings and their children as links (styled in lazy.css).
  */
 function ks_origin_register_block_styles() {
 	register_block_style(

@@ -46,10 +46,10 @@ function ks_origin_enqueue_styles() {
 	);
 
 	wp_enqueue_style(
-		'ks-origin-header-lazy',
-		get_theme_file_uri( 'assets/css/header-lazy.css' ),
+		'ks-origin-lazy',
+		get_theme_file_uri( 'assets/css/lazy.css' ),
 		array( 'ks-origin-header' ),
-		filemtime( get_theme_file_path( 'assets/css/header-lazy.css' ) )
+		filemtime( get_theme_file_path( 'assets/css/lazy.css' ) )
 	);
 }
 add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
@@ -95,7 +95,7 @@ add_action( 'init', 'ks_origin_enqueue_block_styles' );
  */
 function ks_origin_defer_overlay_styles( $html, $handle ) {
 	$deferred_handles = array(
-		'ks-origin-header-lazy',
+		'ks-origin-lazy',
 	);
 
 	if ( is_admin() || ! in_array( $handle, $deferred_handles, true ) ) {
