@@ -17,6 +17,7 @@ function ks_origin_setup() {
 			'assets/css/columns.css',
 			'assets/css/cover.css',
 			'assets/css/product-card.css',
+			'assets/css/search.css',
 		)
 	);
 }
@@ -64,6 +65,16 @@ add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
  * of adding an extra HTTP request.
  */
 function ks_origin_enqueue_block_styles() {
+	wp_enqueue_block_style(
+		'core/search',
+		array(
+			'handle' => 'ks-origin-search',
+			'src'    => get_theme_file_uri( 'assets/css/search.css' ),
+			'path'   => get_theme_file_path( 'assets/css/search.css' ),
+			'ver'    => filemtime( get_theme_file_path( 'assets/css/search.css' ) ),
+		)
+	);
+
 	wp_enqueue_block_style(
 		'core/columns',
 		array(
