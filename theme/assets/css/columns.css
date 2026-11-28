@@ -1,0 +1,90 @@
+/*
+ * Columns block foundation owned by KS Origin, replacing WordPress's core Columns styles (removed in
+ * inc/block-styles.php). Columns stack below 600px (the theme breakpoint; core uses 782px) unless
+ * "Stack on mobile" is off, share the row equally when no width is set, keep the widths set in
+ * the block, and stretch to equal heights unless a column sets its own vertical alignment.
+ * For a set of equal cards, prefer a Group with Grid layout, which needs no CSS.
+ */
+
+/*
+ * The layout engine also gives Columns flex-wrap and align-items values; core overrides them with
+ * `!important`, so the theme does too.
+ */
+.wp-block-columns {
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap !important;
+	align-items: initial !important;
+}
+
+:where(.wp-block-columns.has-background) {
+	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+}
+
+.wp-block-column {
+	flex-grow: 1;
+	min-width: 0;
+	overflow-wrap: break-word;
+	word-break: break-word;
+}
+
+/* Stacked below 600px: each column takes the full row. */
+@media (width < 600px) {
+	.wp-block-columns:not(.is-not-stacked-on-mobile) > .wp-block-column {
+		flex-basis: 100% !important;
+	}
+}
+
+/* Side by side: equal shares, except columns with a width set in the block. */
+@media (width >= 600px) {
+	.wp-block-columns {
+		flex-wrap: nowrap !important;
+	}
+
+	.wp-block-columns:not(.is-not-stacked-on-mobile) > .wp-block-column {
+		flex-basis: 0;
+		flex-grow: 1;
+	}
+
+	.wp-block-columns:not(.is-not-stacked-on-mobile) > .wp-block-column[style*='flex-basis'] {
+		flex-grow: 0;
+	}
+}
+
+/* "Stack on mobile" off: side by side at every width. */
+.wp-block-columns.is-not-stacked-on-mobile {
+	flex-wrap: nowrap !important;
+}
+
+.wp-block-columns.is-not-stacked-on-mobile > .wp-block-column {
+	flex-basis: 0;
+	flex-grow: 1;
+}
+
+.wp-block-columns.is-not-stacked-on-mobile > .wp-block-column[style*='flex-basis'] {
+	flex-grow: 0;
+}
+
+/*
+ * Vertical alignment. The block's "all columns" setting also adds these classes to every column,
+ * so per-column rules cover both.
+ */
+.wp-block-column.is-vertically-aligned-top {
+	align-self: flex-start;
+}
+
+.wp-block-column.is-vertically-aligned-center {
+	align-self: center;
+}
+
+.wp-block-column.is-vertically-aligned-bottom {
+	align-self: flex-end;
+}
+
+.wp-block-column.is-vertically-aligned-stretch {
+	align-self: stretch;
+}
+
+.wp-block-column:is(.is-vertically-aligned-top, .is-vertically-aligned-center, .is-vertically-aligned-bottom) {
+	width: 100%;
+}

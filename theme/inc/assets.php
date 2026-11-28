@@ -14,6 +14,7 @@ function ks_origin_setup() {
 			'assets/css/header.css',
 			// The editor has no first paint to protect, so it loads the deferred overlay styles too.
 			'assets/css/lazy.css',
+			'assets/css/columns.css',
 			'assets/css/cover.css',
 			'assets/css/product-card.css',
 		)
@@ -63,6 +64,16 @@ add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
  * of adding an extra HTTP request.
  */
 function ks_origin_enqueue_block_styles() {
+	wp_enqueue_block_style(
+		'core/columns',
+		array(
+			'handle' => 'ks-origin-columns',
+			'src'    => get_theme_file_uri( 'assets/css/columns.css' ),
+			'path'   => get_theme_file_path( 'assets/css/columns.css' ),
+			'ver'    => filemtime( get_theme_file_path( 'assets/css/columns.css' ) ),
+		)
+	);
+
 	wp_enqueue_block_style(
 		'core/cover',
 		array(
