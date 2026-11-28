@@ -16,6 +16,7 @@ function ks_origin_setup() {
 			'assets/css/lazy.css',
 			'assets/css/columns.css',
 			'assets/css/cover.css',
+			'assets/css/post-blocks.css',
 			'assets/css/post-template.css',
 			'assets/css/product-card.css',
 			'assets/css/search.css',
@@ -66,6 +67,26 @@ add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
  * of adding an extra HTTP request.
  */
 function ks_origin_enqueue_block_styles() {
+	// One shared stylesheet for the small query and post blocks; the shared handle loads it once.
+	$post_blocks = array(
+		'core/post-excerpt',
+		'core/post-terms',
+		'core/term-description',
+		'core/query-pagination',
+	);
+
+	foreach ( $post_blocks as $block_name ) {
+		wp_enqueue_block_style(
+			$block_name,
+			array(
+				'handle' => 'ks-origin-post-blocks',
+				'src'    => get_theme_file_uri( 'assets/css/post-blocks.css' ),
+				'path'   => get_theme_file_path( 'assets/css/post-blocks.css' ),
+				'ver'    => filemtime( get_theme_file_path( 'assets/css/post-blocks.css' ) ),
+			)
+		);
+	}
+
 	wp_enqueue_block_style(
 		'core/post-template',
 		array(

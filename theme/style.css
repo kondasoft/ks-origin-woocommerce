@@ -202,6 +202,23 @@ thead th {
 	display: inline-block;
 }
 
+/* Post Title: long words wrap; a linked title keeps the heading's type. */
+.wp-block-post-title {
+	word-break: break-word;
+}
+
+.wp-block-post-title :where(a) {
+	display: inline-block;
+	font: inherit;
+	letter-spacing: inherit;
+	text-decoration: inherit;
+}
+
+/* Post Content: contain floated images inside the post. */
+.wp-block-post-content {
+	display: flow-root;
+}
+
 /*
  * Plain <hr> elements (classic content, WooCommerce templates) draw a 1px divider in the text color
  * at the theme's border opacity and divider style, like Shopify KS Origin's hr. The Separator block
