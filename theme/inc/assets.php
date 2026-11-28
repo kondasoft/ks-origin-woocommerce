@@ -117,6 +117,17 @@ function ks_origin_defer_overlay_styles( $html, $handle ) {
 add_filter( 'style_loader_tag', 'ks_origin_defer_overlay_styles', 10, 2 );
 
 /**
+ * Removes WordPress's front-end emoji detection script and styles.
+ *
+ * Current browsers render emoji natively, so the script only adds an inline script, a request for
+ * its loader, and the styles for the images it swaps in. Emoji in feeds and emails still become
+ * images through WordPress's other emoji filters, and the admin keeps its emoji support.
+ */
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
+
+/**
  * Registers front-end theme scripts.
  *
  * Registered on `init` because block templates render before `wp_enqueue_scripts` runs, and
