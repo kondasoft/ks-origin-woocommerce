@@ -12,6 +12,8 @@ function ks_origin_setup() {
 			'style.css',
 			'assets/css/forms.css',
 			'assets/css/header.css',
+			// The editor has no first paint to protect, so it loads the deferred overlay styles too.
+			'assets/css/lazy.css',
 			'assets/css/cover.css',
 			'assets/css/product-card.css',
 		)
