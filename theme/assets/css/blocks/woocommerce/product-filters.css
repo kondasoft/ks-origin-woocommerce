@@ -1,0 +1,93 @@
+/*
+ * Product Filters block first-paint styles owned by KS Origin, replacing WooCommerce's styles
+ * (removed in inc/woocommerce.php). Keeps the trigger button aligned with the Catalog Sorting
+ * select in the collection toolbar and hides the overlay until filters-lazy.css loads and a
+ * shopper opens the drawer. Drawer and inner filter control styles live in filters-lazy.css.
+ */
+
+.wc-block-product-filters {
+	display: inline-flex;
+}
+
+.wc-block-product-filters.is-filter-drawer-disabled {
+	display: flex;
+	width: 100%;
+}
+
+.wc-block-product-filters__open-overlay {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 1rem;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.3;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: border-color 200ms ease-out;
+}
+
+.wc-block-product-filters__open-overlay:hover {
+	border-color: color-mix(in srgb, currentColor calc(var(--wp--custom--border--opacity) * 2), transparent);
+}
+
+/* Replace WooCommerce's default 3-bar icon with KS Origin's horizontal sliders mask icon. */
+.wc-block-product-filters__open-overlay svg {
+	display: none;
+}
+
+.wc-block-product-filters__open-overlay::before {
+	content: '';
+	width: 1rem;
+	height: 1rem;
+	flex-shrink: 0;
+	background-color: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M20 7h-9m3 10H5' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3Ccircle cx='17' cy='17' r='3' stroke='black' stroke-width='1.5'/%3E%3Ccircle cx='7' cy='7' r='3' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.ks-filter-mobile-label {
+	display: none;
+}
+
+@media (width < 600px) {
+	.wc-block-product-filters__open-overlay:has(.ks-filter-mobile-label) .ks-filter-desktop-label {
+		display: none;
+	}
+
+	.ks-filter-mobile-label {
+		display: inline;
+	}
+}
+
+/* Keep the overlay hidden before filters-lazy.css loads so there is no flash of unstyled drawer markup. */
+body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.wc-block-product-filter--hidden,
+.wc-block-product-filters [hidden] {
+	display: none;
+}
+
+/* Inline mode when a merchant turns off the overlay in the Site Editor. */
+.wc-block-product-filters__content {
+	display: flex;
+	flex-direction: column;
+	flex-grow: 1;
+	gap: var(--wc-product-filter-block-spacing, var(--wp--preset--spacing--30));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wc-block-product-filters__open-overlay {
+		transition: none;
+	}
+}

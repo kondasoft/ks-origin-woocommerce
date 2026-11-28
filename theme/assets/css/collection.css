@@ -1,5 +1,6 @@
 /*
- * Layout for the Collection Header pattern and the product archive toolbar.
+ * Product archive and search collection layout: Collection Header and Collection Toolbar.
+ * Loaded only on WooCommerce product archives and product search results, plus the Site Editor.
  */
 
 .ks-collection-header .wp-block-term-description {
@@ -8,6 +9,11 @@
 
 .ks-collection-toolbar + .wp-block-woocommerce-product-collection {
 	margin-block-start: var(--wp--preset--spacing--30);
+}
+
+.ks-collection-toolbar-actions {
+	flex-wrap: nowrap;
+	margin-inline-start: auto;
 }
 
 @media (width < 1200px) {

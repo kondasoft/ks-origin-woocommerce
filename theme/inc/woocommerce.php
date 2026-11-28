@@ -13,17 +13,68 @@
  */
 
 /**
- * Wraps the default breadcrumb slash so CSS can space it independently of the labels.
+ * Wraps breadcrumb labels and separators so CSS can distinguish links from plain text.
  *
  * @param array $defaults WooCommerce breadcrumb arguments.
- * @return array Breadcrumb arguments with a styleable delimiter.
+ * @return array Breadcrumb arguments with styleable labels and separators.
  */
 function ks_origin_breadcrumb_defaults( $defaults ) {
+	$defaults['before']    = '<span class="ks-breadcrumb-item">';
+	$defaults['after']     = '</span>';
 	$defaults['delimiter'] = '<span class="ks-breadcrumb-separator" aria-hidden="true">/</span><wbr>';
 
 	return $defaults;
 }
 add_filter( 'woocommerce_breadcrumb_defaults', 'ks_origin_breadcrumb_defaults' );
+
+/**
+ * Adds a compact "Filters" label for mobile (< 600px) alongside WooCommerce's "Filter products"
+ * label so the count, Filters, and Sort controls fit on one row on mobile while desktop keeps
+ * WooCommerce's full label.
+ *
+ * @param string $block_content Rendered block HTML.
+ * @return string Updated block HTML.
+ */
+function ks_origin_product_filters_button_label( $block_content ) {
+	if ( ! is_string( $block_content ) || '' === $block_content ) {
+		return $block_content;
+	}
+
+	wp_enqueue_style( 'ks-origin-filters-lazy' );
+
+	$mobile_label = '<span class="ks-filter-mobile-label">' . esc_html__( 'Filters', 'ks-origin' ) . '</span>';
+
+	return preg_replace(
+		'/(<button\b[^>]*wc-block-product-filters__open-overlay[^>]*>.*?)<span>(.*?<\/span>)/s',
+		'$1' . $mobile_label . '<span class="ks-filter-desktop-label">$2',
+		$block_content,
+		1
+	);
+}
+add_filter( 'render_block_woocommerce/product-filters', 'ks_origin_product_filters_button_label' );
+
+/**
+ * Adds a translatable compact "Sort" label inside Catalog Sorting for mobile (< 600px), where the
+ * native <select> overlays it transparently so tapping opens the OS picker while keeping one row.
+ *
+ * @param string $block_content Rendered block HTML.
+ * @return string Updated block HTML.
+ */
+function ks_origin_catalog_sorting_mobile_label( $block_content ) {
+	if ( ! is_string( $block_content ) || ! str_contains( $block_content, 'woocommerce-ordering' ) ) {
+		return $block_content;
+	}
+
+	$label = '<span class="ks-sort-mobile-label" aria-hidden="true">' . esc_html__( 'Sort', 'ks-origin' ) . '</span>';
+
+	return preg_replace(
+		'/(<form\b[^>]*woocommerce-ordering[^>]*>)/',
+		'$1' . $label,
+		$block_content,
+		1
+	);
+}
+add_filter( 'render_block_woocommerce/catalog-sorting', 'ks_origin_catalog_sorting_mobile_label' );
 
 /**
  * Removes WooCommerce's classic stylesheets (woocommerce.css, -layout, -smallscreen).

@@ -2,7 +2,7 @@
  * Catalog Sorting block styles owned by KS Origin, replacing WooCommerce's styles (removed in
  * inc/woocommerce.php). The select's look comes from forms.css; this file sizes it to its content
  * instead of filling the row, so the sorting stays beside the results count on mobile, and adds
- * Shopify KS Origin's sort icon (`sliders`) inside it on the left.
+ * an up/down sort icon inside it on the left.
  */
 
 .woocommerce-ordering {
@@ -22,7 +22,7 @@
 	width: 1rem;
 	height: 1rem;
 	background-color: currentColor;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center / contain;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m21 16-4 4-4-4m4 4V4M3 8l4-4 4 4M7 4v16' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center / contain;
 	pointer-events: none;
 	transform: translateY(-50%);
 }
@@ -35,4 +35,44 @@
 	field-sizing: content;
 	width: auto;
 	max-width: 100%;
+}
+
+.ks-sort-mobile-label {
+	display: none;
+}
+
+/*
+ * Below 600px, show a compact "Sort" button like Shopify KS Origin so the count, Filters, and Sort
+ * fit on one row. The native <select> overlays it transparently so tapping opens the OS picker.
+ */
+@media (width < 600px) {
+	.woocommerce-ordering:has(> .ks-sort-mobile-label) {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.5rem 0.875rem 0.5rem 2.25rem;
+		border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+		border-radius: var(--wp--preset--border-radius--medium);
+		font-size: var(--wp--preset--font-size--small);
+		line-height: 1.3;
+		white-space: nowrap;
+		transition: border-color 200ms ease-out;
+	}
+
+	.woocommerce-ordering:has(> .ks-sort-mobile-label):has(> select:focus-visible) {
+		border-color: currentColor;
+		outline: 1px solid currentColor;
+	}
+
+	.woocommerce-ordering > .ks-sort-mobile-label {
+		display: inline;
+	}
+
+	.woocommerce-ordering:has(> .ks-sort-mobile-label) > select {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		opacity: 0;
+	}
 }

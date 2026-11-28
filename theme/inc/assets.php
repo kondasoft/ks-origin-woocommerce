@@ -14,8 +14,9 @@ function ks_origin_setup() {
 				'assets/css/forms.css',
 				'assets/css/notices.css',
 				'assets/css/header.css',
-				// The editor has no first paint to protect, so it loads the deferred overlay styles too.
-				'assets/css/lazy.css',
+				'assets/css/collection.css',
+				// The editor has no first paint to protect, so it loads the deferred header overlay styles too.
+				'assets/css/header-lazy.css',
 			),
 			array_keys( ks_origin_get_block_stylesheets() )
 		)
@@ -57,14 +58,38 @@ function ks_origin_enqueue_styles() {
 		filemtime( get_theme_file_path( 'assets/css/header.css' ) )
 	);
 
+	// Collection header and toolbar layout: only on WooCommerce product archives and product search.
+	if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || ( is_search() && 'product' === get_query_var( 'post_type' ) ) ) ) {
+		wp_enqueue_style(
+			'ks-origin-collection',
+			get_theme_file_uri( 'assets/css/collection.css' ),
+			array( 'ks-origin' ),
+			filemtime( get_theme_file_path( 'assets/css/collection.css' ) )
+		);
+	}
+
 	wp_enqueue_style(
-		'ks-origin-lazy',
-		get_theme_file_uri( 'assets/css/lazy.css' ),
+		'ks-origin-header-lazy',
+		get_theme_file_uri( 'assets/css/header-lazy.css' ),
 		array( 'ks-origin-header' ),
-		filemtime( get_theme_file_path( 'assets/css/lazy.css' ) )
+		filemtime( get_theme_file_path( 'assets/css/header-lazy.css' ) )
 	);
 }
 add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
+
+/**
+ * Registers feature-specific deferred stylesheets so render-time block hooks can enqueue them
+ * only on pages that actually render the feature.
+ */
+function ks_origin_register_lazy_styles() {
+	wp_register_style(
+		'ks-origin-filters-lazy',
+		get_theme_file_uri( 'assets/css/filters-lazy.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/filters-lazy.css' ) )
+	);
+}
+add_action( 'init', 'ks_origin_register_lazy_styles' );
 
 /**
  * Lists the theme's per-block stylesheets: `assets/css/blocks/{namespace}/{block}.css` styles the
@@ -113,21 +138,18 @@ function ks_origin_enqueue_block_styles() {
 add_action( 'init', 'ks_origin_enqueue_block_styles' );
 
 /**
- * Defers interactive-only overlay stylesheets so they do not block initial page rendering.
+ * Defers interactive-only overlay stylesheets (`ks-origin-*-lazy`) so they do not block initial
+ * page rendering.
  *
- * Mirrors Shopify KS Origin's `lazy-styles.css` pattern for elements that start `hidden` until
- * triggered by the shopper (mobile menu, and upcoming cart and search drawers).
+ * Mirrors Shopify KS Origin's `lazy-styles.css` pattern for elements that start hidden until
+ * triggered by the shopper (header menus, filter drawer, and upcoming cart/search drawers).
  *
  * @param string $html   Link tag HTML for the enqueued style.
  * @param string $handle Registered stylesheet handle.
  * @return string Modified link tag with `media="print"` + `onload` swap and `<noscript>` fallback.
  */
 function ks_origin_defer_overlay_styles( $html, $handle ) {
-	$deferred_handles = array(
-		'ks-origin-lazy',
-	);
-
-	if ( is_admin() || ! in_array( $handle, $deferred_handles, true ) ) {
+	if ( is_admin() || ! str_starts_with( $handle, 'ks-origin-' ) || ! str_ends_with( $handle, '-lazy' ) ) {
 		return $html;
 	}
 

@@ -2,7 +2,7 @@
  * Critical above-the-fold header styles owned by KS Origin: the Navigation block foundation,
  * announcement bar, sticky/reveal bar, responsive header grid, branding, icon buttons, and
  * top-level navigation links. Styles that only matter once a shopper opens something (dropdowns,
- * Mega menu, mobile menu drawer, the Navigation block overlay) live in lazy.css.
+ * Mega menu, mobile menu drawer, the Navigation block overlay) live in header-lazy.css.
  */
 
 /*
@@ -10,7 +10,7 @@
  * inc/block-styles.php) for every Navigation block, header and footer alike. Only what is visible
  * on first paint lives here: list resets, the menu row, links, submenu toggles, the hidden state
  * of dropdowns, and which of the menu button or inline menu shows. Open states and dropdown panel
- * styles are in lazy.css.
+ * styles are in header-lazy.css.
  */
 .wp-block-navigation {
 	--navigation-layout-direction: row;
@@ -150,7 +150,7 @@ button.wp-block-navigation-item__content {
 
 /*
  * Dropdowns start hidden and out of the layout. Closed panels keep their size and use visibility,
- * so lazy.css can fade them in and out instead of collapsing them.
+ * so header-lazy.css can fade them in and out instead of collapsing them.
  */
 .wp-block-navigation__submenu-container {
 	position: absolute;

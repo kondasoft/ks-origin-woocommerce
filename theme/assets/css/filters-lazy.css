@@ -1,0 +1,470 @@
+/*
+ * Product Filters drawer and inner filter controls, modeled after Shopify KS Origin's filter
+ * drawer (facets-dialog). Storefront only (`body:not(.editor-styles-wrapper)`) for the overlay so
+ * the Site Editor keeps WooCommerce's inline editing layout.
+ */
+body:not(.editor-styles-wrapper) .wc-block-product-filters {
+	--ks-filter-drawer-top: var(--wp-admin--admin-bar--height, 0px);
+	--ks-filter-drawer-width: 26.25rem;
+}
+
+@media (width < 600px) {
+	body:not(.editor-styles-wrapper) .wc-block-product-filters {
+		--ks-filter-drawer-top: 0px;
+	}
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay {
+	top: var(--ks-filter-drawer-top);
+	background-color: transparent;
+	transition:
+		background-color 220ms ease-out,
+		visibility 0s linear 220ms;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters.is-overlay-opened .wc-block-product-filters__overlay {
+	background-color: color-mix(in srgb, var(--wp--preset--color--foreground) 50%, transparent);
+	visibility: visible;
+	pointer-events: auto;
+	transition:
+		background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+		visibility 0s linear 0s;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay-wrapper {
+	position: relative;
+	width: 100%;
+	height: 100%;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay-dialog {
+	--ks-filter-drawer-offset: -100%;
+	position: absolute;
+	inset: 0 auto 0 0;
+	display: flex;
+	flex-direction: column;
+	width: min(90vw, var(--ks-filter-drawer-width));
+	max-width: 100%;
+	height: 100%;
+	background-color: var(--wc-product-filters-background-color, var(--wp--preset--color--background));
+	color: var(--wc-product-filters-text-color, var(--wp--preset--color--foreground));
+	box-shadow: 0 0 0.75rem color-mix(in srgb, var(--wp--preset--color--foreground) 15%, transparent);
+	transform: translateX(var(--ks-filter-drawer-offset));
+	transition: transform 200ms cubic-bezier(0.4, 0, 1, 1);
+	will-change: transform;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters.is-overlay-right .wc-block-product-filters__overlay-dialog {
+	--ks-filter-drawer-offset: 100%;
+	inset: 0 0 0 auto;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters.is-overlay-opened .wc-block-product-filters__overlay-dialog {
+	transform: translateX(0);
+	transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay-header {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex: 0 0 auto;
+	padding: 0.5rem 1rem;
+	border-bottom: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	background-color: var(--wp--preset--color--background);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__close-overlay {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	margin-inline-end: -0.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__close-overlay:hover {
+	opacity: 0.75;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__close-overlay svg {
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay-content {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: var(--wc-product-filter-block-spacing, 1rem);
+	min-height: 0;
+	padding: 1rem;
+	overflow-y: auto;
+	background-color: var(--wp--preset--color--surface);
+}
+
+/* Each filter group sits in a clean card on the surface drawer body, matching Shopify KS Origin. */
+body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay-content > [class*="wp-block-woocommerce-product-filter-"] {
+	padding: 1rem;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: var(--wp--preset--color--background);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay-content > [class*="wp-block-woocommerce-product-filter-"] > .wp-block-heading {
+	margin: 0 0 0.875rem;
+	padding-bottom: 0.75rem;
+	border-bottom: 1px var(--wp--custom--border--divider-style) color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	font-weight: 700;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay-footer {
+	flex: 0 0 auto;
+	padding: 1rem;
+	border-top: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	background-color: var(--wp--preset--color--background);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filters__apply {
+	width: 100%;
+}
+
+/* Active filters: removable chips and clear button. */
+body:not(.editor-styles-wrapper) .wc-block-product-filter-removable-chips__items {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-removable-chips__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.25rem 0.375rem 0.25rem 0.625rem;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--full);
+	background-color: var(--wp--preset--color--surface);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.3;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-removable-chips__remove {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.125rem;
+	border: 0;
+	border-radius: var(--wp--preset--border-radius--full);
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-removable-chips__remove:hover {
+	opacity: 0.7;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-removable-chips__remove-icon {
+	width: 1rem;
+	height: 1rem;
+	fill: currentColor;
+}
+
+body:not(.editor-styles-wrapper) .wp-block-woocommerce-product-filter-clear-button {
+	margin-top: 0.875rem;
+}
+
+body:not(.editor-styles-wrapper) .wp-block-woocommerce-product-filter-clear-button .wp-block-buttons,
+body:not(.editor-styles-wrapper) .wp-block-woocommerce-product-filter-clear-button .wp-block-button,
+body:not(.editor-styles-wrapper) .wp-block-woocommerce-product-filter-clear-button .wp-block-button__link {
+	width: 100%;
+}
+
+/* Checkbox list filter (Availability, Rating, Attributes, Taxonomies). */
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list fieldset,
+body:not(.editor-styles-wrapper) .wc-block-product-filter-chips__fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__items {
+	display: grid;
+	gap: 0.75rem;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__label {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	width: 100%;
+	cursor: pointer;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__label:has(input:disabled) {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__input-wrapper {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+/* forms.css draws the checkmark on checked checkboxes; hide WooCommerce's extra SVG check. */
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__mark {
+	display: none;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__text-wrapper {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__count {
+	margin-inline-start: auto;
+	color: color-mix(in srgb, currentColor 65%, transparent);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__color-swatch {
+	display: inline-flex;
+	width: 0.875rem;
+	height: 0.875rem;
+	flex-shrink: 0;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--full);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__stars {
+	display: inline-block;
+	overflow: hidden;
+	line-height: 0;
+	color: var(--wp--preset--color--accent);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__stars-svg {
+	display: block;
+	width: 5.5rem;
+	height: auto;
+	max-width: none;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__show-more {
+	margin-top: 0.75rem;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-checkbox-list__show-more-button,
+body:not(.editor-styles-wrapper) .wc-block-product-filter-chips__show-more {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: var(--wp--preset--font-size--small);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
+}
+
+/* Chips filter (optional display style for Attributes, Status, or Taxonomies). */
+body:not(.editor-styles-wrapper) .wc-block-product-filter-chips__items {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-chips__item {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.375rem 0.75rem;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.3;
+	cursor: pointer;
+	transition: border-color 200ms ease-out, background-color 200ms ease-out, color 200ms ease-out;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-chips__item:hover:not(:disabled) {
+	border-color: color-mix(in srgb, currentColor calc(var(--wp--custom--border--opacity) * 2), transparent);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-chips__item[aria-checked="true"] {
+	border-color: var(--wp--preset--color--accent);
+	background-color: var(--wp--preset--color--accent);
+	color: var(--wp--preset--color--background);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-chips__item:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-chips__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-chips__count {
+	opacity: 0.75;
+}
+
+/* Price slider filter: dual-thumb range bar driven by WooCommerce's --low / --high variables. */
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__content {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	grid-template-areas:
+		"left-input right-input"
+		"price-slider price-slider";
+	gap: 1rem;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__content--inline {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-areas: "left-input price-slider right-input";
+	align-items: center;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__left {
+	grid-area: left-input;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__right {
+	grid-area: right-input;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__right:not(:has(input)) {
+	text-align: right;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider .text input[type="text"] {
+	--ks-input-padding-block: 0.5rem;
+	--ks-input-padding-inline: 0.75rem;
+	--ks-input-font-size: var(--wp--preset--font-size--small);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range {
+	--low: 0%;
+	--high: 100%;
+	--range-color: var(--wp--preset--color--accent);
+	--track-background: linear-gradient(
+		to right,
+		transparent var(--low),
+		var(--range-color) 0,
+		var(--range-color) var(--high),
+		transparent 0
+	) no-repeat 0 100% / 100% 100%;
+	position: relative;
+	grid-area: price-slider;
+	height: 0.25rem;
+	margin-block: 0.625rem;
+	border-radius: var(--wp--preset--border-radius--full);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background-color: color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range .range-bar {
+	position: relative;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--track-background);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"] {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	appearance: none;
+	background: transparent;
+	pointer-events: none;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]::-webkit-slider-runnable-track {
+	height: 1px;
+	appearance: none;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]::-moz-range-track {
+	height: 1px;
+	appearance: none;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]::-webkit-slider-thumb {
+	width: 1rem;
+	height: 1rem;
+	margin-top: -0.375rem;
+	border: 2px solid var(--wp--preset--color--accent);
+	border-radius: var(--wp--preset--border-radius--full);
+	appearance: none;
+	background-color: var(--wp--preset--color--background);
+	cursor: pointer;
+	pointer-events: auto;
+	transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]::-moz-range-thumb {
+	width: 1rem;
+	height: 1rem;
+	border: 2px solid var(--wp--preset--color--accent);
+	border-radius: var(--wp--preset--border-radius--full);
+	appearance: none;
+	background-color: var(--wp--preset--color--background);
+	cursor: pointer;
+	pointer-events: auto;
+	transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]:focus-visible {
+	outline: none;
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]:focus-visible::-webkit-slider-thumb,
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]::-webkit-slider-thumb:hover {
+	background-color: var(--wp--preset--color--accent);
+	transform: scale(1.1);
+}
+
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]:focus-visible::-moz-range-thumb,
+body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]::-moz-range-thumb:hover {
+	background-color: var(--wp--preset--color--accent);
+	transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay,
+	body:not(.editor-styles-wrapper) .wc-block-product-filters__overlay-dialog,
+	body:not(.editor-styles-wrapper) .wc-block-product-filter-chips__item,
+	body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]::-webkit-slider-thumb,
+	body:not(.editor-styles-wrapper) .wc-block-product-filter-price-slider__range input[type="range"]::-moz-range-thumb {
+		transition: none;
+	}
+}

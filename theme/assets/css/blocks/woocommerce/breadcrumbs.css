@@ -1,12 +1,17 @@
 /*
  * Store Breadcrumbs block styles owned by KS Origin, replacing WooCommerce's styles (removed in
- * inc/woocommerce.php). Breadcrumb links inherit the text color and stay underlined.
+ * inc/woocommerce.php). Plain labels and separators use a muted text color.
  * The block's font size setting applies to the wrapper.
  */
 
 .woocommerce-breadcrumb a {
 	color: inherit;
-	/* text-decoration: underline; */
+	text-decoration: none;
+}
+
+.woocommerce-breadcrumb .ks-breadcrumb-item:not(:has(> a)),
+.woocommerce-breadcrumb .ks-breadcrumb-separator {
+	color: color-mix(in srgb, currentColor 65%, transparent);
 }
 
 .woocommerce-breadcrumb .ks-breadcrumb-separator {
