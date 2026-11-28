@@ -10,6 +10,7 @@ function ks_origin_setup() {
 	add_editor_style(
 		array(
 			'style.css',
+			'assets/css/forms.css',
 			'assets/css/header.css',
 			'assets/css/cover.css',
 			'assets/css/product-card.css',
@@ -27,6 +28,14 @@ function ks_origin_enqueue_styles() {
 		get_stylesheet_uri(),
 		array(),
 		filemtime( get_stylesheet_directory() . '/style.css' )
+	);
+
+	// Form controls appear site-wide (search, account, reviews, checkout), so load them on every page.
+	wp_enqueue_style(
+		'ks-origin-forms',
+		get_theme_file_uri( 'assets/css/forms.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/forms.css' ) )
 	);
 
 	wp_enqueue_style(

@@ -1,0 +1,223 @@
+/*
+ * Form controls: text fields, selects, textareas, checkboxes, radios, fieldsets, and labels.
+ *
+ * Adapted from Shopify KS Origin's base.css form controls. WordPress and WooCommerce print their own
+ * form markup, so these rules target elements instead of an opt-in `.input` class. Plain element and
+ * attribute selectors keep specificity low: WooCommerce components that style their own fields (such
+ * as the Cart and Checkout blocks) still win, while core defaults like `.wp-block-search__input` are
+ * replaced. Colors derive from `currentColor` so fields follow the text color of the section they sit
+ * in, like Shopify's color schemes. Border strength comes from the theme.json `custom.border.opacity`
+ * value (Shopify's border opacity setting). Sizes use rem; inputs match the theme.json button height.
+ */
+
+/* Fieldsets and labels */
+fieldset {
+	padding: 1rem;
+	margin: 0 0 1.5rem;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+}
+
+label {
+}
+
+legend {
+	padding-inline: 0.25rem;
+	font-weight: 500;
+}
+
+/* Stack a label above the text field, select, or textarea that follows it. */
+label:has(+ :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, textarea)) {
+	display: block;
+	margin-bottom: 0.375rem;
+}
+
+/* Put a checkbox or radio and its text on one line when the label wraps the control. */
+label:has(> :is(input[type='checkbox'], input[type='radio'])) {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	width: fit-content;
+	cursor: pointer;
+}
+
+/* Text fields, selects, and textareas */
+input:is(
+	[type='text'],
+	[type='email'],
+	[type='password'],
+	[type='search'],
+	[type='tel'],
+	[type='url'],
+	[type='number'],
+	[type='date'],
+	[type='datetime-local'],
+	[type='month'],
+	[type='time'],
+	[type='week']
+),
+select,
+textarea {
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	min-width: 0;
+	padding: 0.625rem 1rem;
+	color: inherit;
+	background-color: transparent;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+	font: inherit;
+	line-height: 1.3; /* Matches the theme.json button line height, so fields and buttons align. */
+	outline: 1px solid transparent;
+	outline-offset: 0;
+	transition: border-color 200ms ease-out, outline-color 200ms ease-out;
+}
+
+input:is([type='text'], [type='email'], [type='password'], [type='search'], [type='tel'], [type='url'], [type='number'], [type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week']):hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+	border-color: color-mix(in srgb, currentColor calc(var(--wp--custom--border--opacity) * 2), transparent);
+}
+
+input::placeholder,
+textarea::placeholder {
+	color: color-mix(in srgb, currentColor 45%, transparent);
+	opacity: 1;
+}
+
+input:is([type='text'], [type='email'], [type='password'], [type='search'], [type='tel'], [type='url'], [type='number'], [type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week']):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+	border-color: currentColor;
+	outline-color: currentColor;
+}
+
+input:is([type='text'], [type='email'], [type='password'], [type='search'], [type='tel'], [type='url'], [type='number'], [type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week']):disabled,
+select:disabled,
+textarea:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+/*
+ * Shopify places its `chevron-down` SVG icon after the select. WordPress and WooCommerce markup has no
+ * element there, so the same icon (path, 1.5 stroke, 18px, 0.5rem from the right) is a background
+ * image instead. A data URI can't read currentColor, so its stroke is the theme's Text color
+ * (#0a0a0a); change it here if a style variation changes that color.
+ */
+select {
+	padding-right: 2.5rem;
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5.5 7.5 4.5 4.5 4.5-4.5' stroke='%230a0a0a' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E");
+	background-position: right 0.5rem center;
+	background-size: 1.125rem;
+	background-repeat: no-repeat;
+	cursor: pointer;
+}
+
+/* Multi-row selects show their options as a list, so they need no chevron. */
+select:is([multiple], [size]:not([size='1'])) {
+	padding-right: 1rem;
+	background-image: none;
+}
+
+/* Native option lists don't inherit the transparent background. */
+select option {
+	color: var(--wp--preset--color--foreground);
+	background-color: var(--wp--preset--color--background);
+}
+
+textarea {
+	min-height: 7.5rem;
+	padding: 1rem;
+	resize: vertical;
+}
+
+/* Checkboxes and radios */
+input:is([type='checkbox'], [type='radio']):not(.screen-reader-text) {
+	position: relative;
+	box-sizing: border-box;
+	width: 1.125rem;
+	height: 1.125rem;
+	flex-shrink: 0;
+	padding: 0;
+	margin: 0;
+	appearance: none;
+	color: inherit;
+	background-color: transparent;
+	border: 1px solid color-mix(in srgb, currentColor calc(var(--wp--custom--border--opacity) * 2), transparent);
+	cursor: pointer;
+	outline: 2px solid transparent;
+	outline-offset: 2px;
+	vertical-align: middle;
+	transition: background-color 200ms ease-out, border-color 200ms ease-out;
+}
+
+input[type='checkbox']:not(.screen-reader-text) {
+	border-radius: var(--wp--preset--border-radius--small);
+}
+
+input[type='radio']:not(.screen-reader-text) {
+	border-radius: 50%;
+}
+
+input:is([type='checkbox'], [type='radio']):not(.screen-reader-text):hover:not(:disabled) {
+	border-color: color-mix(in srgb, currentColor 75%, transparent);
+}
+
+input:is([type='checkbox'], [type='radio']):not(.screen-reader-text):focus-visible {
+	border-color: var(--wp--preset--color--accent);
+	outline-color: var(--wp--preset--color--accent);
+}
+
+input:is([type='checkbox'], [type='radio']):not(.screen-reader-text):checked {
+	border-color: var(--wp--preset--color--accent);
+}
+
+input[type='checkbox']:not(.screen-reader-text):checked {
+	background-color: var(--wp--preset--color--accent);
+}
+
+input[type='checkbox']:not(.screen-reader-text):checked::after {
+	position: absolute;
+	top: 8%;
+	left: 33%;
+	width: 25%;
+	height: 55%;
+	content: '';
+	border: solid var(--wp--preset--color--background);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+@supports (color: lch(from red l c h)) {
+	input[type='checkbox']:not(.screen-reader-text):checked::after {
+		/* White check below LCH lightness 49.44 (equal black/white contrast), black above. */
+		border-color: lch(from var(--wp--preset--color--accent) calc((49.44 - l) * infinity) 0 0);
+	}
+}
+
+input[type='radio']:not(.screen-reader-text):checked::after {
+	position: absolute;
+	top: 15%;
+	left: 15%;
+	width: 70%;
+	height: 70%;
+	content: '';
+	background-color: var(--wp--preset--color--accent);
+	border-radius: 50%;
+}
+
+input:is([type='checkbox'], [type='radio']):not(.screen-reader-text):disabled {
+	cursor: not-allowed;
+	opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	input,
+	select,
+	textarea {
+		transition: none;
+	}
+}
