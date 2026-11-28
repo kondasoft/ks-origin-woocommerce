@@ -63,6 +63,10 @@
 			"fontSize": "medium",
 			"__woocommerceNamespace": "woocommerce/product-collection/product-title"
 		} /-->
+		<!-- wp:woocommerce/product-rating {
+			"isDescendentOfQueryLoop": true,
+			"fontSize": "small"
+		} /-->
 		<!-- wp:woocommerce/product-price {
 			"fontSize": "small"
 		} /-->

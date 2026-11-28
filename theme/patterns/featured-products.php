@@ -94,6 +94,10 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 				"fontSize": "medium",
 				"__woocommerceNamespace": "woocommerce/product-collection/product-title"
 			} /-->
+			<!-- wp:woocommerce/product-rating {
+				"isDescendentOfQueryLoop": true,
+				"fontSize": "small"
+			} /-->
 			<!-- wp:woocommerce/product-price {
 				"fontSize": "small"
 			} /-->

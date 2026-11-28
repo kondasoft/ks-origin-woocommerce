@@ -18,7 +18,8 @@
 	--ks-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/%3E%3C/svg%3E");
 }
 
-.wc-block-components-product-rating-stars__stars {
+/* Product Rating in a grid uses `__stars`; the Product Rating Stars block uses `-stars__stars`. */
+:is(.wc-block-components-product-rating__stars, .wc-block-components-product-rating-stars__stars) {
 	position: relative;
 	display: inline-block;
 	flex-shrink: 0;
@@ -29,8 +30,8 @@
 	line-height: 1;
 }
 
-.wc-block-components-product-rating-stars__stars::before,
-.wc-block-components-product-rating-stars__stars span::before {
+:is(.wc-block-components-product-rating__stars, .wc-block-components-product-rating-stars__stars)::before,
+:is(.wc-block-components-product-rating__stars, .wc-block-components-product-rating-stars__stars) > span::before {
 	content: '';
 	position: absolute;
 	top: 0;
@@ -41,12 +42,12 @@
 	mask: var(--ks-star) repeat-x 0 0 / 1em 1em;
 }
 
-.wc-block-components-product-rating-stars__stars::before {
+:is(.wc-block-components-product-rating__stars, .wc-block-components-product-rating-stars__stars)::before {
 	opacity: 0.2;
 }
 
 /* The filled layer; its text ("Rated 4 out of 5") stays for screen readers but is pushed out of view. */
-.wc-block-components-product-rating-stars__stars span {
+:is(.wc-block-components-product-rating__stars, .wc-block-components-product-rating-stars__stars) > span {
 	position: absolute;
 	top: 0;
 	left: 0;
