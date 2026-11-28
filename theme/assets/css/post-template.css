@@ -1,0 +1,40 @@
+/*
+ * Post Template block styles owned by KS Origin, replacing WordPress's core Post Template styles
+ * (removed in inc/block-styles.php): the repeating list inside a Query Loop, used by the blog,
+ * archive, and search results templates. Core's pre-6.3 flex "grid" (`is-flex-container`) is
+ * left out; Query Loops now use the layout engine's grid.
+ */
+
+.wp-block-post-template {
+	box-sizing: border-box;
+	max-width: 100%;
+	margin-block: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/*
+ * A grid with a fixed column count keeps that count at every width, so collapse it to one column
+ * on small screens, as core does. Grids with a minimum column width wrap on their own, which
+ * WordPress marks with `has-native-responsive-grid`.
+ */
+@media (width < 600px) {
+	.wp-block-post-template-is-layout-grid[class*='columns-']:not(.has-native-responsive-grid) {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Left, right, and center alignment for blocks inside each post (such as a featured image). */
+:is(.wp-block-post-template-is-layout-flow, .wp-block-post-template-is-layout-constrained) > li > .alignleft {
+	float: left;
+	margin-inline: 0 2rem;
+}
+
+:is(.wp-block-post-template-is-layout-flow, .wp-block-post-template-is-layout-constrained) > li > .alignright {
+	float: right;
+	margin-inline: 2rem 0;
+}
+
+:is(.wp-block-post-template-is-layout-flow, .wp-block-post-template-is-layout-constrained) > li > .aligncenter {
+	margin-inline: auto;
+}

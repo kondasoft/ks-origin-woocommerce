@@ -16,6 +16,7 @@ function ks_origin_setup() {
 			'assets/css/lazy.css',
 			'assets/css/columns.css',
 			'assets/css/cover.css',
+			'assets/css/post-template.css',
 			'assets/css/product-card.css',
 			'assets/css/search.css',
 		)
@@ -65,6 +66,16 @@ add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
  * of adding an extra HTTP request.
  */
 function ks_origin_enqueue_block_styles() {
+	wp_enqueue_block_style(
+		'core/post-template',
+		array(
+			'handle' => 'ks-origin-post-template',
+			'src'    => get_theme_file_uri( 'assets/css/post-template.css' ),
+			'path'   => get_theme_file_path( 'assets/css/post-template.css' ),
+			'ver'    => filemtime( get_theme_file_path( 'assets/css/post-template.css' ) ),
+		)
+	);
+
 	wp_enqueue_block_style(
 		'core/search',
 		array(
