@@ -241,6 +241,10 @@ function ks_origin_enqueue_editor_assets() {
 			'path' => 'assets/js/editor/product-button.js',
 			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-element', 'wp-hooks', 'wp-i18n' ),
 		),
+		'ks-origin-editor-product-rating' => array(
+			'path' => 'assets/js/editor/product-rating.js',
+			'deps' => array( 'wp-core-data', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		),
 	);
 
 	foreach ( $scripts as $handle => $script ) {
