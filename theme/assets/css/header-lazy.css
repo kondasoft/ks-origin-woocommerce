@@ -88,7 +88,7 @@ body[data-ks-mobile-menu-open="true"] .wp-site-blocks > header:has(> .is-positio
 	flex-direction: column;
 	background-color: var(--wp--preset--color--background);
 	color: var(--wp--preset--color--foreground);
-	border-top: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) 12%, transparent);
+	border-top: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) var(--wp--custom--border--opacity), transparent);
 	transform: translateY(100%);
 	transition: transform var(--ks-mobile-menu-close-duration) var(--ks-mobile-menu-close-easing);
 	will-change: transform;
@@ -127,7 +127,7 @@ body[data-ks-mobile-menu-open="true"] .wp-site-blocks > header:has(> .is-positio
 	width: 100%;
 	padding: 0.85em 0;
 	border: 0;
-	border-bottom: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) 12%, transparent);
+	border-bottom: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) var(--wp--custom--border--opacity), transparent);
 	border-radius: 0;
 	background: transparent;
 	color: inherit;
@@ -195,7 +195,7 @@ body[data-ks-mobile-menu-open="true"] .wp-site-blocks > header:has(> .is-positio
 	justify-content: center;
 	margin-bottom: 0.25em;
 	border-bottom: 0;
-	border-radius: 0.375rem;
+	border-radius: var(--wp--preset--border-radius--medium);
 	background-color: var(--wp--preset--color--surface);
 }
 
@@ -251,8 +251,8 @@ body[data-ks-mobile-menu-open="true"] .wp-site-blocks > header:has(> .is-positio
 	body:not(.editor-styles-wrapper) .ks-header-inner .wp-block-navigation__container > .wp-block-navigation-item:not(.is-style-mega-menu) > .wp-block-navigation__submenu-container {
 		min-width: 200px;
 		padding-block: var(--wp--preset--spacing--10);
-		border: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) 12%, transparent);
-		border-radius: 0.375rem;
+		border: 1px solid color-mix(in srgb, var(--wp--preset--color--foreground) var(--wp--custom--border--opacity), transparent);
+		border-radius: var(--wp--preset--border-radius--medium);
 		background-color: var(--wp--preset--color--background);
 		box-shadow: var(--wp--preset--shadow--subtle);
 	}
@@ -405,7 +405,7 @@ body[data-ks-mobile-menu-open="true"] .wp-site-blocks > header:has(> .is-positio
 	body:not(.editor-styles-wrapper) .ks-header-inner .is-style-mega-menu .ks-megamenu-image {
 		display: block;
 		overflow: hidden;
-		border-radius: 0.375rem;
+		border-radius: var(--wp--preset--border-radius--medium);
 		background-color: var(--wp--preset--color--surface);
 	}
 

@@ -24,7 +24,7 @@ Text Domain: ks-origin
 	top: var(--wp--preset--spacing--20);
 	left: var(--wp--preset--spacing--20);
 	padding: 0.75rem 1.25rem;
-	border-radius: 0.375rem;
+	border-radius: var(--wp--preset--border-radius--medium);
 	background-color: var(--wp--preset--color--background);
 	color: var(--wp--preset--color--foreground);
 	border: 1px solid currentColor;

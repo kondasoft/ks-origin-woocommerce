@@ -245,7 +245,7 @@ body:not(.editor-styles-wrapper) .ks-announcement-bar a:only-of-type:focus-visib
 	min-width: 1.4em;
 	height: 1.4em;
 	padding: 0;
-	border-radius: 999px;
+	border-radius: var(--wp--preset--border-radius--full);
 	background-color: var(--wp--preset--color--accent);
 	color: var(--wp--preset--color--background);
 	font-size: 0.75rem;

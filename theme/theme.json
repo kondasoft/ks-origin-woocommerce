@@ -2,6 +2,30 @@
 	"version": 3,
 	"settings": {
 		"appearanceTools": true,
+		"border": {
+			"radiusSizes": [
+				{
+					"slug": "small",
+					"name": "Small",
+					"size": "0.1875rem"
+				},
+				{
+					"slug": "medium",
+					"name": "Medium",
+					"size": "0.375rem"
+				},
+				{
+					"slug": "large",
+					"name": "Large",
+					"size": "0.75rem"
+				},
+				{
+					"slug": "full",
+					"name": "Full",
+					"size": "9999px"
+				}
+			]
+		},
 		"color": {
 			"defaultDuotone": false,
 			"defaultGradients": false,
@@ -28,6 +52,12 @@
 					"color": "#0069a9"
 				}
 			]
+		},
+		"custom": {
+			"border": {
+				"opacity": "20%",
+				"dividerStyle": "dotted"
+			}
 		},
 		"layout": {
 			"contentSize": "720px",
@@ -224,7 +254,7 @@
 			"button": {
 				"border": {
 					"color": "transparent",
-					"radius": "0.375rem",
+					"radius": "var:preset|border-radius|medium",
 					"style": "solid",
 					"width": "1px"
 				},
