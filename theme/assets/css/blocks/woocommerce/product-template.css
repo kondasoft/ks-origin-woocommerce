@@ -95,3 +95,14 @@
 	position: relative;
 	z-index: 1;
 }
+
+/* Hovering or pressing the card dims its image, like Shopify KS Origin. */
+@media (hover: hover) {
+	.wc-block-product:has(.wp-block-post-title a:hover) .wc-block-components-product-image img {
+		opacity: 0.85;
+	}
+}
+
+.wc-block-product:has(.wp-block-post-title a:active) .wc-block-components-product-image img {
+	opacity: 0.7;
+}

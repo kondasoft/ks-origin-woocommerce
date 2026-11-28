@@ -1,0 +1,89 @@
+/*
+ * Product Rating block styles owned by KS Origin, replacing WooCommerce's styles (removed in
+ * inc/woocommerce.php). WooCommerce drew the stars with its icon font, which no longer loads, so
+ * the theme draws them with Shopify KS Origin's star icon as a CSS mask: five stars at 20% in the
+ * text color, and a filled layer clipped to the rating, which WooCommerce sets as an inline width.
+ */
+
+.wc-block-components-product-rating__container {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	line-height: 1;
+}
+
+.wc-block-components-product-rating__stars,
+.wc-block-components-product-rating-stars__stars,
+.wc-block-components-product-rating-stars__norating {
+	--ks-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/%3E%3C/svg%3E");
+}
+
+.wc-block-components-product-rating-stars__stars {
+	position: relative;
+	display: inline-block;
+	flex-shrink: 0;
+	width: 5em;
+	height: 1em;
+	margin: 0;
+	overflow: hidden;
+	line-height: 1;
+}
+
+.wc-block-components-product-rating-stars__stars::before,
+.wc-block-components-product-rating-stars__stars span::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 5em;
+	height: 1em;
+	background-color: currentColor;
+	mask: var(--ks-star) repeat-x 0 0 / 1em 1em;
+}
+
+.wc-block-components-product-rating-stars__stars::before {
+	opacity: 0.2;
+}
+
+/* The filled layer; its text ("Rated 4 out of 5") stays for screen readers but is pushed out of view. */
+.wc-block-components-product-rating-stars__stars span {
+	position: absolute;
+	top: 0;
+	left: 0;
+	box-sizing: border-box;
+	height: 1em;
+	padding-top: 1em;
+	overflow: hidden;
+}
+
+/* Products without reviews show one empty star with the "No reviews" text. */
+.wc-block-components-product-rating-stars__norating-container {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.wc-block-components-product-rating-stars__norating {
+	position: relative;
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	overflow: hidden;
+	color: transparent;
+}
+
+.wc-block-components-product-rating-stars__norating::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background-color: var(--wp--preset--color--foreground);
+	opacity: 0.2;
+	mask: var(--ks-star) no-repeat center / 1em 1em;
+}
+
+.wc-block-components-product-rating__link,
+.wc-block-components-product-rating-stars__link {
+	color: color-mix(in srgb, currentColor 70%, transparent);
+	font-size: var(--wp--preset--font-size--small);
+	white-space: nowrap;
+}

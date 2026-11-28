@@ -1,0 +1,70 @@
+/*
+ * Button block styles owned by KS Origin, replacing WordPress's core Button styles (removed in
+ * inc/block-styles.php). Colors, padding, radius, and the Outline style come from theme.json; this
+ * file adds the link box and the block's Width setting (25, 50, 75, or 100% of the Buttons row).
+ */
+
+.wp-block-button__link {
+	display: inline-block;
+	box-sizing: border-box;
+	height: 100%;
+	align-content: center;
+	text-align: center;
+	word-break: break-word;
+	cursor: pointer;
+}
+
+.wp-block-button[style*='text-decoration'] .wp-block-button__link {
+	text-decoration: inherit;
+}
+
+/* Width setting: the button takes a share of the row, minus its share of the gaps. */
+.wp-block-buttons > .wp-block-button.has-custom-width {
+	max-width: none;
+}
+
+.wp-block-buttons > .wp-block-button.has-custom-width .wp-block-button__link {
+	width: 100%;
+}
+
+.wp-block-buttons > .wp-block-button.has-custom-font-size .wp-block-button__link {
+	font-size: inherit;
+}
+
+.wp-block-buttons > .wp-block-button[class*='wp-block-button__width'] {
+	width: calc(var(--wp--block-button--width) * 1% - var(--wp--style--block-gap, 0.5rem) * (1 - var(--wp--block-button--width) / 100));
+}
+
+.wp-block-buttons > .wp-block-button.wp-block-button__width-25 {
+	width: calc(25% - var(--wp--style--block-gap, 0.5rem) * 0.75);
+}
+
+.wp-block-buttons > .wp-block-button.wp-block-button__width-50 {
+	width: calc(50% - var(--wp--style--block-gap, 0.5rem) * 0.5);
+}
+
+.wp-block-buttons > .wp-block-button.wp-block-button__width-75 {
+	width: calc(75% - var(--wp--style--block-gap, 0.5rem) * 0.25);
+}
+
+.wp-block-buttons > .wp-block-button.wp-block-button__width-100 {
+	flex-basis: 100%;
+	width: 100%;
+}
+
+/* Stacked (vertical) Buttons have no gaps to subtract. */
+.wp-block-buttons.is-vertical > .wp-block-button[class*='wp-block-button__width'] {
+	width: calc(var(--wp--block-button--width) * 1%);
+}
+
+.wp-block-buttons.is-vertical > .wp-block-button.wp-block-button__width-25 {
+	width: 25%;
+}
+
+.wp-block-buttons.is-vertical > .wp-block-button.wp-block-button__width-50 {
+	width: 50%;
+}
+
+.wp-block-buttons.is-vertical > .wp-block-button.wp-block-button__width-75 {
+	width: 75%;
+}

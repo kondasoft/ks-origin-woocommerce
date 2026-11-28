@@ -1,0 +1,42 @@
+/*
+ * Product Price block styles owned by KS Origin, replacing WooCommerce's styles (removed in
+ * inc/woocommerce.php). Like Shopify KS Origin's card price: medium weight, the sale price in the
+ * accent color, and the original price struck through in softer text.
+ */
+
+.wc-block-components-product-price {
+	display: block;
+	font-weight: 500;
+	line-height: normal;
+}
+
+.wc-block-components-product-price[hidden],
+.wc-block-components-product-price > :empty {
+	display: none;
+}
+
+.wc-block-components-product-price--align-left {
+	text-align: left;
+}
+
+.wc-block-components-product-price--align-center {
+	text-align: center;
+}
+
+.wc-block-components-product-price--align-right {
+	text-align: right;
+}
+
+.wc-block-components-product-price .woocommerce-Price-amount {
+	white-space: nowrap;
+}
+
+.wc-block-components-product-price del {
+	color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.wc-block-components-product-price ins {
+	margin-inline-start: 0.5rem;
+	color: var(--wp--preset--color--accent);
+	text-decoration: none;
+}

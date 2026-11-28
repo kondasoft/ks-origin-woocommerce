@@ -1,0 +1,53 @@
+/*
+ * Product Image block styles owned by KS Origin, replacing WooCommerce's styles (removed in
+ * inc/woocommerce.php). The image fills its block with the theme radius, and an overlay
+ * container holds the Sale badge in a corner, like Shopify KS Origin's product card badge.
+ * An aspect ratio chosen in the block is applied inline by WooCommerce.
+ */
+
+.wc-block-components-product-image {
+	position: relative;
+	display: block;
+	border-radius: var(--wp--preset--border-radius--medium);
+	overflow: hidden;
+	text-decoration: none;
+}
+
+.wc-block-components-product-image a {
+	display: block;
+	border-radius: inherit;
+	text-decoration: none;
+}
+
+.wc-block-components-product-image img {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+	border-radius: inherit;
+	transition: opacity 200ms ease-out;
+}
+
+.wc-block-components-product-image img[hidden] {
+	display: none;
+}
+
+/* Overlay for blocks placed on the image, such as the Sale badge. */
+.wc-block-components-product-image__inner-container {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	padding: 0.75rem;
+	pointer-events: none;
+}
+
+.wc-block-components-product-image__inner-container > * {
+	pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wc-block-components-product-image img {
+		transition: none;
+	}
+}

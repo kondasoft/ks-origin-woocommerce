@@ -1,0 +1,100 @@
+/*
+ * Product Button block (Add to cart in product cards) styles owned by KS Origin, replacing
+ * WooCommerce's styles (removed in inc/woocommerce.php). The button look comes from theme.json;
+ * this file adds the block's Width setting, alignment, the loading spinner while adding to cart,
+ * the label animation when the cart count changes, and the "View cart" link shown after adding.
+ */
+
+.wc-block-components-product-button {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	white-space: normal;
+}
+
+.wc-block-components-product-button.align-left {
+	align-items: flex-start;
+}
+
+.wc-block-components-product-button.align-right {
+	align-items: flex-end;
+}
+
+.wc-block-components-product-button :is(a, button)[hidden] {
+	display: none;
+}
+
+.wc-block-components-product-button .wp-block-button__link {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: auto;
+	overflow: hidden;
+	text-align: center;
+	white-space: normal;
+	word-break: normal;
+}
+
+/* Width setting. */
+.wc-block-components-product-button.wp-block-button__width-25 .wp-block-button__link { width: 25%; }
+.wc-block-components-product-button.wp-block-button__width-50 .wp-block-button__link { width: 50%; }
+.wc-block-components-product-button.wp-block-button__width-75 .wp-block-button__link { width: 75%; }
+.wc-block-components-product-button.wp-block-button__width-100 .wp-block-button__link { width: 100%; }
+
+/* Adding to cart: the label hides behind a spinner in the button's text color, like Shopify KS Origin. */
+.wc-block-components-product-button .wp-block-button__link.loading > * {
+	visibility: hidden;
+}
+
+.wc-block-components-product-button .wp-block-button__link.loading::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 1rem;
+	height: 1rem;
+	margin: -0.5rem 0 0 -0.5rem;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: ks-product-button-spin 700ms linear infinite;
+}
+
+@keyframes ks-product-button-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* WooCommerce swaps the label ("1 in cart") with a short slide. */
+.wc-block-components-product-button .wc-block-slide-out {
+	animation: ks-product-button-slide-out 100ms linear forwards;
+}
+
+.wc-block-components-product-button .wc-block-slide-in {
+	animation: ks-product-button-slide-in 100ms linear;
+}
+
+@keyframes ks-product-button-slide-out {
+	to {
+		transform: translateY(-100%);
+	}
+}
+
+@keyframes ks-product-button-slide-in {
+	from {
+		opacity: 0;
+		transform: translateY(90%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wc-block-components-product-button .wp-block-button__link.loading::after,
+	.wc-block-components-product-button :is(.wc-block-slide-out, .wc-block-slide-in) {
+		animation: none;
+	}
+}
