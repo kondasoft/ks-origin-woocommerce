@@ -46,6 +46,26 @@
 	pointer-events: auto;
 }
 
+/*
+ * "Sold out" badge, added by inc/product-card.php for out-of-stock products. It matches the Sale
+ * badge's shape in a neutral tint and takes its place in the top right corner, like Shopify KS Origin.
+ */
+.ks-sold-out-badge {
+	align-self: flex-end;
+	padding: 0.375rem 0.75rem;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: color-mix(in srgb, var(--wp--preset--color--foreground) 8%, var(--wp--preset--color--background));
+	color: var(--wp--preset--color--foreground);
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.05em;
+	line-height: 1;
+}
+
+.wc-block-components-product-image__inner-container:has(> .ks-sold-out-badge) > .wp-block-woocommerce-product-sale-badge {
+	display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.wc-block-components-product-image img {
 		transition: none;

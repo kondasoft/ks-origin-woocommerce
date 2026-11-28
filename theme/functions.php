@@ -15,6 +15,7 @@ $ks_origin_includes = array(
 	'inc/megamenu.php',
 	'inc/mobile-menu.php',
 	'inc/woocommerce.php',
+	'inc/product-card.php',
 );
 
 foreach ( $ks_origin_includes as $ks_origin_file ) {
