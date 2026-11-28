@@ -1,0 +1,10 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Bordered",
+	"slug": "bordered",
+	"blockTypes": [ "woocommerce/product-template" ],
+	"styles": {
+		"css": "& > .wc-block-product { padding: var(--wp--preset--spacing--20); border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent); border-radius: var(--wp--preset--border-radius--medium); }"
+	}
+}

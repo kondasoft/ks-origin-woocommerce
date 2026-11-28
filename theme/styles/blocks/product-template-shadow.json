@@ -1,0 +1,10 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Shadow",
+	"slug": "shadow",
+	"blockTypes": [ "woocommerce/product-template" ],
+	"styles": {
+		"css": "& > .wc-block-product { padding: var(--wp--preset--spacing--20); border-radius: var(--wp--preset--border-radius--medium); background-color: var(--wp--preset--color--background); box-shadow: 0 0.25rem 0.75rem color-mix(in srgb, var(--wp--preset--color--foreground) 10%, transparent); }"
+	}
+}
