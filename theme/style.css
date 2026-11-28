@@ -135,6 +135,22 @@ body.admin-bar .skip-link.screen-reader-text:focus {
 }
 
 /*
+ * Button sizes, like Shopify KS Origin's `btn-sm` and `btn-lg`, matching the `ks-input-sm` and
+ * `ks-input-lg` field heights so buttons and fields line up. Add the class to a button, or to a
+ * Button, Buttons, or Product Button block through its Additional CSS class(es) setting. Classes
+ * rather than block styles, so a button can be both Outline and small.
+ */
+:is(.ks-button-sm :is(.wp-element-button, .wp-block-button__link), :is(.wp-element-button, .wp-block-button__link).ks-button-sm) {
+	padding: 0.5rem 1rem;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+:is(.ks-button-lg :is(.wp-element-button, .wp-block-button__link), :is(.wp-element-button, .wp-block-button__link).ks-button-lg) {
+	padding: 0.75rem 1.5rem;
+	font-size: var(--wp--preset--font-size--large);
+}
+
+/*
  * Base elements, adapted from Shopify KS Origin's base.css. Spacing between blocks comes from the
  * theme.json block gap, so these rules set only what happens inside an element.
  */

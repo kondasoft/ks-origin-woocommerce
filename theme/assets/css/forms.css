@@ -62,16 +62,42 @@ textarea {
 	display: block;
 	width: 100%;
 	min-width: 0;
-	padding: 0.625rem 1rem;
+	padding: var(--ks-input-padding-block, 0.625rem) var(--ks-input-padding-inline, 1rem);
 	color: inherit;
 	background-color: transparent;
 	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
 	border-radius: var(--wp--preset--border-radius--medium);
 	font: inherit;
+	font-size: var(--ks-input-font-size, 1em); /* 1em: the surrounding text size, as `font: inherit` gives. */
 	line-height: 1.3; /* Matches the theme.json button line height, so fields and buttons align. */
 	outline: 1px solid transparent;
 	outline-offset: 0;
 	transition: border-color 200ms ease-out, outline-color 200ms ease-out;
+}
+
+/*
+ * Field sizes, like Shopify KS Origin's `input-sm` and `input-lg`. Add `ks-input-sm` or `ks-input-lg`
+ * to a field, or to any block around it through the block's Additional CSS class(es) setting: the
+ * classes only change the size variables above, which pass down to the fields inside.
+ */
+.ks-input-sm {
+	--ks-input-padding-block: 0.5rem;
+	--ks-input-font-size: var(--wp--preset--font-size--small);
+}
+
+.ks-input-lg {
+	--ks-input-padding-block: 0.75rem;
+	--ks-input-padding-inline: 1.25rem;
+	--ks-input-font-size: var(--wp--preset--font-size--large);
+}
+
+/* iPhone Safari zooms into fields with text under 16px, so touch screens get at least 1rem. */
+@media (pointer: coarse) {
+	input:is([type='text'], [type='email'], [type='password'], [type='search'], [type='tel'], [type='url'], [type='number'], [type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week']),
+	select,
+	textarea {
+		font-size: max(1rem, var(--ks-input-font-size, 1em));
+	}
 }
 
 input:is([type='text'], [type='email'], [type='password'], [type='search'], [type='tel'], [type='url'], [type='number'], [type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week']):hover:not(:disabled),
