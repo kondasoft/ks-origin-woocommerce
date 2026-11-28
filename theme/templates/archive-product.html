@@ -8,22 +8,15 @@
 	"layout": { "type": "constrained" }
 } -->
 <main class="wp-block-group">
-	<!-- wp:woocommerce/breadcrumbs /-->
-
-	<!-- wp:query-title {
-		"type": "archive",
-		"showPrefix": false,
-		"align": "wide"
-	} /-->
-
-	<!-- wp:term-description {
-		"align": "wide"
+	<!-- wp:pattern {
+		"slug": "ks-origin/collection-header"
 	} /-->
 
 	<!-- wp:woocommerce/store-notices /-->
 
 	<!-- wp:group {
 		"align": "wide",
+		"className": "ks-collection-toolbar",
 		"layout": {
 			"type": "flex",
 			"flexWrap": "wrap",
@@ -31,7 +24,7 @@
 			"verticalAlignment": "center"
 		}
 	} -->
-	<div class="wp-block-group alignwide">
+	<div class="wp-block-group alignwide ks-collection-toolbar">
 		<!-- wp:woocommerce/product-results-count /-->
 		<!-- wp:woocommerce/catalog-sorting {
 			"className": "ks-input-sm"

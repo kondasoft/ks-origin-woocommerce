@@ -185,9 +185,9 @@
 			"blockGap": "var:preset|spacing|30",
 			"padding": {
 				"top": "0px",
-				"right": "1rem",
+				"right": "var(--ks-page-gutter, 1rem)",
 				"bottom": "0px",
-				"left": "1rem"
+				"left": "var(--ks-page-gutter, 1rem)"
 			}
 		},
 		"elements": {

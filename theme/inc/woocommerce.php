@@ -1,6 +1,6 @@
 <?php
 /**
- * WooCommerce integration: front-end stylesheet ownership.
+ * WooCommerce integration: storefront styles and breadcrumb markup.
  *
  * KS Origin styles WooCommerce itself, like Shopify KS Origin owns all of its storefront CSS.
  * WooCommerce's own stylesheets are written for any theme and set their own font sizes, borders,
@@ -11,6 +11,19 @@
  * To restore a stylesheet while a feature is restyled, add its handle to the
  * `ks_origin_kept_woocommerce_styles` filter.
  */
+
+/**
+ * Wraps the default breadcrumb slash so CSS can space it independently of the labels.
+ *
+ * @param array $defaults WooCommerce breadcrumb arguments.
+ * @return array Breadcrumb arguments with a styleable delimiter.
+ */
+function ks_origin_breadcrumb_defaults( $defaults ) {
+	$defaults['delimiter'] = '<span class="ks-breadcrumb-separator" aria-hidden="true">/</span><wbr>';
+
+	return $defaults;
+}
+add_filter( 'woocommerce_breadcrumb_defaults', 'ks_origin_breadcrumb_defaults' );
 
 /**
  * Removes WooCommerce's classic stylesheets (woocommerce.css, -layout, -smallscreen).

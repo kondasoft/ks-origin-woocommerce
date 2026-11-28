@@ -1,0 +1,25 @@
+/*
+ * Layout for the Collection Header pattern and the product archive toolbar.
+ */
+
+.ks-collection-header .wp-block-term-description {
+	max-width: var(--wp--style--global--content-size);
+}
+
+.ks-collection-toolbar + .wp-block-woocommerce-product-collection {
+	margin-block-start: var(--wp--preset--spacing--30);
+}
+
+@media (width < 1200px) {
+	.ks-collection-header-layout > .wp-block-ks-origin-product-category-image {
+		order: -1;
+	}
+}
+
+@media (width >= 1200px) {
+	.ks-collection-header-layout:has(> .wp-block-ks-origin-product-category-image) {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		align-items: center;
+	}
+}

@@ -1,14 +1,14 @@
 /*
  * Store Breadcrumbs block styles owned by KS Origin, replacing WooCommerce's styles (removed in
- * inc/woocommerce.php). Like Shopify KS Origin: links in the text color, underlined on hover.
+ * inc/woocommerce.php). Breadcrumb links inherit the text color and stay underlined.
  * The block's font size setting applies to the wrapper.
  */
 
 .woocommerce-breadcrumb a {
 	color: inherit;
-	text-decoration: none;
+	/* text-decoration: underline; */
 }
 
-.woocommerce-breadcrumb a:hover {
-	text-decoration: underline;
+.woocommerce-breadcrumb .ks-breadcrumb-separator {
+	margin-inline: 0.5rem;
 }

@@ -245,6 +245,10 @@ function ks_origin_enqueue_editor_assets() {
 			'path' => 'assets/js/editor/product-rating.js',
 			'deps' => array( 'wp-core-data', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
 		),
+		'ks-origin-editor-product-category-image' => array(
+			'path' => 'assets/js/editor/product-category-image.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
 	);
 
 	foreach ( $scripts as $handle => $script ) {

@@ -69,6 +69,7 @@
 
 .wc-block-product > .wp-block-woocommerce-product-button {
 	margin-top: auto;
+	padding-block-start: 0.25rem;
 }
 
 /*

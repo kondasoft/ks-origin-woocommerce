@@ -1,0 +1,16 @@
+/*
+ * Responsive thumbnail for the Product Category Image block.
+ */
+
+.wp-block-ks-origin-product-category-image {
+	width: 100%;
+	margin: 0;
+}
+
+.wp-block-ks-origin-product-category-image img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	border-radius: var(--wp--preset--border-radius--medium);
+}

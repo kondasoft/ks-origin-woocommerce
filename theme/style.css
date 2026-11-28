@@ -19,6 +19,20 @@ Text Domain: ks-origin
 	}
 }
 
+/* Cap wide containers on tablets, matching the Shopify KS Origin container. */
+@media (600px <= width < 1200px) {
+	.wp-site-blocks .is-layout-constrained > .alignwide {
+		max-width: min(var(--wp--style--global--wide-size), 50rem);
+	}
+}
+
+/* Use the Shopify base theme's wider page gutters on desktop. */
+@media (width >= 1200px) {
+	:root {
+		--ks-page-gutter: 2rem;
+	}
+}
+
 /*
  * WordPress essentials. The theme removes core block styles on the front end (inc/block-styles.php),
  * so it rebuilds the few shared rules that WordPress and WooCommerce markup depends on.
