@@ -82,8 +82,10 @@
 	mask: var(--ks-star) no-repeat center / 1em 1em;
 }
 
+/* The review count after the stars: "(12 customer reviews)" outside grids, "(12)" in product cards (inc/product-card.php). */
 .wc-block-components-product-rating__link,
-.wc-block-components-product-rating-stars__link {
+.wc-block-components-product-rating-stars__link,
+.ks-rating-count {
 	color: color-mix(in srgb, currentColor 70%, transparent);
 	font-size: var(--wp--preset--font-size--small);
 	white-space: nowrap;

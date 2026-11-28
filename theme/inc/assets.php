@@ -221,21 +221,25 @@ add_filter( 'render_block_core/group', 'ks_origin_enqueue_header_reveal', 10, 2 
  */
 function ks_origin_enqueue_editor_assets() {
 	$scripts = array(
-		'ks-origin-editor-header-reveal' => array(
+		'ks-origin-editor-header-reveal'  => array(
 			'path' => 'assets/js/editor/header-reveal.js',
 			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-element', 'wp-hooks', 'wp-i18n' ),
 		),
-		'ks-origin-editor-header-blocks' => array(
+		'ks-origin-editor-header-blocks'  => array(
 			'path' => 'assets/js/editor/header-blocks.js',
 			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
-		'ks-origin-editor-megamenu'      => array(
+		'ks-origin-editor-megamenu'       => array(
 			'path' => 'assets/js/editor/megamenu.js',
 			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
 		),
-		'ks-origin-editor-cover'         => array(
+		'ks-origin-editor-cover'          => array(
 			'path' => 'assets/js/editor/cover.js',
 			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		),
+		'ks-origin-editor-product-button' => array(
+			'path' => 'assets/js/editor/product-button.js',
+			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-element', 'wp-hooks', 'wp-i18n' ),
 		),
 	);
 

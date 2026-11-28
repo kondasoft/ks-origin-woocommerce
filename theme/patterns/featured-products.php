@@ -98,11 +98,8 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 				"isDescendentOfQueryLoop": true,
 				"fontSize": "small"
 			} /-->
-			<!-- wp:woocommerce/product-price {
-				"fontSize": "small"
-			} /-->
+			<!-- wp:woocommerce/product-price /-->
 			<!-- wp:woocommerce/product-button {
-				"fontSize": "small",
 				"width": 100
 			} /-->
 		<!-- /wp:woocommerce/product-template -->

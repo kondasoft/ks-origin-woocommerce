@@ -39,6 +39,18 @@
 	word-break: normal;
 }
 
+/*
+ * Size, from the block's Size setting (assets/js/editor/product-button.js): Small by default, like
+ * Shopify KS Origin's card button, with `ks-button-sm`'s padding and font size, or Medium
+ * (`ks-button-md`) for the full theme.json button. The add-to-cart form on the product page keeps
+ * the full size. A font size chosen in the block's Typography settings still wins, as its preset
+ * class is `!important`.
+ */
+.wp-block-woocommerce-product-button:not(.ks-button-md) .wp-block-button__link:not(.single_add_to_cart_button) {
+	padding: 0.5rem 1rem;
+	font-size: var(--wp--preset--font-size--small);
+}
+
 /* Width setting. */
 .wc-block-components-product-button.wp-block-button__width-25 .wp-block-button__link { width: 25%; }
 .wc-block-components-product-button.wp-block-button__width-50 .wp-block-button__link { width: 50%; }
