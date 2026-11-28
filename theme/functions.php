@@ -13,6 +13,7 @@ $ks_origin_includes = array(
 	'inc/header-blocks.php',
 	'inc/megamenu.php',
 	'inc/mobile-menu.php',
+	'inc/woocommerce.php',
 );
 
 foreach ( $ks_origin_includes as $ks_origin_file ) {
