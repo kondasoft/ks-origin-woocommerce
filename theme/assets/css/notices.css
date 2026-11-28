@@ -1,0 +1,102 @@
+/*
+ * Notices owned by KS Origin: WooCommerce's notice banners (`wc-block-components-notice-banner`),
+ * which block themes use for every store message, from "Added to your cart" to login errors on
+ * the classic My account page. Loaded on every page because notices appear inside and outside
+ * blocks. Matches Shopify KS Origin's alerts: text and border in the status color on a 10% tint.
+ * Status colors come from theme.json `custom.color`; info notices use the accent color.
+ */
+
+.wc-block-components-notice-banner {
+	--ks-notice-color: var(--wp--preset--color--accent);
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--ks-notice-color);
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: color-mix(in srgb, var(--ks-notice-color) 10%, var(--wp--preset--color--background));
+	color: var(--ks-notice-color);
+	line-height: normal;
+	overflow-wrap: anywhere;
+}
+
+/*
+ * WooCommerce focuses a new notice so screen readers announce it. The notice isn't interactive, so
+ * it shows no focus ring.
+ */
+.wc-block-components-notice-banner:focus {
+	outline: none;
+}
+
+.wc-block-components-notice-banner.is-success {
+	--ks-notice-color: var(--wp--custom--color--success);
+}
+
+.wc-block-components-notice-banner.is-warning {
+	--ks-notice-color: var(--wp--custom--color--warning);
+}
+
+.wc-block-components-notice-banner.is-error {
+	--ks-notice-color: var(--wp--custom--color--error);
+}
+
+.wc-block-components-notice-banner > svg {
+	flex: 0 0 auto;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+
+.wc-block-components-notice-banner__content {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Notices can hold a list of messages, such as several checkout errors. */
+.wc-block-components-notice-banner__content ul {
+	margin: 0;
+	padding-inline-start: 1.25rem;
+}
+
+/* The notice's action ("View cart") reads as a link in the notice color, not a full button. */
+.wc-block-components-notice-banner .wc-forward {
+	min-width: 0;
+	margin-inline-start: 0.5rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.wc-block-components-notice-banner__dismiss {
+	display: inline-flex;
+	flex: 0 0 auto;
+	margin-inline-start: auto;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.wc-block-components-notice-banner__dismiss svg {
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+
+/* Several notices stack with a small gap. */
+:is(.woocommerce-notices-wrapper, .wc-block-components-notices) {
+	display: grid;
+	gap: 0.5rem;
+}
+
+/* The Store Notices block renders an empty wrapper when there are no notices; keep it out of the layout. */
+.wc-block-store-notices:not(:has(.wc-block-components-notice-banner)) {
+	display: none;
+}

@@ -86,8 +86,9 @@
 	outline-color: transparent;
 }
 
+/* Like other links (and Shopify KS Origin's card), the focus ring follows the title's text color. */
 .wc-block-product .wp-block-post-title a:focus-visible::after {
-	outline: 2px solid var(--wp--preset--color--accent);
+	outline: 2px solid currentColor;
 	outline-offset: 2px;
 }
 

@@ -12,6 +12,7 @@ function ks_origin_setup() {
 			array(
 				'style.css',
 				'assets/css/forms.css',
+				'assets/css/notices.css',
 				'assets/css/header.css',
 				// The editor has no first paint to protect, so it loads the deferred overlay styles too.
 				'assets/css/lazy.css',
@@ -39,6 +40,14 @@ function ks_origin_enqueue_styles() {
 		get_theme_file_uri( 'assets/css/forms.css' ),
 		array( 'ks-origin' ),
 		filemtime( get_theme_file_path( 'assets/css/forms.css' ) )
+	);
+
+	// Store notices appear inside and outside blocks (cart messages, account errors), so load them everywhere.
+	wp_enqueue_style(
+		'ks-origin-notices',
+		get_theme_file_uri( 'assets/css/notices.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/notices.css' ) )
 	);
 
 	wp_enqueue_style(

@@ -1,7 +1,54 @@
 /*
  * Query Pagination block styles owned by KS Origin, replacing WordPress's core Query Pagination
  * styles (removed in inc/block-styles.php), used by blog, archive, search, and shop listings.
+ * Page links are boxed like Shopify KS Origin's pagination, with the current page in an accent tint.
  */
+
+.wp-block-query-pagination-numbers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.wp-block-query-pagination :is(.page-numbers, .wp-block-query-pagination-previous, .wp-block-query-pagination-next) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: 2.75rem;
+	min-height: 2.25rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+	color: inherit;
+	line-height: 1;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color 200ms ease-out;
+}
+
+.wp-block-query-pagination a:is(.page-numbers, .wp-block-query-pagination-previous, .wp-block-query-pagination-next):hover {
+	color: var(--wp--preset--color--accent);
+	opacity: 1;
+}
+
+.wp-block-query-pagination .page-numbers.current {
+	border-color: color-mix(in srgb, var(--wp--preset--color--accent) var(--wp--custom--border--opacity), transparent);
+	background-color: color-mix(in srgb, var(--wp--preset--color--accent) 10%, transparent);
+	color: var(--wp--preset--color--accent);
+	font-weight: 500;
+}
+
+.wp-block-query-pagination .page-numbers.dots {
+	border-color: transparent;
+	color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-query-pagination :is(.page-numbers, .wp-block-query-pagination-previous, .wp-block-query-pagination-next) {
+		transition: none;
+	}
+}
 
 /* Arrows sit a character away from their label. */
 .wp-block-query-pagination-previous-arrow {

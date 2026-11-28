@@ -163,6 +163,11 @@
 			"border": {
 				"opacity": "20%",
 				"dividerStyle": "dotted"
+			},
+			"color": {
+				"success": "#0f5132",
+				"warning": "#664d03",
+				"error": "#9e0812"
 			}
 		}
 	},

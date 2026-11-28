@@ -1,0 +1,13 @@
+/*
+ * Product Results Count block styles owned by KS Origin, replacing WooCommerce's styles (removed in
+ * inc/woocommerce.php): "Showing 1–16 of 22 results" in small text without paragraph margins, like
+ * Shopify KS Origin's collection toolbar count. A font size set on the block still applies.
+ */
+
+:where(.wc-block-product-results-count) {
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.woocommerce-result-count {
+	margin: 0;
+}
