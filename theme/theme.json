@@ -315,6 +315,9 @@
 					}
 				}
 			},
+			"core/separator": {
+				"css": "color: inherit; border: 0; border-top: 1px var(--wp--custom--border--divider-style) color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent); &.has-text-color { border-top-color: currentColor; }"
+			},
 			"core/buttons": {
 				"spacing": {
 					"blockGap": "var:preset|spacing|20"

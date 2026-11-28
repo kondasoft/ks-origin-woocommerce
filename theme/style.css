@@ -50,6 +50,17 @@ body.admin-bar .skip-link.screen-reader-text:focus {
 	outline-offset: 2px;
 }
 
+/*
+ * Plain <hr> elements (classic content, WooCommerce templates) draw a 1px divider in the text color
+ * at the theme's border opacity and divider style, like Shopify KS Origin's hr. The Separator block
+ * gets the same line from theme.json.
+ */
+hr {
+	color: inherit;
+	border: 0;
+	border-top: 1px var(--wp--custom--border--divider-style) color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+}
+
 /* Keep the footer at the bottom of the viewport on short pages (e.g. 404, empty search or cart). */
 .wp-site-blocks {
 	display: flex;
