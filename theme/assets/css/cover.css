@@ -1,6 +1,157 @@
 /**
- * Cover block styles owned by KS Origin.
+ * Cover block styles owned by KS Origin: the block foundation that replaces WordPress's core Cover
+ * styles (removed in inc/block-styles.php), plus the theme's mobile image, overlay fade, and
+ * desktop alignment features. Loaded only on pages with a Cover block, inline in <head>, because
+ * covers are usually above the fold.
  */
+
+
+/*
+	Foundation: content centered over the background media, clipped to the block. The block's
+	Minimum height setting (an inline style) replaces the 25rem default, which matches Shopify
+	KS Origin's small hero height.
+*/
+.wp-block-cover {
+	position: relative;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 25rem;
+	padding: 1rem;
+	overflow: clip;
+	background-position: center;
+}
+
+/* Light text over dark media and dark text over light media (the editor sets `is-light`), unless a text color is chosen. */
+:where(.wp-block-cover:not(.has-text-color)) {
+	color: var(--wp--preset--color--background);
+}
+
+:where(.wp-block-cover.is-light:not(.has-text-color)) {
+	color: var(--wp--preset--color--foreground);
+}
+
+:root :where(.wp-block-cover :is(p, h1, h2, h3, h4, h5, h6):not(.has-text-color)) {
+	color: inherit;
+}
+
+
+/*
+	Background image or video, filling the block behind the overlay. The focal point picker sets
+	`object-position` inline.
+*/
+.wp-block-cover__image-background,
+.wp-block-cover__video-background {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+	outline: none;
+	object-fit: cover;
+}
+
+/* Fixed background ("parallax") and Repeated background options, which use a background image. */
+.wp-block-cover.has-parallax,
+.wp-block-cover__image-background.has-parallax {
+	background-attachment: fixed;
+	background-repeat: no-repeat;
+	background-size: cover;
+}
+
+/* iOS Safari doesn't support fixed backgrounds; reduced motion turns the effect off. */
+@supports (-webkit-touch-callout: inherit) {
+	.wp-block-cover.has-parallax,
+	.wp-block-cover__image-background.has-parallax {
+		background-attachment: scroll;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-cover.has-parallax,
+	.wp-block-cover__image-background.has-parallax {
+		background-attachment: scroll;
+	}
+}
+
+.wp-block-cover.is-repeated,
+.wp-block-cover__image-background.is-repeated {
+	background-repeat: repeat;
+	background-size: auto;
+}
+
+
+/*
+	Overlay: a color or gradient between the media and the content. Without a chosen overlay color
+	it uses the theme's Text color (core uses black). The Overlay opacity setting adds
+	`has-background-dim-{0-100}`; plain `has-background-dim` means the default 50%.
+*/
+.wp-block-cover__background,
+.wp-block-cover__gradient-background {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	opacity: 0.5;
+}
+
+.wp-block-cover__background.has-background-dim:not([class*='-background-color']) {
+	background-color: var(--wp--preset--color--foreground);
+}
+
+.wp-block-cover__background.has-background-gradient {
+	background-color: transparent;
+}
+
+.wp-block-cover__background.has-background-dim-0 { opacity: 0; }
+.wp-block-cover__background.has-background-dim-10 { opacity: 0.1; }
+.wp-block-cover__background.has-background-dim-20 { opacity: 0.2; }
+.wp-block-cover__background.has-background-dim-30 { opacity: 0.3; }
+.wp-block-cover__background.has-background-dim-40 { opacity: 0.4; }
+.wp-block-cover__background.has-background-dim-50 { opacity: 0.5; }
+.wp-block-cover__background.has-background-dim-60 { opacity: 0.6; }
+.wp-block-cover__background.has-background-dim-70 { opacity: 0.7; }
+.wp-block-cover__background.has-background-dim-80 { opacity: 0.8; }
+.wp-block-cover__background.has-background-dim-90 { opacity: 0.9; }
+.wp-block-cover__background.has-background-dim-100 { opacity: 1; }
+
+
+/* Content sits above the overlay. */
+.wp-block-cover__inner-container {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	color: inherit;
+}
+
+
+/*
+	Content position (the block toolbar's 9-point picker). A chosen position lets the content box
+	shrink to its content, so it can sit against an edge.
+*/
+.wp-block-cover.is-position-top-left { align-items: flex-start; justify-content: flex-start; }
+.wp-block-cover.is-position-top-center { align-items: flex-start; justify-content: center; }
+.wp-block-cover.is-position-top-right { align-items: flex-start; justify-content: flex-end; }
+.wp-block-cover.is-position-center-left { align-items: center; justify-content: flex-start; }
+.wp-block-cover.is-position-center-center { align-items: center; justify-content: center; }
+.wp-block-cover.is-position-center-right { align-items: center; justify-content: flex-end; }
+.wp-block-cover.is-position-bottom-left { align-items: flex-end; justify-content: flex-start; }
+.wp-block-cover.is-position-bottom-center { align-items: flex-end; justify-content: center; }
+.wp-block-cover.is-position-bottom-right { align-items: flex-end; justify-content: flex-end; }
+
+.wp-block-cover.has-custom-content-position .wp-block-cover__inner-container {
+	margin: 0;
+}
+
+.wp-block-cover.has-custom-content-position:is(.is-position-top-left, .is-position-top-right, .is-position-center-left, .is-position-center-right, .is-position-bottom-left, .is-position-bottom-right) .wp-block-cover__inner-container {
+	width: auto;
+}
 
 
 /*
