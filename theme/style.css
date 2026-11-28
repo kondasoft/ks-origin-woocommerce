@@ -125,10 +125,11 @@ body.admin-bar .skip-link.screen-reader-text:focus {
 
 /*
  * Plain buttons (menu toggles, submenu chevrons) get the keyboard focus outline theme.json gives
- * links. theme.json can only style .wp-element-button, whose accent outline still wins because
- * :where() gives this rule no extra specificity.
+ * links. Styled buttons (`.wp-element-button`, such as the Search block button) are left out: their
+ * accent outline comes from theme.json, and this rule has the same specificity but loads later, so
+ * it would otherwise turn their outline the button's text color (often white).
  */
-:where(button):focus-visible {
+:where(button:not(.wp-element-button)):focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: 2px;
 }
