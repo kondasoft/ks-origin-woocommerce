@@ -1,0 +1,16 @@
+/*
+ * Product Collection block styles owned by KS Origin, replacing WooCommerce's styles (removed in
+ * inc/woocommerce.php). The product grid and cards are styled in product-template.css.
+ */
+
+/*
+ * The collection always renders a notices area for add-to-cart messages. While it holds only its
+ * <template>, hide it so it doesn't add a block gap above the grid.
+ */
+.wp-block-woocommerce-product-collection > .wc-block-components-notices:not(:has(> :not(template))) {
+	display: none;
+}
+
+.wp-block-woocommerce-product-collection > .wc-block-components-notices:not(:has(> :not(template))) + .wc-block-product-template {
+	margin-block-start: 0;
+}

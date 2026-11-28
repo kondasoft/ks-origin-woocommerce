@@ -1,31 +1,97 @@
 /*
- * Product Template block styles (the product card in Product Collection grids) owned by KS Origin.
- *
- * Stretched-link product cards: lets the title link cover the entire card (so product images
- * don't need a redundant link/tab stop) while keeping buttons clickable above the overlay.
+ * Product Template block styles owned by KS Origin: the product grid inside a Product Collection
+ * and the card layout of each product, replacing WooCommerce's styles (removed in
+ * inc/woocommerce.php). Modeled on Shopify KS Origin's featured collection grid and product card.
+ * Not the single product page: this block is the repeating card inside Product Collection, like
+ * Post Template inside a Query Loop. The product page's blocks have their own files.
  */
 
-.wc-block-product-template .wc-block-product {
-	position: relative;
+/*
+ * Grid: 2 columns on mobile and tablet, then the block's Columns setting (`columns-{n}`) from
+ * 1200px, like Shopify KS Origin. WooCommerce marks the default responsive grid with
+ * `wc-block-product-template__responsive`; with the block's Responsive option off it uses
+ * `is-flex-container`, which keeps the column count at every width.
+ */
+.wc-block-product-template {
+	--ks-product-columns: 4;
+	max-width: 100%;
+	margin-block: 0;
+	padding: 0;
+	list-style: none;
 }
 
-.wc-block-product-template .wc-block-product .wp-block-post-title a::after {
-	content: "";
+.wc-block-product-template.columns-1 { --ks-product-columns: 1; }
+.wc-block-product-template.columns-2 { --ks-product-columns: 2; }
+.wc-block-product-template.columns-3 { --ks-product-columns: 3; }
+.wc-block-product-template.columns-4 { --ks-product-columns: 4; }
+.wc-block-product-template.columns-5 { --ks-product-columns: 5; }
+.wc-block-product-template.columns-6 { --ks-product-columns: 6; }
+
+.wc-block-product-template:is(.wc-block-product-template__responsive, .is-flex-container) {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 2rem 1rem;
+}
+
+/* A one-column grid stays one column on mobile too. */
+.wc-block-product-template__responsive.columns-1 {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.wc-block-product-template.is-flex-container:not(.wc-block-product-template__responsive) {
+	grid-template-columns: repeat(var(--ks-product-columns), minmax(0, 1fr));
+}
+
+@media (width >= 1200px) {
+	.wc-block-product-template:is(.wc-block-product-template__responsive, .is-flex-container) {
+		grid-template-columns: repeat(var(--ks-product-columns), minmax(0, 1fr));
+		gap: 2.5rem 1.5rem;
+	}
+}
+
+/*
+ * Card: the product's blocks stack with an even gap, and the Add to cart button sits at the
+ * bottom so buttons line up across a row even when titles wrap to more lines. The grid's flow
+ * layout would also add a block gap above each card, so the card resets its margins.
+ */
+.wc-block-product-template > .wc-block-product {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	min-width: 0;
+	margin: 0;
+}
+
+.wc-block-product > * {
+	margin-block: 0;
+}
+
+.wc-block-product > .wp-block-woocommerce-product-button {
+	margin-top: auto;
+}
+
+/*
+ * Stretched-link card: the title link covers the whole card, so the image needs no extra link
+ * or tab stop, while the button stays clickable above the overlay.
+ */
+.wc-block-product .wp-block-post-title a::after {
+	content: '';
 	position: absolute;
 	inset: 0;
 	border-radius: var(--wp--preset--border-radius--medium);
 }
 
-.wc-block-product-template .wc-block-product .wp-block-post-title a:focus-visible {
+.wc-block-product .wp-block-post-title a:focus-visible {
 	outline-color: transparent;
 }
 
-.wc-block-product-template .wc-block-product .wp-block-post-title a:focus-visible::after {
+.wc-block-product .wp-block-post-title a:focus-visible::after {
 	outline: 2px solid var(--wp--preset--color--accent);
 	outline-offset: 2px;
 }
 
-.wc-block-product-template .wc-block-product .wp-block-woocommerce-product-button {
+.wc-block-product .wp-block-woocommerce-product-button {
 	position: relative;
 	z-index: 1;
 }
