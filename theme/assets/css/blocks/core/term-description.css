@@ -1,0 +1,8 @@
+/*
+ * Term Description block styles owned by KS Origin, replacing WordPress's core Term Description
+ * styles (removed in inc/block-styles.php): the description's paragraphs take the block's spacing.
+ */
+
+.wp-block-term-description p {
+	margin-block: 0;
+}

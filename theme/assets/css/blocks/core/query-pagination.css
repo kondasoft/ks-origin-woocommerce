@@ -1,0 +1,28 @@
+/*
+ * Query Pagination block styles owned by KS Origin, replacing WordPress's core Query Pagination
+ * styles (removed in inc/block-styles.php), used by blog, archive, search, and shop listings.
+ */
+
+/* Arrows sit a character away from their label. */
+.wp-block-query-pagination-previous-arrow {
+	display: inline-block;
+	margin-inline-end: 1ch;
+}
+
+.wp-block-query-pagination-next-arrow {
+	display: inline-block;
+	margin-inline-start: 1ch;
+}
+
+/* "Space between" justification pushes Previous and Next to the edges. */
+.wp-block-query-pagination.is-content-justification-space-between > .wp-block-query-pagination-previous:first-child {
+	margin-inline-end: auto;
+}
+
+.wp-block-query-pagination.is-content-justification-space-between > .wp-block-query-pagination-next:last-of-type {
+	margin-inline-start: auto;
+}
+
+.wp-block-query-pagination.aligncenter {
+	justify-content: center;
+}

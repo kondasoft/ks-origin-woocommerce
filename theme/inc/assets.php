@@ -8,18 +8,15 @@
  */
 function ks_origin_setup() {
 	add_editor_style(
-		array(
-			'style.css',
-			'assets/css/forms.css',
-			'assets/css/header.css',
-			// The editor has no first paint to protect, so it loads the deferred overlay styles too.
-			'assets/css/lazy.css',
-			'assets/css/columns.css',
-			'assets/css/cover.css',
-			'assets/css/post-blocks.css',
-			'assets/css/post-template.css',
-			'assets/css/product-card.css',
-			'assets/css/search.css',
+		array_merge(
+			array(
+				'style.css',
+				'assets/css/forms.css',
+				'assets/css/header.css',
+				// The editor has no first paint to protect, so it loads the deferred overlay styles too.
+				'assets/css/lazy.css',
+			),
+			array_keys( ks_origin_get_block_stylesheets() )
 		)
 	);
 }
@@ -61,81 +58,48 @@ function ks_origin_enqueue_styles() {
 add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
 
 /**
- * Loads block-specific stylesheets only on pages that render those blocks.
+ * Lists the theme's per-block stylesheets: `assets/css/blocks/{namespace}/{block}.css` styles the
+ * `{namespace}/{block}` block, such as `blocks/core/cover.css` for `core/cover`.
+ *
+ * Files from a child theme and the parent theme are merged, and get_theme_file_path() later
+ * resolves each one, so a child theme can override or add a single block's stylesheet.
+ *
+ * @return array<string, string> Block names keyed by theme-relative stylesheet path.
+ */
+function ks_origin_get_block_stylesheets() {
+	$stylesheets = array();
+
+	foreach ( array_unique( array( get_template_directory(), get_stylesheet_directory() ) ) as $directory ) {
+		foreach ( (array) glob( $directory . '/assets/css/blocks/*/*.css' ) as $file ) {
+			$block_name               = basename( dirname( $file ) ) . '/' . basename( $file, '.css' );
+			$relative                 = 'assets/css/blocks/' . $block_name . '.css';
+			$stylesheets[ $relative ] = $block_name;
+		}
+	}
+
+	ksort( $stylesheets );
+
+	return $stylesheets;
+}
+
+/**
+ * Loads each block stylesheet only on pages that render its block.
  *
  * Passing `path` allows WordPress to inline small block stylesheets directly into `<head>` instead
  * of adding an extra HTTP request.
  */
 function ks_origin_enqueue_block_styles() {
-	// One shared stylesheet for the small query and post blocks; the shared handle loads it once.
-	$post_blocks = array(
-		'core/post-excerpt',
-		'core/post-terms',
-		'core/term-description',
-		'core/query-pagination',
-	);
-
-	foreach ( $post_blocks as $block_name ) {
+	foreach ( ks_origin_get_block_stylesheets() as $relative => $block_name ) {
 		wp_enqueue_block_style(
 			$block_name,
 			array(
-				'handle' => 'ks-origin-post-blocks',
-				'src'    => get_theme_file_uri( 'assets/css/post-blocks.css' ),
-				'path'   => get_theme_file_path( 'assets/css/post-blocks.css' ),
-				'ver'    => filemtime( get_theme_file_path( 'assets/css/post-blocks.css' ) ),
+				'handle' => 'ks-origin-block-' . str_replace( '/', '-', $block_name ),
+				'src'    => get_theme_file_uri( $relative ),
+				'path'   => get_theme_file_path( $relative ),
+				'ver'    => filemtime( get_theme_file_path( $relative ) ),
 			)
 		);
 	}
-
-	wp_enqueue_block_style(
-		'core/post-template',
-		array(
-			'handle' => 'ks-origin-post-template',
-			'src'    => get_theme_file_uri( 'assets/css/post-template.css' ),
-			'path'   => get_theme_file_path( 'assets/css/post-template.css' ),
-			'ver'    => filemtime( get_theme_file_path( 'assets/css/post-template.css' ) ),
-		)
-	);
-
-	wp_enqueue_block_style(
-		'core/search',
-		array(
-			'handle' => 'ks-origin-search',
-			'src'    => get_theme_file_uri( 'assets/css/search.css' ),
-			'path'   => get_theme_file_path( 'assets/css/search.css' ),
-			'ver'    => filemtime( get_theme_file_path( 'assets/css/search.css' ) ),
-		)
-	);
-
-	wp_enqueue_block_style(
-		'core/columns',
-		array(
-			'handle' => 'ks-origin-columns',
-			'src'    => get_theme_file_uri( 'assets/css/columns.css' ),
-			'path'   => get_theme_file_path( 'assets/css/columns.css' ),
-			'ver'    => filemtime( get_theme_file_path( 'assets/css/columns.css' ) ),
-		)
-	);
-
-	wp_enqueue_block_style(
-		'core/cover',
-		array(
-			'handle' => 'ks-origin-cover',
-			'src'    => get_theme_file_uri( 'assets/css/cover.css' ),
-			'path'   => get_theme_file_path( 'assets/css/cover.css' ),
-			'ver'    => filemtime( get_theme_file_path( 'assets/css/cover.css' ) ),
-		)
-	);
-
-	wp_enqueue_block_style(
-		'woocommerce/product-template',
-		array(
-			'handle' => 'ks-origin-product-card',
-			'src'    => get_theme_file_uri( 'assets/css/product-card.css' ),
-			'path'   => get_theme_file_path( 'assets/css/product-card.css' ),
-			'ver'    => filemtime( get_theme_file_path( 'assets/css/product-card.css' ) ),
-		)
-	);
 }
 add_action( 'init', 'ks_origin_enqueue_block_styles' );
 

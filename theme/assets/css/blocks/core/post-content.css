@@ -1,0 +1,8 @@
+/*
+ * Post Content block styles owned by KS Origin, replacing WordPress's core Post Content styles
+ * (removed in inc/block-styles.php): floated images stay inside the post.
+ */
+
+.wp-block-post-content {
+	display: flow-root;
+}
