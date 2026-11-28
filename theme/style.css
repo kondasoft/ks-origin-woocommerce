@@ -19,21 +19,104 @@ Text Domain: ks-origin
 	}
 }
 
-/* Style WordPress's auto-injected skip link to match KS Origin tokens and clear the admin bar. */
-.skip-link.screen-reader-text:focus {
+/*
+ * WordPress essentials. The theme removes core block styles on the front end (inc/block-styles.php),
+ * so it rebuilds the few shared rules that WordPress and WooCommerce markup depends on.
+ */
+
+/* Visually hidden text that screen readers still announce; shown when focused (skip links). */
+.screen-reader-text {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	clip-path: inset(50%);
+	word-wrap: normal !important;
+	word-break: normal !important;
+}
+
+/* Style focused hidden links, such as WordPress's auto-injected skip link, with KS Origin tokens. */
+.screen-reader-text:focus {
 	top: var(--wp--preset--spacing--20);
 	left: var(--wp--preset--spacing--20);
+	z-index: 100000;
+	display: block;
+	width: auto;
+	height: auto;
 	padding: 0.75rem 1.25rem;
+	clip-path: none;
+	border: 1px solid currentColor;
 	border-radius: var(--wp--preset--border-radius--medium);
 	background-color: var(--wp--preset--color--background);
 	color: var(--wp--preset--color--foreground);
-	border: 1px solid currentColor;
 	font-size: var(--wp--preset--font-size--small);
 	font-weight: 500;
 	line-height: 1.2;
 	text-decoration: none;
-	opacity: 1;
 	box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+}
+
+/* Text alignment chosen in the block toolbar. */
+.has-text-align-left {
+	text-align: left;
+}
+
+.has-text-align-center {
+	text-align: center;
+}
+
+.has-text-align-right {
+	text-align: right;
+}
+
+/* Keep images and video inside their container; block spacing comes from theme.json, not figure margins. */
+img,
+video {
+	max-width: 100%;
+	height: auto;
+}
+
+:where(figure) {
+	margin: 0;
+}
+
+/* A border color or width set in block settings shows a solid border, as WordPress expects. */
+html :where(.has-border-color, [style*='border-color'], [style*='border-width']) {
+	border-style: solid;
+}
+
+html :where([style*='border-top-color'], [style*='border-top-width']) {
+	border-top-style: solid;
+}
+
+html :where([style*='border-right-color'], [style*='border-right-width']) {
+	border-right-style: solid;
+}
+
+html :where([style*='border-bottom-color'], [style*='border-bottom-width']) {
+	border-bottom-style: solid;
+}
+
+html :where([style*='border-left-color'], [style*='border-left-width']) {
+	border-left-style: solid;
+}
+
+/* Sticky blocks (the header) sit below the admin bar, which scrolls away below 600px. */
+html :where(.is-position-sticky) {
+	--wp-admin--admin-bar--position-offset: var(--wp-admin--admin-bar--height, 0px);
+}
+
+@media (width < 600px) {
+	html :where(.is-position-sticky) {
+		--wp-admin--admin-bar--position-offset: 0px;
+	}
+}
+
+.wp-element-button {
+	cursor: pointer;
 }
 
 body.admin-bar .skip-link.screen-reader-text:focus {
