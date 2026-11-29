@@ -28,32 +28,6 @@ function ks_origin_breadcrumb_defaults( $defaults ) {
 add_filter( 'woocommerce_breadcrumb_defaults', 'ks_origin_breadcrumb_defaults' );
 
 /**
- * Adds a compact "Filters" label for mobile (< 600px) alongside WooCommerce's "Filter products"
- * label so the count, Filters, and Sort controls fit on one row on mobile while desktop keeps
- * WooCommerce's full label.
- *
- * @param string $block_content Rendered block HTML.
- * @return string Updated block HTML.
- */
-function ks_origin_product_filters_button_label( $block_content ) {
-	if ( ! is_string( $block_content ) || '' === $block_content ) {
-		return $block_content;
-	}
-
-	wp_enqueue_style( 'ks-origin-filters-lazy' );
-
-	$mobile_label = '<span class="ks-filter-mobile-label">' . esc_html__( 'Filters', 'ks-origin' ) . '</span>';
-
-	return preg_replace(
-		'/(<button\b[^>]*wc-block-product-filters__open-overlay[^>]*>.*?)<span>(.*?<\/span>)/s',
-		'$1' . $mobile_label . '<span class="ks-filter-desktop-label">$2',
-		$block_content,
-		1
-	);
-}
-add_filter( 'render_block_woocommerce/product-filters', 'ks_origin_product_filters_button_label' );
-
-/**
  * Adds a translatable compact "Sort" label inside Catalog Sorting for mobile (< 600px), where the
  * native <select> overlays it transparently so tapping opens the OS picker while keeping one row.
  *

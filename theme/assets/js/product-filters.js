@@ -196,6 +196,12 @@
 
 		window.history.replaceState( null, '', url );
 		lastLoadedUrl = url;
+
+		document.dispatchEvent(
+			new CustomEvent( 'ks-origin:filters-updated', {
+				detail: { url, form },
+			} )
+		);
 	}
 
 	async function fetchAndUpdate( form, url ) {

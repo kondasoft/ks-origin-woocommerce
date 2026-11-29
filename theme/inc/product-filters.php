@@ -52,6 +52,33 @@ function ks_origin_register_product_filters_block() {
 add_action( 'init', 'ks_origin_register_product_filters_block' );
 
 /**
+ * Prevents WooCommerce from redirecting a filtered product search to a single product page when
+ * narrowing filters down to one match, which would break live filter updates in the drawer.
+ *
+ * @param bool $redirect Whether WooCommerce should redirect single search results.
+ * @return bool
+ */
+function ks_origin_prevent_filtered_search_redirect( $redirect ) {
+	if ( ! $redirect ) {
+		return false;
+	}
+
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	foreach ( array_keys( $_GET ) as $key ) {
+		if (
+			in_array( $key, array( 'min_price', 'max_price', 'rating_filter', 'categories', 'brands' ), true ) ||
+			str_starts_with( $key, 'filter_' )
+		) {
+			return false;
+		}
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+	return $redirect;
+}
+add_filter( 'woocommerce_redirect_single_search_result', 'ks_origin_prevent_filtered_search_redirect' );
+
+/**
  * Returns WooCommerce's contextual FilterData helper when available, or null on fallback.
  *
  * Uses WooCommerce's built-in FilterDataProvider + QueryClauses (which power WooCommerce's own
