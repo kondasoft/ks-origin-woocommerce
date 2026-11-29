@@ -15,8 +15,10 @@ function ks_origin_setup() {
 				'assets/css/notices.css',
 				'assets/css/header.css',
 				'assets/css/collection.css',
-				// The editor has no first paint to protect, so it loads the deferred header overlay styles too.
+				// The editor has no first paint to protect, so it loads the deferred overlay styles too.
 				'assets/css/header-lazy.css',
+				'assets/css/dialog-lazy.css',
+				'assets/css/filters-lazy.css',
 			),
 			array_keys( ks_origin_get_block_stylesheets() )
 		)

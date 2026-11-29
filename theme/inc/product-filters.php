@@ -44,6 +44,13 @@ function ks_origin_register_product_filters_block() {
 					'type'    => 'boolean',
 					'default' => true,
 				),
+				'filterOrder'      => array(
+					'type'    => 'array',
+					'default' => array( 'categories', 'attributes', 'brands', 'rating', 'availability', 'price' ),
+					'items'   => array(
+						'type' => 'string',
+					),
+				),
 			),
 			'render_callback' => 'ks_origin_render_product_filters_block',
 		)
@@ -280,7 +287,7 @@ function ks_origin_render_product_filters_block( $attributes ) {
 			$tax_counts = $filter_data->get_taxonomy_counts( $tax_qv, $config['taxonomy'] );
 		}
 
-		$taxonomy_facets[] = array(
+		$taxonomy_facets[ $config['param'] ] = array(
 			'key'      => $config['param'],
 			'label'    => $config['label'],
 			'param'    => $config['param'],
@@ -383,6 +390,15 @@ function ks_origin_render_product_filters_block( $attributes ) {
 	$chevron_svg = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 	$close_svg   = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
+	$default_order = array( 'categories', 'attributes', 'brands', 'rating', 'availability', 'price' );
+	$raw_order     = isset( $attributes['filterOrder'] ) && is_array( $attributes['filterOrder'] ) ? $attributes['filterOrder'] : array();
+	$filter_order  = array_values( array_unique( array_intersect( $raw_order, $default_order ) ) );
+	foreach ( $default_order as $group_key ) {
+		if ( ! in_array( $group_key, $filter_order, true ) ) {
+			$filter_order[] = $group_key;
+		}
+	}
+
 	ob_start();
 	?>
 	<div <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
@@ -442,7 +458,8 @@ function ks_origin_render_product_filters_block( $attributes ) {
 
 				<div class="ks-dialog-body ks-filters-body">
 					<div class="ks-facets-groups">
-						<?php if ( $show_availability && ! empty( $stock_options ) ) : ?>
+						<?php foreach ( $filter_order as $group_key ) : ?>
+							<?php if ( 'availability' === $group_key && $show_availability && ! empty( $stock_options ) ) : ?>
 							<details class="ks-facet" data-ks-collapse data-ks-facet="availability" open>
 								<summary class="ks-facet-summary">
 									<span data-ks-facet-label>
@@ -480,9 +497,7 @@ function ks_origin_render_product_filters_block( $attributes ) {
 									</ul>
 								</div>
 							</details>
-						<?php endif; ?>
-
-						<?php if ( $show_price ) : ?>
+						<?php elseif ( 'price' === $group_key && $show_price ) : ?>
 							<?php
 							$range_min     = (int) $price_min_placeholder;
 							$range_max     = '' !== $price_max_placeholder ? (int) $price_max_placeholder : 0;
@@ -572,10 +587,11 @@ function ks_origin_render_product_filters_block( $attributes ) {
 									</div>
 								</div>
 							</details>
-						<?php endif; ?>
-
-						<?php foreach ( $taxonomy_facets as $facet ) : ?>
-							<?php $facet_active_count = count( $facet['selected'] ); ?>
+						<?php elseif ( ( 'categories' === $group_key || 'brands' === $group_key ) && isset( $taxonomy_facets[ $group_key ] ) ) : ?>
+							<?php
+							$facet              = $taxonomy_facets[ $group_key ];
+							$facet_active_count = count( $facet['selected'] );
+							?>
 							<details class="ks-facet" data-ks-collapse data-ks-facet="<?php echo esc_attr( $facet['key'] ); ?>" open>
 								<summary class="ks-facet-summary">
 									<span data-ks-facet-label>
@@ -611,9 +627,8 @@ function ks_origin_render_product_filters_block( $attributes ) {
 									</ul>
 								</div>
 							</details>
-						<?php endforeach; ?>
-
-						<?php foreach ( $attribute_facets as $facet ) : ?>
+						<?php elseif ( 'attributes' === $group_key ) : ?>
+							<?php foreach ( $attribute_facets as $facet ) : ?>
 							<?php $facet_active_count = count( $facet['selected'] ); ?>
 							<details class="ks-facet" data-ks-collapse data-ks-facet="<?php echo esc_attr( 'attribute-' . $facet['name'] ); ?>" open>
 								<summary class="ks-facet-summary">
@@ -651,9 +666,8 @@ function ks_origin_render_product_filters_block( $attributes ) {
 									</ul>
 								</div>
 							</details>
-						<?php endforeach; ?>
-
-						<?php if ( ! empty( $rating_options ) ) : ?>
+							<?php endforeach; ?>
+						<?php elseif ( 'rating' === $group_key && ! empty( $rating_options ) ) : ?>
 							<details class="ks-facet" data-ks-collapse data-ks-facet="rating" open>
 								<summary class="ks-facet-summary">
 									<span data-ks-facet-label>
@@ -693,6 +707,7 @@ function ks_origin_render_product_filters_block( $attributes ) {
 								</div>
 							</details>
 						<?php endif; ?>
+						<?php endforeach; ?>
 					</div>
 				</div>
 

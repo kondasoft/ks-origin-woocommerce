@@ -3,8 +3,12 @@
  * Loaded deferred (`ks-origin-dialog-lazy`) only on pages that render a theme dialog.
  */
 
-body:has(dialog.ks-dialog[open]) {
+body:not(.editor-styles-wrapper):has(dialog.ks-dialog[open]) {
 	overflow: hidden;
+}
+
+.editor-styles-wrapper dialog.ks-dialog[open] {
+	z-index: 100;
 }
 
 dialog.ks-dialog {
