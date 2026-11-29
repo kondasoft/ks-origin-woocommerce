@@ -1,0 +1,65 @@
+/*
+ * KS Origin Product Filters block first-paint styles: toolbar trigger button with horizontal
+ * sliders icon and responsive "Filters" (mobile) / "Filter products" (desktop) label.
+ * Drawer and facet card styles load deferred in dialog-lazy.css and filters-lazy.css.
+ */
+
+.wp-block-ks-origin-product-filters {
+	display: inline-flex;
+}
+
+.ks-filters-trigger {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 1rem;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.3;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: border-color 200ms ease-out;
+}
+
+.ks-filters-trigger:hover {
+	border-color: color-mix(in srgb, currentColor calc(var(--wp--custom--border--opacity) * 2), transparent);
+}
+
+.ks-filters-trigger::before {
+	content: '';
+	width: 1rem;
+	height: 1rem;
+	flex-shrink: 0;
+	background-color: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M20 7h-9m3 10H5' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3Ccircle cx='17' cy='17' r='3' stroke='black' stroke-width='1.5'/%3E%3Ccircle cx='7' cy='7' r='3' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.wp-block-ks-origin-product-filters .ks-filter-mobile-label {
+	display: none;
+}
+
+@media (width < 600px) {
+	.wp-block-ks-origin-product-filters .ks-filter-desktop-label {
+		display: none;
+	}
+
+	.wp-block-ks-origin-product-filters .ks-filter-mobile-label {
+		display: inline;
+	}
+}
+
+/* Keep the native dialog hidden before dialog-lazy.css loads. */
+.ks-filters-dialog:not([open]) {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-filters-trigger {
+		transition: none;
+	}
+}

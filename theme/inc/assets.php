@@ -83,9 +83,16 @@ add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
  */
 function ks_origin_register_lazy_styles() {
 	wp_register_style(
+		'ks-origin-dialog-lazy',
+		get_theme_file_uri( 'assets/css/dialog-lazy.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/dialog-lazy.css' ) )
+	);
+
+	wp_register_style(
 		'ks-origin-filters-lazy',
 		get_theme_file_uri( 'assets/css/filters-lazy.css' ),
-		array( 'ks-origin' ),
+		array( 'ks-origin-dialog-lazy' ),
 		filemtime( get_theme_file_path( 'assets/css/filters-lazy.css' ) )
 	);
 }
@@ -217,6 +224,28 @@ function ks_origin_register_scripts() {
 			'strategy'  => 'defer',
 		)
 	);
+
+	wp_register_script(
+		'ks-origin-dialog',
+		get_theme_file_uri( 'assets/js/dialog.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/dialog.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-product-filters',
+		get_theme_file_uri( 'assets/js/product-filters.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/product-filters.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
 }
 add_action( 'init', 'ks_origin_register_scripts' );
 
@@ -269,6 +298,10 @@ function ks_origin_enqueue_editor_assets() {
 		),
 		'ks-origin-editor-product-category-image' => array(
 			'path' => 'assets/js/editor/product-category-image.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
+		'ks-origin-editor-product-filters' => array(
+			'path' => 'assets/js/editor/product-filters.js',
 			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
 	);

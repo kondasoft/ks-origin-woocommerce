@@ -17,6 +17,7 @@ $ks_origin_includes = array(
 	'inc/woocommerce.php',
 	'inc/product-card.php',
 	'inc/collection-header.php',
+	'inc/product-filters.php',
 );
 
 foreach ( $ks_origin_includes as $ks_origin_file ) {

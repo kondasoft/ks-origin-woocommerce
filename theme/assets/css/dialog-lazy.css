@@ -1,0 +1,160 @@
+/*
+ * Reusable native <dialog> drawer and modal styles, adapted from Shopify KS Origin's lazy-styles.css.
+ * Loaded deferred (`ks-origin-dialog-lazy`) only on pages that render a theme dialog.
+ */
+
+body:has(dialog.ks-dialog[open]) {
+	overflow: hidden;
+}
+
+dialog.ks-dialog {
+	--ks-dialog-duration: 300ms;
+	--ks-dialog-easing: cubic-bezier(0.22, 1, 0.36, 1);
+	--ks-drawer-width: 26.25rem;
+	position: fixed;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 0;
+	border: 0;
+	background-color: var(--wp--preset--color--background);
+	color: var(--wp--preset--color--foreground);
+	box-shadow: 0 0 0.75rem color-mix(in srgb, var(--wp--preset--color--foreground) 15%, transparent);
+	transition:
+		transform var(--ks-dialog-duration) var(--ks-dialog-easing),
+		opacity var(--ks-dialog-duration) var(--ks-dialog-easing);
+	will-change: transform;
+}
+
+dialog.ks-dialog:not([open]) {
+	display: none;
+}
+
+dialog.ks-dialog::backdrop {
+	background-color: color-mix(in srgb, var(--wp--preset--color--foreground) 50%, transparent);
+	opacity: 0;
+	transition: opacity var(--ks-dialog-duration) var(--ks-dialog-easing);
+}
+
+dialog.ks-dialog[open]::backdrop {
+	opacity: 1;
+}
+
+@starting-style {
+	dialog.ks-dialog[open]::backdrop {
+		opacity: 0;
+	}
+}
+
+dialog.ks-drawer {
+	width: min(90vw, var(--ks-drawer-width));
+	height: 100dvh;
+	max-height: none;
+	overflow: hidden;
+}
+
+dialog.ks-drawer.is-closing {
+	--ks-dialog-duration: 180ms;
+	--ks-dialog-easing: cubic-bezier(0.4, 0, 1, 1);
+}
+
+dialog.ks-drawer[open].is-closing::backdrop {
+	opacity: 0;
+}
+
+dialog.ks-drawer-right {
+	inset: 0 0 auto auto;
+	margin: 0;
+	transform: translateX(100%);
+}
+
+dialog.ks-drawer-left {
+	inset: 0 auto auto 0;
+	margin: 0;
+	transform: translateX(-100%);
+}
+
+dialog.ks-drawer-right[open],
+dialog.ks-drawer-left[open] {
+	transform: none;
+}
+
+@starting-style {
+	dialog.ks-drawer-right[open] {
+		transform: translateX(100%);
+	}
+
+	dialog.ks-drawer-left[open] {
+		transform: translateX(-100%);
+	}
+}
+
+dialog.ks-drawer-right[open].is-closing {
+	transform: translateX(100%);
+}
+
+dialog.ks-drawer-left[open].is-closing {
+	transform: translateX(-100%);
+}
+
+.ks-dialog-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	flex: 0 0 auto;
+	padding: 0.625rem 1rem;
+	border-bottom: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	background-color: var(--wp--preset--color--background);
+}
+
+.ks-dialog-title {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--large);
+}
+
+.ks-dialog-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 2.5rem;
+	height: 2.5rem;
+	margin-inline-end: -0.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.ks-dialog-close:hover {
+	opacity: 0.75;
+}
+
+.ks-dialog[data-opened-by="pointer"] .ks-dialog-close:focus-visible {
+	outline-color: transparent;
+}
+
+.ks-dialog-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 1rem;
+	overflow-y: auto;
+}
+
+.ks-dialog-footer {
+	flex: 0 0 auto;
+	padding: 1rem;
+	border-top: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	background-color: var(--wp--preset--color--background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	dialog.ks-dialog,
+	dialog.ks-dialog::backdrop {
+		transition: none;
+	}
+}
