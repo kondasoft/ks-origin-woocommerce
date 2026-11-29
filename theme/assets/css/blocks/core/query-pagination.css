@@ -4,6 +4,11 @@
  * Page links are boxed like Shopify KS Origin's pagination, with the current page in an accent tint.
  */
 
+.wp-block-query-pagination.is-layout-flex {
+	gap: 0.5rem;
+	margin-block-start: var(--wp--preset--spacing--50);
+}
+
 .wp-block-query-pagination-numbers {
 	display: flex;
 	flex-wrap: wrap;

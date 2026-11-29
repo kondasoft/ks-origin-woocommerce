@@ -8,10 +8,13 @@
 
 ( function () {
 	const PRICE_DEBOUNCE_MS = 350;
+	const prefersReducedMotion = () =>
+		window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
 	let activeController = null;
 	let debounceTimer = null;
 	let lastLoadedUrl = window.location.href;
+	let needsScrollOnClose = false;
 
 	function buildUrlFromForm( form ) {
 		const url = new URL( form.action, window.location.origin );
@@ -160,6 +163,48 @@
 		for ( const priceRange of form.querySelectorAll( '[data-ks-price-range]' ) ) {
 			syncPriceRange( priceRange );
 		}
+	}
+
+	function scrollToCollectionResults( onlyIfBelow = false ) {
+		const stickyHeader = document.querySelector( '.wp-site-blocks > header:has(> .is-position-sticky)' );
+		const adminBar = document.getElementById( 'wpadminbar' );
+		const stickyOffset = ( stickyHeader ? stickyHeader.offsetHeight : 0 ) + ( adminBar ? adminBar.offsetHeight : 0 );
+
+		const collectionHeader = document.querySelector( '.ks-collection-header' );
+		const toolbar = document.querySelector( '.ks-collection-toolbar' );
+		const targetTop = collectionHeader
+			? Math.max( 0, collectionHeader.getBoundingClientRect().bottom + window.scrollY - stickyOffset )
+			: toolbar
+				? Math.max( 0, toolbar.getBoundingClientRect().top + window.scrollY - stickyOffset - 16 )
+				: 0;
+
+		if ( onlyIfBelow && window.scrollY <= targetTop ) {
+			return;
+		}
+
+		window.scrollTo( {
+			top: targetTop,
+			behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+		} );
+	}
+
+	function scrollToCollectionResults( onlyIfBelow = false ) {
+		const collectionHeader = document.querySelector( '.ks-collection-header' );
+		const toolbar = document.querySelector( '.ks-collection-toolbar' );
+		const targetTop = collectionHeader
+			? Math.max( 0, collectionHeader.getBoundingClientRect().bottom + window.scrollY - stickyOffset )
+			: toolbar
+				? Math.max( 0, toolbar.getBoundingClientRect().top + window.scrollY - stickyOffset - 16 )
+				: 0;
+
+		if ( onlyIfBelow && window.scrollY <= targetTop ) {
+			return;
+		}
+
+		window.scrollTo( {
+			top: targetTop,
+			behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+		} );
 	}
 
 	function closeParentDialog( form ) {
@@ -311,6 +356,11 @@
 		window.history.replaceState( null, '', url );
 		lastLoadedUrl = url;
 
+		const dialog = form.closest( 'dialog.ks-filters-dialog' );
+		if ( dialog && dialog.open ) {
+			needsScrollOnClose = true;
+		}
+
 		document.dispatchEvent(
 			new CustomEvent( 'ks-origin:filters-updated', {
 				detail: { url, form },
@@ -452,7 +502,11 @@
 
 			event.preventDefault();
 			clearDebounce();
-			fetchAndUpdate( form, removeChip.href, { syncForm: true } );
+			fetchAndUpdate( form, removeChip.href, { syncForm: true } ).then( ( updated ) => {
+				if ( updated ) {
+					scrollToCollectionResults( true );
+				}
+			} );
 			return;
 		}
 
@@ -467,9 +521,48 @@
 			event.preventDefault();
 			clearDebounce();
 			resetFormFields( form );
-			fetchAndUpdate( form, buildUrlFromForm( form ) );
+			fetchAndUpdate( form, buildUrlFromForm( form ) ).then( ( updated ) => {
+				if ( updated ) {
+					scrollToCollectionResults( true );
+				}
+			} );
 		}
 	} );
+
+	// Scroll to the bottom of the collection header when closing the filter drawer after a filter change.
+	document.addEventListener( 'close', ( event ) => {
+		if ( event.target instanceof HTMLDialogElement && event.target.classList.contains( 'ks-filters-dialog' ) && needsScrollOnClose ) {
+			needsScrollOnClose = false;
+			scrollToCollectionResults( true );
+		}
+	}, true );
+
+	// Handle pagination inside Product Collection in capture phase so it doesn't double-fetch
+	// with WooCommerce's Interactivity router, stays live after filter swaps, and scrolls to top.
+	document.addEventListener( 'click', async ( event ) => {
+		if ( event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
+			return;
+		}
+
+		const pageLink = event.target.closest( '.wp-block-woocommerce-product-collection .wp-block-query-pagination a[href]' );
+		if ( ! pageLink ) {
+			return;
+		}
+
+		const form = document.querySelector( '[data-ks-filters-form]' );
+		if ( ! form ) {
+			return;
+		}
+
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		clearDebounce();
+
+		const updated = await fetchAndUpdate( form, pageLink.href );
+		if ( updated ) {
+			scrollToCollectionResults( false );
+		}
+	}, true );
 
 	document.addEventListener( 'submit', async ( event ) => {
 		const form = event.target.closest( '[data-ks-filters-form]' );
