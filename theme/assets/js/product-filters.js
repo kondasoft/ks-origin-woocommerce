@@ -17,6 +17,7 @@
 		const url = new URL( form.action, window.location.origin );
 		const params = new URLSearchParams( url.search );
 		const grouped = new Map();
+		const queryTypes = new Map();
 
 		for ( const field of form.elements ) {
 			if ( ! field.name || field.disabled ) {
@@ -25,7 +26,11 @@
 
 			if ( field.type === 'checkbox' ) {
 				const key = field.dataset.ksFilterParam || field.name;
+				const queryTypeKey = field.dataset.ksFilterQueryType;
 				params.delete( key );
+				if ( queryTypeKey ) {
+					params.delete( queryTypeKey );
+				}
 				if ( ! field.checked ) {
 					continue;
 				}
@@ -33,6 +38,9 @@
 					grouped.set( key, [] );
 				}
 				grouped.get( key ).push( field.value );
+				if ( queryTypeKey ) {
+					queryTypes.set( key, queryTypeKey );
+				}
 				continue;
 			}
 
@@ -46,6 +54,9 @@
 
 		for ( const [ key, values ] of grouped ) {
 			params.set( key, values.join( ',' ) );
+			if ( values.length > 1 && queryTypes.has( key ) ) {
+				params.set( queryTypes.get( key ), 'or' );
+			}
 		}
 
 		url.search = params.toString();

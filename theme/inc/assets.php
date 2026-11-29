@@ -237,6 +237,17 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-collapse',
+		get_theme_file_uri( 'assets/js/collapse.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/collapse.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-product-filters',
 		get_theme_file_uri( 'assets/js/product-filters.js' ),
 		array(),

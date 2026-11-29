@@ -21,8 +21,10 @@
 }
 
 .ks-facet {
+	overflow: clip;
 	border-radius: var(--wp--preset--border-radius--medium);
 	background-color: var(--wp--preset--color--background);
+	transition: height 250ms ease;
 }
 
 .ks-facet-summary {
@@ -31,7 +33,7 @@
 	justify-content: space-between;
 	gap: 0.75rem;
 	padding: 0.875rem 1rem;
-	font-weight: 700;
+	font-weight: 500;
 	list-style: none;
 	cursor: pointer;
 }
@@ -46,7 +48,7 @@
 	transition: transform 200ms ease-out;
 }
 
-.ks-facet[open] .ks-facet-chevron {
+.ks-facet[open]:not(.is-closing) .ks-facet-chevron {
 	transform: rotate(180deg);
 }
 
@@ -99,10 +101,8 @@
 	pointer-events: none;
 }
 
-.ks-facet-price-input input {
-	padding-inline-start: 1.75rem;
-	--ks-input-padding-block: 0.5rem;
-	--ks-input-font-size: var(--wp--preset--font-size--small);
+.ks-facet-price-input input[type='number'] {
+	padding-inline-start: 2rem;
 }
 
 .ks-filters-actions {
@@ -130,6 +130,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.ks-facet,
 	.ks-facet-chevron {
 		transition: none;
 	}
