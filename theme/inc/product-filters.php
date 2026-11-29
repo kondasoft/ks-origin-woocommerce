@@ -52,6 +52,34 @@ function ks_origin_register_product_filters_block() {
 add_action( 'init', 'ks_origin_register_product_filters_block' );
 
 /**
+ * Returns WooCommerce's contextual FilterData helper when available, or null on fallback.
+ *
+ * Uses WooCommerce's built-in FilterDataProvider + QueryClauses (which power WooCommerce's own
+ * Product Filters blocks and CacheController) so option counts and archive price bounds match
+ * the active archive/search/filter query without custom SQL.
+ *
+ * @return object|null
+ */
+function ks_origin_get_product_filter_data() {
+	if (
+		! function_exists( 'wc_get_container' ) ||
+		! class_exists( '\Automattic\WooCommerce\Internal\ProductFilters\FilterDataProvider' ) ||
+		! class_exists( '\Automattic\WooCommerce\Internal\ProductFilters\QueryClauses' )
+	) {
+		return null;
+	}
+
+	try {
+		$container = wc_get_container();
+		return $container
+			->get( \Automattic\WooCommerce\Internal\ProductFilters\FilterDataProvider::class )
+			->with( $container->get( \Automattic\WooCommerce\Internal\ProductFilters\QueryClauses::class ) );
+	} catch ( \Throwable $e ) {
+		return null;
+	}
+}
+
+/**
  * Renders the Product Filters toolbar trigger and right-hand `<dialog>` drawer.
  *
  * @param array $attributes Block attributes.
@@ -90,9 +118,21 @@ function ks_origin_render_product_filters_block( $attributes ) {
 	$search         = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
 	$post_type      = isset( $_GET['post_type'] ) ? sanitize_text_field( wp_unslash( $_GET['post_type'] ) ) : '';
 
+	global $wp_query;
+	// Strip empty WP_Query defaults (like `name => ''`, `p => 0`) to match ProductCollectionUtils::get_query_vars().
+	$query_vars  = isset( $wp_query->query_vars ) && is_array( $wp_query->query_vars ) ? array_filter( $wp_query->query_vars ) : array();
+	$filter_data = ks_origin_get_product_filter_data();
+
 	$stock_options = wc_get_product_stock_status_options();
 	if ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) ) {
 		unset( $stock_options['outofstock'] );
+	}
+
+	$stock_counts = null;
+	if ( $filter_data && $show_availability && ! empty( $stock_options ) ) {
+		$stock_qv = $query_vars;
+		unset( $stock_qv['filter_stock_status'] );
+		$stock_counts = $filter_data->get_stock_status_counts( $stock_qv, array_keys( $stock_options ) );
 	}
 
 	$selected_stock = array_values(
@@ -109,12 +149,39 @@ function ks_origin_render_product_filters_block( $attributes ) {
 		)
 	);
 
+	$rating_counts = null;
+	if ( $filter_data && $show_rating ) {
+		$rating_qv = $query_vars;
+		unset( $rating_qv['rating_filter'] );
+		$rating_counts = $filter_data->get_rating_counts( $rating_qv );
+	}
 	$rating_options = array();
 	if ( $show_rating && ( ! function_exists( 'wc_review_ratings_enabled' ) || wc_review_ratings_enabled() ) ) {
 		for ( $rating = 5; $rating >= 1; $rating-- ) {
-			$term = get_term_by( 'slug', 'rated-' . $rating, 'product_visibility' );
-			if ( ( $term && $term->count > 0 ) || in_array( $rating, $selected_ratings, true ) ) {
-				$rating_options[] = $rating;
+			if ( is_array( $rating_counts ) ) {
+				$count = (int) ( $rating_counts[ $rating ] ?? 0 );
+			} else {
+				$term  = get_term_by( 'slug', 'rated-' . $rating, 'product_visibility' );
+				$count = $term ? (int) $term->count : 0;
+			}
+			if ( $count > 0 || in_array( $rating, $selected_ratings, true ) ) {
+				$rating_options[ $rating ] = $count;
+			}
+		}
+	}
+
+	$price_min_placeholder = '0';
+	$price_max_placeholder = '';
+	if ( $filter_data && $show_price ) {
+		$price_qv = $query_vars;
+		unset( $price_qv['min_price'], $price_qv['max_price'] );
+		$price_bounds = $filter_data->get_filtered_price( $price_qv );
+		if ( is_array( $price_bounds ) ) {
+			if ( isset( $price_bounds['min_price'] ) && null !== $price_bounds['min_price'] ) {
+				$price_min_placeholder = (string) (int) floor( (float) $price_bounds['min_price'] );
+			}
+			if ( isset( $price_bounds['max_price'] ) && null !== $price_bounds['max_price'] ) {
+				$price_max_placeholder = (string) (int) ceil( (float) $price_bounds['max_price'] );
 			}
 		}
 	}
@@ -165,12 +232,20 @@ function ks_origin_render_product_filters_block( $attributes ) {
 
 		$taxonomies_active_count += count( $selected );
 
+		$tax_counts = null;
+		if ( $filter_data ) {
+			$tax_qv = $query_vars;
+			unset( $tax_qv[ $config['param'] ] );
+			$tax_counts = $filter_data->get_taxonomy_counts( $tax_qv, $config['taxonomy'] );
+		}
+
 		$taxonomy_facets[] = array(
 			'key'      => $config['param'],
 			'label'    => $config['label'],
 			'param'    => $config['param'],
 			'terms'    => $terms,
 			'selected' => $selected,
+			'counts'   => $tax_counts,
 		);
 	}
 
@@ -214,6 +289,13 @@ function ks_origin_render_product_filters_block( $attributes ) {
 
 			$attributes_active_count += count( $selected );
 
+			$attr_counts = null;
+			if ( $filter_data ) {
+				$attr_qv = $query_vars;
+				unset( $attr_qv[ $param_name ], $attr_qv[ $query_type_param ] );
+				$attr_counts = $filter_data->get_attribute_counts( $attr_qv, $taxonomy );
+			}
+
 			$attribute_facets[] = array(
 				'name'             => $attr_name,
 				'label'            => '' !== $attribute->attribute_label ? $attribute->attribute_label : $attr_name,
@@ -221,6 +303,7 @@ function ks_origin_render_product_filters_block( $attributes ) {
 				'query_type_param' => $query_type_param,
 				'terms'            => $terms,
 				'selected'         => $selected,
+				'counts'           => $attr_counts,
 			);
 		}
 	}
@@ -332,6 +415,10 @@ function ks_origin_render_product_filters_block( $attributes ) {
 								<div class="ks-facet-content">
 									<ul class="ks-facet-list">
 										<?php foreach ( $stock_options as $status_key => $status_label ) : ?>
+											<?php
+											$is_checked = in_array( $status_key, $selected_stock, true );
+											$count      = is_array( $stock_counts ) ? (int) ( $stock_counts[ $status_key ] ?? 0 ) : null;
+											?>
 											<li>
 												<label class="ks-facet-option">
 													<input
@@ -339,9 +426,13 @@ function ks_origin_render_product_filters_block( $attributes ) {
 														name="filter_stock_status"
 														value="<?php echo esc_attr( $status_key ); ?>"
 														data-ks-filter-param="filter_stock_status"
-														<?php checked( in_array( $status_key, $selected_stock, true ) ); ?>
+														<?php checked( $is_checked ); ?>
+														<?php disabled( ! $is_checked && 0 === $count ); ?>
 													>
 													<span><?php echo esc_html( $status_label ); ?></span>
+													<?php if ( null !== $count ) : ?>
+														<span class="ks-facet-option-count"><?php echo esc_html( number_format_i18n( $count ) ); ?></span>
+													<?php endif; ?>
 												</label>
 											</li>
 										<?php endforeach; ?>
@@ -375,7 +466,7 @@ function ks_origin_render_product_filters_block( $attributes ) {
 													step="any"
 													inputmode="decimal"
 													value="<?php echo esc_attr( $min_price ); ?>"
-													placeholder="0"
+													placeholder="<?php echo esc_attr( $price_min_placeholder ); ?>"
 												>
 											</span>
 										</label>
@@ -392,7 +483,7 @@ function ks_origin_render_product_filters_block( $attributes ) {
 													step="any"
 													inputmode="decimal"
 													value="<?php echo esc_attr( $max_price ); ?>"
-													placeholder=""
+													placeholder="<?php echo esc_attr( $price_max_placeholder ); ?>"
 												>
 											</span>
 										</label>
@@ -416,6 +507,10 @@ function ks_origin_render_product_filters_block( $attributes ) {
 								<div class="ks-facet-content">
 									<ul class="ks-facet-list">
 										<?php foreach ( $facet['terms'] as $term ) : ?>
+											<?php
+											$is_checked = in_array( $term->slug, $facet['selected'], true );
+											$count      = is_array( $facet['counts'] ) ? (int) ( $facet['counts'][ $term->term_id ] ?? 0 ) : (int) $term->count;
+											?>
 											<li>
 												<label class="ks-facet-option">
 													<input
@@ -423,9 +518,11 @@ function ks_origin_render_product_filters_block( $attributes ) {
 														name="<?php echo esc_attr( $facet['param'] ); ?>"
 														value="<?php echo esc_attr( $term->slug ); ?>"
 														data-ks-filter-param="<?php echo esc_attr( $facet['param'] ); ?>"
-														<?php checked( in_array( $term->slug, $facet['selected'], true ) ); ?>
+														<?php checked( $is_checked ); ?>
+														<?php disabled( ! $is_checked && 0 === $count ); ?>
 													>
 													<span><?php echo esc_html( $term->name ); ?></span>
+													<span class="ks-facet-option-count"><?php echo esc_html( number_format_i18n( $count ) ); ?></span>
 												</label>
 											</li>
 										<?php endforeach; ?>
@@ -449,6 +546,10 @@ function ks_origin_render_product_filters_block( $attributes ) {
 								<div class="ks-facet-content">
 									<ul class="ks-facet-list">
 										<?php foreach ( $facet['terms'] as $term ) : ?>
+											<?php
+											$is_checked = in_array( $term->slug, $facet['selected'], true );
+											$count      = is_array( $facet['counts'] ) ? (int) ( $facet['counts'][ $term->term_id ] ?? 0 ) : (int) $term->count;
+											?>
 											<li>
 												<label class="ks-facet-option">
 													<input
@@ -457,9 +558,11 @@ function ks_origin_render_product_filters_block( $attributes ) {
 														value="<?php echo esc_attr( $term->slug ); ?>"
 														data-ks-filter-param="<?php echo esc_attr( $facet['param'] ); ?>"
 														data-ks-filter-query-type="<?php echo esc_attr( $facet['query_type_param'] ); ?>"
-														<?php checked( in_array( $term->slug, $facet['selected'], true ) ); ?>
+														<?php checked( $is_checked ); ?>
+														<?php disabled( ! $is_checked && 0 === $count ); ?>
 													>
 													<span><?php echo esc_html( $term->name ); ?></span>
+													<span class="ks-facet-option-count"><?php echo esc_html( number_format_i18n( $count ) ); ?></span>
 												</label>
 											</li>
 										<?php endforeach; ?>
@@ -481,7 +584,8 @@ function ks_origin_render_product_filters_block( $attributes ) {
 								</summary>
 								<div class="ks-facet-content">
 									<ul class="ks-facet-list">
-										<?php foreach ( $rating_options as $rating ) : ?>
+										<?php foreach ( $rating_options as $rating => $count ) : ?>
+											<?php $is_checked = in_array( $rating, $selected_ratings, true ); ?>
 											<li>
 												<label class="ks-facet-option">
 													<input
@@ -489,7 +593,8 @@ function ks_origin_render_product_filters_block( $attributes ) {
 														name="rating_filter"
 														value="<?php echo esc_attr( (string) $rating ); ?>"
 														data-ks-filter-param="rating_filter"
-														<?php checked( in_array( $rating, $selected_ratings, true ) ); ?>
+														<?php checked( $is_checked ); ?>
+														<?php disabled( ! $is_checked && 0 === $count ); ?>
 													>
 													<span class="ks-facet-stars" style="--ks-rating: <?php echo esc_attr( (string) $rating ); ?>;" aria-hidden="true"></span>
 													<span class="screen-reader-text">
@@ -498,6 +603,7 @@ function ks_origin_render_product_filters_block( $attributes ) {
 														echo esc_html( sprintf( __( 'Rated %d out of 5', 'ks-origin' ), $rating ) );
 														?>
 													</span>
+													<span class="ks-facet-option-count"><?php echo esc_html( number_format_i18n( $count ) ); ?></span>
 												</label>
 											</li>
 										<?php endforeach; ?>

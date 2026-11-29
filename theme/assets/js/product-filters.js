@@ -151,11 +151,41 @@
 			for ( const facet of currentWrapper.querySelectorAll( '[data-ks-facet]' ) ) {
 				const key = facet.dataset.ksFacet;
 				const nextFacet = nextWrapper.querySelector( `[data-ks-facet="${ CSS.escape( key ) }"]` );
-				if ( nextFacet ) {
-					swapInnerHtml(
-						facet.querySelector( '[data-ks-facet-label]' ),
-						nextFacet.querySelector( '[data-ks-facet-label]' )
+				if ( ! nextFacet ) {
+					continue;
+				}
+
+				swapInnerHtml(
+					facet.querySelector( '[data-ks-facet-label]' ),
+					nextFacet.querySelector( '[data-ks-facet-label]' )
+				);
+
+				// Sync option counts and disabled states in place so focused checkboxes keep focus.
+				for ( const option of facet.querySelectorAll( '.ks-facet-option' ) ) {
+					const input = option.querySelector( 'input[type="checkbox"]' );
+					if ( ! input ) {
+						continue;
+					}
+					const nextInput = nextFacet.querySelector(
+						`input[type="checkbox"][name="${ CSS.escape( input.name ) }"][value="${ CSS.escape( input.value ) }"]`
 					);
+					if ( ! nextInput ) {
+						continue;
+					}
+					input.disabled = ! input.checked && nextInput.disabled;
+					swapInnerHtml(
+						option.querySelector( '.ks-facet-option-count' ),
+						nextInput.closest( '.ks-facet-option' )?.querySelector( '.ks-facet-option-count' )
+					);
+				}
+
+				for ( const priceInput of facet.querySelectorAll( 'input[type="number"][name]' ) ) {
+					const nextPriceInput = nextFacet.querySelector(
+						`input[type="number"][name="${ CSS.escape( priceInput.name ) }"]`
+					);
+					if ( nextPriceInput ) {
+						priceInput.placeholder = nextPriceInput.placeholder;
+					}
 				}
 			}
 		}
