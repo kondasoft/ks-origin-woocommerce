@@ -1,0 +1,63 @@
+/*
+ * Active product filter chips rendered below the Collection Toolbar (`ks-origin/active-filters`).
+ */
+
+.wp-block-ks-origin-active-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.wp-block-ks-origin-active-filters[hidden] {
+	display: none;
+}
+
+.ks-active-filter-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.25rem 0.625rem 0.25rem 0.75rem;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--full);
+	background-color: var(--wp--preset--color--surface);
+	color: inherit;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.4;
+	text-decoration: none;
+	transition: border-color 200ms ease-out;
+}
+
+.ks-active-filter-chip:hover {
+	border-color: color-mix(in srgb, currentColor calc(var(--wp--custom--border--opacity) * 2), transparent);
+}
+
+.ks-active-filter-chip-remove {
+	display: inline-flex;
+	flex-shrink: 0;
+	opacity: 0.65;
+	transition: opacity 200ms ease-out;
+}
+
+.ks-active-filter-chip:hover .ks-active-filter-chip-remove {
+	opacity: 1;
+}
+
+.ks-active-filters-clear {
+	padding-inline: 0.25rem;
+	color: inherit;
+	font-size: var(--wp--preset--font-size--small);
+	text-underline-offset: 0.2em;
+}
+
+.ks-active-filters-editor-placeholder {
+	color: color-mix(in srgb, currentColor 60%, transparent);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-active-filter-chip,
+	.ks-active-filter-chip-remove {
+		transition: none;
+	}
+}

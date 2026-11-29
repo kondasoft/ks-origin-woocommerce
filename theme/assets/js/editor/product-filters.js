@@ -91,4 +91,21 @@
 		},
 		save: () => null,
 	} );
+
+	wp.blocks.registerBlockType( 'ks-origin/active-filters', {
+		apiVersion: 3,
+		title: __( 'Active Product Filters (KS Origin)', 'ks-origin' ),
+		description: __( 'Displays removable chips for active product filters below the toolbar.', 'ks-origin' ),
+		category: 'theme',
+		icon: 'tag',
+		supports: { align: [ 'wide', 'full' ], html: false },
+		edit: () => {
+			const blockProps = useBlockProps( {
+				className: 'ks-active-filters-editor-placeholder',
+			} );
+
+			return el( 'div', blockProps, __( 'Active filter chips appear here when filters are selected.', 'ks-origin' ) );
+		},
+		save: () => null,
+	} );
 } )( window.wp );

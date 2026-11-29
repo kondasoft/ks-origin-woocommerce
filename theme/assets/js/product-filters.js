@@ -116,8 +116,40 @@
 		}
 	}
 
-	function applyDocumentUpdate( form, nextDoc, url ) {
+	function syncFormFieldsFromDoc( form, nextDoc ) {
+		const nextForm = nextDoc.querySelector( '[data-ks-filters-form]' );
+		if ( ! nextForm ) {
+			return;
+		}
+
+		for ( const field of form.elements ) {
+			if ( ! field.name || field.type === 'hidden' ) {
+				continue;
+			}
+			if ( field.type === 'checkbox' ) {
+				const nextField = nextForm.querySelector(
+					`input[type="checkbox"][name="${ CSS.escape( field.name ) }"][value="${ CSS.escape( field.value ) }"]`
+				);
+				if ( nextField ) {
+					field.checked = nextField.checked;
+				}
+			} else if ( field.type === 'number' ) {
+				const nextField = nextForm.querySelector(
+					`input[type="number"][name="${ CSS.escape( field.name ) }"]`
+				);
+				if ( nextField ) {
+					field.value = nextField.value;
+				}
+			}
+		}
+	}
+
+	function applyDocumentUpdate( form, nextDoc, url, options = {} ) {
 		syncMissingStyles( nextDoc );
+
+		if ( options.syncForm ) {
+			syncFormFieldsFromDoc( form, nextDoc );
+		}
 
 		swapInnerHtml(
 			document.querySelector( '.wp-block-woocommerce-product-collection' ),
@@ -134,6 +166,13 @@
 			document.querySelector( '.wp-block-woocommerce-catalog-sorting' ),
 			nextDoc.querySelector( '.wp-block-woocommerce-catalog-sorting' )
 		);
+
+		const currentChips = document.querySelector( '[data-ks-active-filters]' );
+		const nextChips = nextDoc.querySelector( '[data-ks-active-filters]' );
+		if ( currentChips && nextChips ) {
+			currentChips.innerHTML = nextChips.innerHTML;
+			currentChips.hidden = nextChips.hidden;
+		}
 
 		const currentWrapper = form.closest( '.wp-block-ks-origin-product-filters' );
 		const nextWrapper = nextDoc.querySelector( '.wp-block-ks-origin-product-filters' );
@@ -204,7 +243,7 @@
 		);
 	}
 
-	async function fetchAndUpdate( form, url ) {
+	async function fetchAndUpdate( form, url, options = {} ) {
 		if ( activeController ) {
 			activeController.abort();
 		}
@@ -236,7 +275,7 @@
 				throw new Error( 'Missing product collection in response' );
 			}
 
-			applyDocumentUpdate( form, nextDoc, url );
+			applyDocumentUpdate( form, nextDoc, url, options );
 			return true;
 		} catch ( error ) {
 			if ( error.name === 'AbortError' ) {
@@ -308,6 +347,20 @@
 			clearDebounce();
 			resetFormFields( form );
 			fetchAndUpdate( form, clearLink.href );
+			return;
+		}
+
+		// Removable active-filter chips and "Clear all" link below the toolbar.
+		const removeChip = event.target.closest( '[data-ks-filter-remove]' );
+		if ( removeChip ) {
+			const form = document.querySelector( '[data-ks-filters-form]' );
+			if ( ! form ) {
+				return;
+			}
+
+			event.preventDefault();
+			clearDebounce();
+			fetchAndUpdate( form, removeChip.href, { syncForm: true } );
 			return;
 		}
 

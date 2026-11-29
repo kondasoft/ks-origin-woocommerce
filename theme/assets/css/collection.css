@@ -7,7 +7,12 @@
 	max-width: var(--wp--style--global--content-size);
 }
 
-.ks-collection-toolbar + .wp-block-woocommerce-product-collection {
+.ks-collection-toolbar + .wp-block-ks-origin-active-filters {
+	margin-block-start: var(--wp--preset--spacing--20);
+}
+
+.ks-collection-toolbar + .wp-block-woocommerce-product-collection,
+.ks-collection-toolbar + .wp-block-ks-origin-active-filters + .wp-block-woocommerce-product-collection {
 	margin-block-start: var(--wp--preset--spacing--30);
 	transition: opacity 150ms ease;
 }

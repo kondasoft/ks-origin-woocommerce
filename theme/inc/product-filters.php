@@ -48,6 +48,20 @@ function ks_origin_register_product_filters_block() {
 			'render_callback' => 'ks_origin_render_product_filters_block',
 		)
 	);
+
+	register_block_type(
+		'ks-origin/active-filters',
+		array(
+			'api_version'     => 3,
+			'title'           => __( 'Active Product Filters (KS Origin)', 'ks-origin' ),
+			'category'        => 'theme',
+			'supports'        => array(
+				'align' => array( 'wide', 'full' ),
+				'html'  => false,
+			),
+			'render_callback' => 'ks_origin_render_active_filters_block',
+		)
+	);
 }
 add_action( 'init', 'ks_origin_register_product_filters_block' );
 
@@ -656,6 +670,200 @@ function ks_origin_render_product_filters_block( $attributes ) {
 				</div>
 			</form>
 		</dialog>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+/**
+ * Builds a URL with one value removed from a comma-separated WooCommerce filter query param.
+ *
+ * @param string $base_url         Current archive URL with active query params.
+ * @param string $param            Query parameter name (e.g. `filter_color`).
+ * @param string $value_to_remove  Value to remove from the comma-separated list.
+ * @param string $query_type_param Optional `query_type_<attribute>` parameter to clear when <= 1 value remains.
+ * @return string Updated URL.
+ */
+function ks_origin_remove_filter_value_url( $base_url, $param, $value_to_remove, $query_type_param = '' ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$raw    = isset( $_GET[ $param ] ) ? sanitize_text_field( wp_unslash( $_GET[ $param ] ) ) : '';
+	$values = array_values(
+		array_filter(
+			array_map( 'trim', explode( ',', $raw ) ),
+			static function ( $val ) use ( $value_to_remove ) {
+				return '' !== $val && $val !== $value_to_remove;
+			}
+		)
+	);
+
+	if ( empty( $values ) ) {
+		$to_remove = array( $param );
+		if ( '' !== $query_type_param ) {
+			$to_remove[] = $query_type_param;
+		}
+		return remove_query_arg( $to_remove, $base_url );
+	}
+
+	$url = add_query_arg( $param, implode( ',', $values ), $base_url );
+	if ( count( $values ) <= 1 && '' !== $query_type_param ) {
+		$url = remove_query_arg( $query_type_param, $url );
+	}
+
+	return $url;
+}
+
+/**
+ * Renders removable active filter chips below the Collection Toolbar (`ks-origin/active-filters`).
+ *
+ * Always prints its wrapper element (with `hidden` when no filters are active) so live `fetch()`
+ * updates in `product-filters.js` can populate and clear chips in place.
+ *
+ * @return string Block HTML.
+ */
+function ks_origin_render_active_filters_block() {
+	if ( ! function_exists( 'is_shop' ) || ! function_exists( 'wc_get_product_stock_status_options' ) ) {
+		return '';
+	}
+
+	$is_product_archive = is_shop() || is_product_taxonomy() || ( is_search() && 'product' === get_query_var( 'post_type' ) );
+	if ( ! $is_product_archive ) {
+		return '';
+	}
+
+	$base_url     = remove_query_arg( 'paged', get_pagenum_link( 1, false ) );
+	$clear_params = array( 'filter_stock_status', 'min_price', 'max_price', 'categories', 'brands', 'rating_filter', 'paged' );
+	$chips        = array();
+
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	$raw_stock = isset( $_GET['filter_stock_status'] ) ? sanitize_text_field( wp_unslash( $_GET['filter_stock_status'] ) ) : '';
+	if ( '' !== $raw_stock ) {
+		$stock_options = wc_get_product_stock_status_options();
+		foreach ( array_filter( array_map( 'trim', explode( ',', $raw_stock ) ) ) as $status_key ) {
+			if ( isset( $stock_options[ $status_key ] ) ) {
+				$chips[] = array(
+					'label'      => sprintf( '%s: %s', __( 'Availability', 'ks-origin' ), $stock_options[ $status_key ] ),
+					'remove_url' => ks_origin_remove_filter_value_url( $base_url, 'filter_stock_status', $status_key ),
+				);
+			}
+		}
+	}
+
+	$min_price = isset( $_GET['min_price'] ) && '' !== $_GET['min_price'] ? sanitize_text_field( wp_unslash( $_GET['min_price'] ) ) : '';
+	$max_price = isset( $_GET['max_price'] ) && '' !== $_GET['max_price'] ? sanitize_text_field( wp_unslash( $_GET['max_price'] ) ) : '';
+	if ( '' !== $min_price || '' !== $max_price ) {
+		$currency = html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, get_bloginfo( 'charset' ) );
+		if ( '' !== $min_price && '' !== $max_price ) {
+			$price_text = sprintf( '%s%s – %s%s', $currency, $min_price, $currency, $max_price );
+		} elseif ( '' !== $min_price ) {
+			/* translators: %s: formatted minimum price. */
+			$price_text = sprintf( __( 'From %s', 'ks-origin' ), $currency . $min_price );
+		} else {
+			/* translators: %s: formatted maximum price. */
+			$price_text = sprintf( __( 'Up to %s', 'ks-origin' ), $currency . $max_price );
+		}
+		$chips[] = array(
+			'label'      => sprintf( '%s: %s', __( 'Price', 'ks-origin' ), $price_text ),
+			'remove_url' => remove_query_arg( array( 'min_price', 'max_price' ), $base_url ),
+		);
+	}
+
+	$taxonomy_map = array(
+		'categories' => array(
+			'taxonomy' => 'product_cat',
+			'label'    => __( 'Categories', 'ks-origin' ),
+		),
+		'brands'     => array(
+			'taxonomy' => 'product_brand',
+			'label'    => __( 'Brands', 'ks-origin' ),
+		),
+	);
+	foreach ( $taxonomy_map as $param => $config ) {
+		$raw = isset( $_GET[ $param ] ) ? sanitize_text_field( wp_unslash( $_GET[ $param ] ) ) : '';
+		if ( '' === $raw || ! taxonomy_exists( $config['taxonomy'] ) ) {
+			continue;
+		}
+		foreach ( array_filter( array_map( 'sanitize_title', explode( ',', $raw ) ) ) as $slug ) {
+			$term = get_term_by( 'slug', $slug, $config['taxonomy'] );
+			if ( $term && ! is_wp_error( $term ) ) {
+				$chips[] = array(
+					'label'      => sprintf( '%s: %s', $config['label'], $term->name ),
+					'remove_url' => ks_origin_remove_filter_value_url( $base_url, $param, $slug ),
+				);
+			}
+		}
+	}
+
+	if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
+		foreach ( wc_get_attribute_taxonomies() as $attribute ) {
+			$attr_name        = $attribute->attribute_name;
+			$param_name       = 'filter_' . $attr_name;
+			$query_type_param = 'query_type_' . $attr_name;
+			$clear_params[]   = $param_name;
+			$clear_params[]   = $query_type_param;
+
+			$raw = isset( $_GET[ $param_name ] ) ? sanitize_text_field( wp_unslash( $_GET[ $param_name ] ) ) : '';
+			if ( '' === $raw ) {
+				continue;
+			}
+			$taxonomy = wc_attribute_taxonomy_name( $attr_name );
+			if ( ! taxonomy_exists( $taxonomy ) ) {
+				continue;
+			}
+			$attr_label = '' !== $attribute->attribute_label ? $attribute->attribute_label : $attr_name;
+			foreach ( array_filter( array_map( 'sanitize_title', explode( ',', $raw ) ) ) as $slug ) {
+				$term = get_term_by( 'slug', $slug, $taxonomy );
+				if ( $term && ! is_wp_error( $term ) ) {
+					$chips[] = array(
+						'label'      => sprintf( '%s: %s', $attr_label, $term->name ),
+						'remove_url' => ks_origin_remove_filter_value_url( $base_url, $param_name, $slug, $query_type_param ),
+					);
+				}
+			}
+		}
+	}
+
+	$raw_rating = isset( $_GET['rating_filter'] ) ? sanitize_text_field( wp_unslash( $_GET['rating_filter'] ) ) : '';
+	if ( '' !== $raw_rating ) {
+		foreach ( array_intersect( array_map( 'absint', explode( ',', $raw_rating ) ), array( 1, 2, 3, 4, 5 ) ) as $rating ) {
+			$chips[] = array(
+				/* translators: %d: star rating out of 5. */
+				'label'      => sprintf( __( 'Rating: %d/5', 'ks-origin' ), $rating ),
+				'remove_url' => ks_origin_remove_filter_value_url( $base_url, 'rating_filter', (string) $rating ),
+			);
+		}
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+	$clear_url  = remove_query_arg( $clear_params, $base_url );
+	$remove_svg = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+	$wrapper_attrs = array(
+		'data-ks-active-filters' => '',
+	);
+	if ( empty( $chips ) ) {
+		$wrapper_attrs['hidden'] = 'hidden';
+	}
+
+	ob_start();
+	?>
+	<div <?php echo get_block_wrapper_attributes( $wrapper_attrs ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+		<?php foreach ( $chips as $chip ) : ?>
+			<a
+				href="<?php echo esc_url( $chip['remove_url'] ); ?>"
+				class="ks-active-filter-chip"
+				data-ks-filter-remove
+				aria-label="<?php echo esc_attr( sprintf( /* translators: %s: active filter label. */ __( 'Remove %s', 'ks-origin' ), $chip['label'] ) ); ?>"
+			>
+				<span><?php echo esc_html( $chip['label'] ); ?></span>
+				<span class="ks-active-filter-chip-remove"><?php echo $remove_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+			</a>
+		<?php endforeach; ?>
+
+		<?php if ( count( $chips ) > 1 ) : ?>
+			<a href="<?php echo esc_url( $clear_url ); ?>" class="ks-active-filters-clear" data-ks-filter-remove>
+				<?php esc_html_e( 'Clear all', 'ks-origin' ); ?>
+			</a>
+		<?php endif; ?>
 	</div>
 	<?php
 	return ob_get_clean();
