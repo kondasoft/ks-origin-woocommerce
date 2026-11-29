@@ -18,6 +18,8 @@
 		attributes: {
 			showAvailability: { type: 'boolean', default: true },
 			showPrice: { type: 'boolean', default: true },
+			showCategories: { type: 'boolean', default: true },
+			showBrands: { type: 'boolean', default: true },
 			showAttributes: { type: 'boolean', default: true },
 			showRating: { type: 'boolean', default: true },
 		},
@@ -43,6 +45,18 @@
 							label: __( 'Price', 'ks-origin' ),
 							checked: attributes.showPrice,
 							onChange: ( value ) => setAttributes( { showPrice: value } ),
+							__nextHasNoMarginBottom: true,
+						} ),
+						el( ToggleControl, {
+							label: __( 'Categories', 'ks-origin' ),
+							checked: attributes.showCategories,
+							onChange: ( value ) => setAttributes( { showCategories: value } ),
+							__nextHasNoMarginBottom: true,
+						} ),
+						el( ToggleControl, {
+							label: __( 'Brands', 'ks-origin' ),
+							checked: attributes.showBrands,
+							onChange: ( value ) => setAttributes( { showBrands: value } ),
 							__nextHasNoMarginBottom: true,
 						} ),
 						el( ToggleControl, {
