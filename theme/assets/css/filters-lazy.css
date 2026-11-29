@@ -73,6 +73,35 @@
 	cursor: pointer;
 }
 
+.ks-facet-stars {
+	--ks-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/%3E%3C/svg%3E");
+	position: relative;
+	display: inline-block;
+	width: 5em;
+	height: 1em;
+	line-height: 1;
+}
+
+.ks-facet-stars::before,
+.ks-facet-stars::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 1em;
+	background-color: currentColor;
+	mask: var(--ks-star) repeat-x 0 0 / 1em 1em;
+}
+
+.ks-facet-stars::before {
+	width: 5em;
+	opacity: 0.2;
+}
+
+.ks-facet-stars::after {
+	width: calc(var(--ks-rating, 0) * 1em);
+}
+
 .ks-facet-price-range {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

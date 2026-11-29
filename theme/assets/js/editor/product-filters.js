@@ -19,6 +19,7 @@
 			showAvailability: { type: 'boolean', default: true },
 			showPrice: { type: 'boolean', default: true },
 			showAttributes: { type: 'boolean', default: true },
+			showRating: { type: 'boolean', default: true },
 		},
 		edit: ( { attributes, setAttributes } ) => {
 			const blockProps = useBlockProps();
@@ -48,6 +49,12 @@
 							label: __( 'Attributes', 'ks-origin' ),
 							checked: attributes.showAttributes,
 							onChange: ( value ) => setAttributes( { showAttributes: value } ),
+							__nextHasNoMarginBottom: true,
+						} ),
+						el( ToggleControl, {
+							label: __( 'Rating', 'ks-origin' ),
+							checked: attributes.showRating,
+							onChange: ( value ) => setAttributes( { showRating: value } ),
 							__nextHasNoMarginBottom: true,
 						} )
 					)

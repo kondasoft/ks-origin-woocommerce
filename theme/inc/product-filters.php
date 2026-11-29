@@ -4,7 +4,8 @@
  *
  * Uses KS Origin's native `<dialog>` drawer (modeled after Shopify KS Origin's `facets-dialog`)
  * while delegating actual product filtering to WooCommerce's native archive query parameters
- * (`filter_stock_status`, `min_price`, `max_price`, `filter_<attribute>`, `query_type_<attribute>`).
+ * (`filter_stock_status`, `min_price`, `max_price`, `filter_<attribute>`, `query_type_<attribute>`,
+ * `rating_filter`).
  */
 
 /**
@@ -28,6 +29,10 @@ function ks_origin_register_product_filters_block() {
 					'default' => true,
 				),
 				'showAttributes'   => array(
+					'type'    => 'boolean',
+					'default' => true,
+				),
+				'showRating'       => array(
 					'type'    => 'boolean',
 					'default' => true,
 				),
@@ -57,19 +62,21 @@ function ks_origin_render_product_filters_block( $attributes ) {
 	$show_availability = ! isset( $attributes['showAvailability'] ) || (bool) $attributes['showAvailability'];
 	$show_price        = ! isset( $attributes['showPrice'] ) || (bool) $attributes['showPrice'];
 	$show_attributes   = ! isset( $attributes['showAttributes'] ) || (bool) $attributes['showAttributes'];
+	$show_rating       = ! isset( $attributes['showRating'] ) || (bool) $attributes['showRating'];
 
-	if ( ! $show_availability && ! $show_price && ! $show_attributes ) {
+	if ( ! $show_availability && ! $show_price && ! $show_attributes && ! $show_rating ) {
 		return '';
 	}
 
 	// Current filter state from WooCommerce's standard URL query params.
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended
-	$raw_stock = isset( $_GET['filter_stock_status'] ) ? sanitize_text_field( wp_unslash( $_GET['filter_stock_status'] ) ) : '';
-	$min_price = isset( $_GET['min_price'] ) && '' !== $_GET['min_price'] ? sanitize_text_field( wp_unslash( $_GET['min_price'] ) ) : '';
-	$max_price = isset( $_GET['max_price'] ) && '' !== $_GET['max_price'] ? sanitize_text_field( wp_unslash( $_GET['max_price'] ) ) : '';
-	$orderby   = isset( $_GET['orderby'] ) ? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : '';
-	$search    = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
-	$post_type = isset( $_GET['post_type'] ) ? sanitize_text_field( wp_unslash( $_GET['post_type'] ) ) : '';
+	$raw_stock  = isset( $_GET['filter_stock_status'] ) ? sanitize_text_field( wp_unslash( $_GET['filter_stock_status'] ) ) : '';
+	$raw_rating = isset( $_GET['rating_filter'] ) ? sanitize_text_field( wp_unslash( $_GET['rating_filter'] ) ) : '';
+	$min_price  = isset( $_GET['min_price'] ) && '' !== $_GET['min_price'] ? sanitize_text_field( wp_unslash( $_GET['min_price'] ) ) : '';
+	$max_price  = isset( $_GET['max_price'] ) && '' !== $_GET['max_price'] ? sanitize_text_field( wp_unslash( $_GET['max_price'] ) ) : '';
+	$orderby    = isset( $_GET['orderby'] ) ? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : '';
+	$search     = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
+	$post_type  = isset( $_GET['post_type'] ) ? sanitize_text_field( wp_unslash( $_GET['post_type'] ) ) : '';
 
 	$stock_options = wc_get_product_stock_status_options();
 	if ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) ) {
@@ -83,7 +90,24 @@ function ks_origin_render_product_filters_block( $attributes ) {
 		)
 	);
 
-	$filter_params_to_remove = array( 'filter_stock_status', 'min_price', 'max_price', 'paged' );
+	$selected_ratings = array_values(
+		array_intersect(
+			array_map( 'absint', explode( ',', $raw_rating ) ),
+			array( 1, 2, 3, 4, 5 )
+		)
+	);
+
+	$rating_options = array();
+	if ( $show_rating && ( ! function_exists( 'wc_review_ratings_enabled' ) || wc_review_ratings_enabled() ) ) {
+		for ( $rating = 5; $rating >= 1; $rating-- ) {
+			$term = get_term_by( 'slug', 'rated-' . $rating, 'product_visibility' );
+			if ( ( $term && $term->count > 0 ) || in_array( $rating, $selected_ratings, true ) ) {
+				$rating_options[] = $rating;
+			}
+		}
+	}
+
+	$filter_params_to_remove = array( 'filter_stock_status', 'rating_filter', 'min_price', 'max_price', 'paged' );
 	$attribute_facets        = array();
 	$attributes_active_count = 0;
 
@@ -135,7 +159,7 @@ function ks_origin_render_product_filters_block( $attributes ) {
 	}
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-	if ( ! ( $show_availability && ! empty( $stock_options ) ) && ! $show_price && empty( $attribute_facets ) ) {
+	if ( ! ( $show_availability && ! empty( $stock_options ) ) && ! $show_price && empty( $attribute_facets ) && empty( $rating_options ) ) {
 		return '';
 	}
 
@@ -145,70 +169,10 @@ function ks_origin_render_product_filters_block( $attributes ) {
 	wp_enqueue_script( 'ks-origin-collapse' );
 	wp_enqueue_script( 'ks-origin-product-filters' );
 
-	$filter_params_to_remove = array( 'filter_stock_status', 'min_price', 'max_price', 'paged' );
-	$attribute_facets        = array();
-	$attributes_active_count = 0;
-
-	if ( $show_attributes && function_exists( 'wc_get_attribute_taxonomies' ) ) {
-		foreach ( wc_get_attribute_taxonomies() as $attribute ) {
-			$attr_name = $attribute->attribute_name;
-			$taxonomy  = wc_attribute_taxonomy_name( $attr_name );
-
-			if ( ! taxonomy_exists( $taxonomy ) || is_tax( $taxonomy ) ) {
-				continue;
-			}
-
-			$terms = get_terms(
-				array(
-					'taxonomy'   => $taxonomy,
-					'hide_empty' => true,
-				)
-			);
-
-			if ( is_wp_error( $terms ) || empty( $terms ) ) {
-				continue;
-			}
-
-			$param_name               = 'filter_' . $attr_name;
-			$query_type_param         = 'query_type_' . $attr_name;
-			$filter_params_to_remove[] = $param_name;
-			$filter_params_to_remove[] = $query_type_param;
-
-			$raw_attr   = isset( $_GET[ $param_name ] ) ? sanitize_text_field( wp_unslash( $_GET[ $param_name ] ) ) : '';
-			$term_slugs = wp_list_pluck( $terms, 'slug' );
-			$selected   = array_values(
-				array_intersect(
-					array_filter( array_map( 'sanitize_title', explode( ',', $raw_attr ) ) ),
-					$term_slugs
-				)
-			);
-
-			$attributes_active_count += count( $selected );
-
-			$attribute_facets[] = array(
-				'name'             => $attr_name,
-				'label'            => '' !== $attribute->attribute_label ? $attribute->attribute_label : $attr_name,
-				'param'            => $param_name,
-				'query_type_param' => $query_type_param,
-				'terms'            => $terms,
-				'selected'         => $selected,
-			);
-		}
-	}
-	// phpcs:enable WordPress.Security.NonceVerification.Recommended
-
-	if ( ! ( $show_availability && ! empty( $stock_options ) ) && ! $show_price && empty( $attribute_facets ) ) {
-		return '';
-	}
-
-	wp_enqueue_style( 'ks-origin-dialog-lazy' );
-	wp_enqueue_style( 'ks-origin-filters-lazy' );
-	wp_enqueue_script( 'ks-origin-dialog' );
-	wp_enqueue_script( 'ks-origin-product-filters' );
-
 	$availability_active_count = count( $selected_stock );
 	$price_active_count        = ( '' !== $min_price || '' !== $max_price ) ? 1 : 0;
-	$active_count              = ( $show_availability ? $availability_active_count : 0 ) + ( $show_price ? $price_active_count : 0 ) + $attributes_active_count;
+	$rating_active_count       = count( $selected_ratings );
+	$active_count              = ( $show_availability ? $availability_active_count : 0 ) + ( $show_price ? $price_active_count : 0 ) + $attributes_active_count + ( $show_rating ? $rating_active_count : 0 );
 
 	$form_action = get_pagenum_link( 1, false );
 	$form_action = remove_query_arg( $filter_params_to_remove, $form_action );
@@ -404,39 +368,43 @@ function ks_origin_render_product_filters_block( $attributes ) {
 							</details>
 						<?php endforeach; ?>
 
-						<?php foreach ( $attribute_facets as $facet ) : ?>
-							<?php $facet_active_count = count( $facet['selected'] ); ?>
-							<details class="ks-facet" data-ks-collapse data-ks-facet="<?php echo esc_attr( 'attribute-' . $facet['name'] ); ?>" open>
+						<?php if ( ! empty( $rating_options ) ) : ?>
+							<details class="ks-facet" data-ks-collapse data-ks-facet="rating" open>
 								<summary class="ks-facet-summary">
 									<span data-ks-facet-label>
-										<?php echo esc_html( $facet['label'] ); ?>
-										<?php if ( $facet_active_count > 0 ) : ?>
-											(<?php echo esc_html( (string) $facet_active_count ); ?>)
+										<?php esc_html_e( 'Rating', 'ks-origin' ); ?>
+										<?php if ( $rating_active_count > 0 ) : ?>
+											(<?php echo esc_html( (string) $rating_active_count ); ?>)
 										<?php endif; ?>
 									</span>
 									<span class="ks-facet-chevron"><?php echo $chevron_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 								</summary>
 								<div class="ks-facet-content">
 									<ul class="ks-facet-list">
-										<?php foreach ( $facet['terms'] as $term ) : ?>
+										<?php foreach ( $rating_options as $rating ) : ?>
 											<li>
 												<label class="ks-facet-option">
 													<input
 														type="checkbox"
-														name="<?php echo esc_attr( $facet['param'] ); ?>"
-														value="<?php echo esc_attr( $term->slug ); ?>"
-														data-ks-filter-param="<?php echo esc_attr( $facet['param'] ); ?>"
-														data-ks-filter-query-type="<?php echo esc_attr( $facet['query_type_param'] ); ?>"
-														<?php checked( in_array( $term->slug, $facet['selected'], true ) ); ?>
+														name="rating_filter"
+														value="<?php echo esc_attr( (string) $rating ); ?>"
+														data-ks-filter-param="rating_filter"
+														<?php checked( in_array( $rating, $selected_ratings, true ) ); ?>
 													>
-													<span><?php echo esc_html( $term->name ); ?></span>
+													<span class="ks-facet-stars" style="--ks-rating: <?php echo esc_attr( (string) $rating ); ?>;" aria-hidden="true"></span>
+													<span class="screen-reader-text">
+														<?php
+														/* translators: %d: star rating out of 5. */
+														echo esc_html( sprintf( __( 'Rated %d out of 5', 'ks-origin' ), $rating ) );
+														?>
+													</span>
 												</label>
 											</li>
 										<?php endforeach; ?>
 									</ul>
 								</div>
 							</details>
-						<?php endforeach; ?>
+						<?php endif; ?>
 					</div>
 				</div>
 
