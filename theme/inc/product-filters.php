@@ -483,6 +483,15 @@ function ks_origin_render_product_filters_block( $attributes ) {
 						<?php endif; ?>
 
 						<?php if ( $show_price ) : ?>
+							<?php
+							$range_min     = (int) $price_min_placeholder;
+							$range_max     = '' !== $price_max_placeholder ? (int) $price_max_placeholder : 0;
+							$range_min_val = '' !== $min_price ? max( $range_min, min( $range_max, (int) floor( (float) $min_price ) ) ) : $range_min;
+							$range_max_val = '' !== $max_price ? max( $range_min, min( $range_max, (int) ceil( (float) $max_price ) ) ) : $range_max;
+							if ( $range_min_val > $range_max_val ) {
+								$range_min_val = $range_max_val;
+							}
+							?>
 							<details class="ks-facet" data-ks-collapse data-ks-facet="price" open>
 								<summary class="ks-facet-summary">
 									<span data-ks-facet-label>
@@ -494,40 +503,72 @@ function ks_origin_render_product_filters_block( $attributes ) {
 									<span class="ks-facet-chevron"><?php echo $chevron_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 								</summary>
 								<div class="ks-facet-content">
-									<div class="ks-facet-price-range">
-										<label class="ks-facet-price-field">
-											<span><?php esc_html_e( 'From', 'ks-origin' ); ?></span>
-											<span class="ks-facet-price-input">
-												<span class="ks-facet-price-currency" aria-hidden="true"><?php echo esc_html( $currency_symbol ); ?></span>
-												<input
-													type="number"
-													class="ks-input-sm"
-													name="min_price"
-													min="0"
-													step="any"
-													inputmode="decimal"
-													value="<?php echo esc_attr( $min_price ); ?>"
-													placeholder="<?php echo esc_attr( $price_min_placeholder ); ?>"
-												>
-											</span>
-										</label>
+									<div
+										class="ks-facet-price"
+										data-ks-price-range
+										data-ks-price-min="<?php echo esc_attr( (string) $range_min ); ?>"
+										data-ks-price-max="<?php echo esc_attr( (string) $range_max ); ?>"
+									>
+										<div class="ks-facet-price-range">
+											<label class="ks-facet-price-field">
+												<span><?php esc_html_e( 'From', 'ks-origin' ); ?></span>
+												<span class="ks-facet-price-input">
+													<span class="ks-facet-price-currency" aria-hidden="true"><?php echo esc_html( $currency_symbol ); ?></span>
+													<input
+														type="number"
+														class="ks-input-sm"
+														name="min_price"
+														min="0"
+														step="any"
+														inputmode="decimal"
+														value="<?php echo esc_attr( $min_price ); ?>"
+														placeholder="<?php echo esc_attr( $price_min_placeholder ); ?>"
+														data-ks-price-input="min"
+													>
+												</span>
+											</label>
 
-										<label class="ks-facet-price-field">
-											<span><?php esc_html_e( 'To', 'ks-origin' ); ?></span>
-											<span class="ks-facet-price-input">
-												<span class="ks-facet-price-currency" aria-hidden="true"><?php echo esc_html( $currency_symbol ); ?></span>
+											<label class="ks-facet-price-field">
+												<span><?php esc_html_e( 'To', 'ks-origin' ); ?></span>
+												<span class="ks-facet-price-input">
+													<span class="ks-facet-price-currency" aria-hidden="true"><?php echo esc_html( $currency_symbol ); ?></span>
+													<input
+														type="number"
+														class="ks-input-sm"
+														name="max_price"
+														min="0"
+														step="any"
+														inputmode="decimal"
+														value="<?php echo esc_attr( $max_price ); ?>"
+														placeholder="<?php echo esc_attr( $price_max_placeholder ); ?>"
+														data-ks-price-input="max"
+													>
+												</span>
+											</label>
+										</div>
+
+										<?php if ( $range_max > $range_min ) : ?>
+											<div class="ks-facet-price-slider">
 												<input
-													type="number"
-													class="ks-input-sm"
-													name="max_price"
-													min="0"
-													step="any"
-													inputmode="decimal"
-													value="<?php echo esc_attr( $max_price ); ?>"
-													placeholder="<?php echo esc_attr( $price_max_placeholder ); ?>"
+													type="range"
+													value="<?php echo esc_attr( (string) $range_min_val ); ?>"
+													min="<?php echo esc_attr( (string) $range_min ); ?>"
+													max="<?php echo esc_attr( (string) $range_max_val ); ?>"
+													step="1"
+													data-ks-range-type="min"
+													aria-label="<?php esc_attr_e( 'From', 'ks-origin' ); ?>"
 												>
-											</span>
-										</label>
+												<input
+													type="range"
+													value="<?php echo esc_attr( (string) $range_max_val ); ?>"
+													min="<?php echo esc_attr( (string) $range_min_val ); ?>"
+													max="<?php echo esc_attr( (string) $range_max ); ?>"
+													step="1"
+													data-ks-range-type="max"
+													aria-label="<?php esc_attr_e( 'To', 'ks-origin' ); ?>"
+												>
+											</div>
+										<?php endif; ?>
 									</div>
 								</div>
 							</details>

@@ -82,6 +82,69 @@
 		}
 	}
 
+	function syncPriceRange( priceRange, activeRangeType = null, updateNumberInputs = false ) {
+		if ( ! priceRange ) {
+			return;
+		}
+
+		const minInput = priceRange.querySelector( '[data-ks-price-input="min"]' );
+		const maxInput = priceRange.querySelector( '[data-ks-price-input="max"]' );
+		const minRange = priceRange.querySelector( '[data-ks-range-type="min"]' );
+		const maxRange = priceRange.querySelector( '[data-ks-range-type="max"]' );
+
+		if ( ! minInput || ! maxInput || ! minRange || ! maxRange ) {
+			return;
+		}
+
+		const minAllowed = Number( priceRange.dataset.ksPriceMin ) || 0;
+		const maxAllowed = Number( priceRange.dataset.ksPriceMax ) || 0;
+		if ( maxAllowed <= minAllowed ) {
+			return;
+		}
+
+		const parseVal = ( input, fallback ) => {
+			const raw = input.value.trim();
+			if ( raw === '' ) {
+				return fallback;
+			}
+			const parsed = Number( raw );
+			return Number.isNaN( parsed ) ? fallback : parsed;
+		};
+
+		let minVal = activeRangeType === 'min'
+			? parseVal( minRange, minAllowed )
+			: parseVal( minInput, minAllowed );
+		let maxVal = activeRangeType === 'max'
+			? parseVal( maxRange, maxAllowed )
+			: parseVal( maxInput, maxAllowed );
+
+		minVal = Math.min( Math.max( minVal, minAllowed ), maxAllowed );
+		maxVal = Math.min( Math.max( maxVal, minAllowed ), maxAllowed );
+
+		if ( minVal > maxVal ) {
+			if ( activeRangeType === 'min' ) {
+				maxVal = minVal;
+			} else {
+				minVal = maxVal;
+			}
+		}
+
+		minRange.min = String( minAllowed );
+		minRange.max = String( maxVal );
+		minRange.value = String( minVal );
+
+		maxRange.min = String( minVal );
+		maxRange.max = String( maxAllowed );
+		maxRange.value = String( maxVal );
+
+		if ( updateNumberInputs && activeRangeType === 'min' ) {
+			minInput.value = minVal <= minAllowed ? '' : String( minVal );
+		}
+		if ( updateNumberInputs && activeRangeType === 'max' ) {
+			maxInput.value = maxVal >= maxAllowed ? '' : String( maxVal );
+		}
+	}
+
 	function resetFormFields( form ) {
 		for ( const field of form.elements ) {
 			if ( ! field.name || field.type === 'hidden' ) {
@@ -92,6 +155,10 @@
 			} else {
 				field.value = '';
 			}
+		}
+
+		for ( const priceRange of form.querySelectorAll( '[data-ks-price-range]' ) ) {
+			syncPriceRange( priceRange );
 		}
 	}
 
@@ -226,6 +293,14 @@
 						priceInput.placeholder = nextPriceInput.placeholder;
 					}
 				}
+
+				const priceRange = facet.querySelector( '[data-ks-price-range]' );
+				const nextPriceRange = nextFacet.querySelector( '[data-ks-price-range]' );
+				if ( priceRange && nextPriceRange ) {
+					priceRange.dataset.ksPriceMin = nextPriceRange.dataset.ksPriceMin;
+					priceRange.dataset.ksPriceMax = nextPriceRange.dataset.ksPriceMax;
+					syncPriceRange( priceRange );
+				}
 			}
 		}
 
@@ -310,7 +385,15 @@
 			return;
 		}
 
-		if ( event.target.type === 'number' ) {
+		if ( event.target.type === 'number' || event.target.type === 'range' ) {
+			const priceRange = event.target.closest( '[data-ks-price-range]' );
+			if ( priceRange ) {
+				syncPriceRange(
+					priceRange,
+					event.target.dataset.ksRangeType || null,
+					event.target.type === 'range'
+				);
+			}
 			clearDebounce();
 			const nextUrl = buildUrlFromForm( form );
 			if ( nextUrl !== lastLoadedUrl ) {
@@ -321,8 +404,17 @@
 
 	document.addEventListener( 'input', ( event ) => {
 		const form = event.target.closest( '[data-ks-filters-form]' );
-		if ( ! form || event.target.type !== 'number' ) {
+		if ( ! form || ( event.target.type !== 'number' && event.target.type !== 'range' ) ) {
 			return;
+		}
+
+		const priceRange = event.target.closest( '[data-ks-price-range]' );
+		if ( priceRange ) {
+			syncPriceRange(
+				priceRange,
+				event.target.dataset.ksRangeType || null,
+				event.target.type === 'range'
+			);
 		}
 
 		clearDebounce();

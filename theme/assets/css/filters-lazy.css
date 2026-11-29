@@ -146,6 +146,18 @@
 	padding-inline-start: 2rem;
 }
 
+.ks-facet-price-slider {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-block-start: 1.25rem;
+}
+
+.ks-facet-price-slider input[type='range'] {
+	width: 50%;
+	min-width: 0;
+}
+
 .ks-filters-actions {
 	display: flex;
 	flex-direction: column;
