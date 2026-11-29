@@ -113,6 +113,12 @@
 
 .ks-filters-actions .wp-element-button {
 	width: 100%;
+	transition: opacity 150ms ease;
+}
+
+.ks-filters-form.is-loading .ks-filters-actions .wp-element-button {
+	opacity: 0.65;
+	cursor: progress;
 }
 
 .ks-filters-clear {

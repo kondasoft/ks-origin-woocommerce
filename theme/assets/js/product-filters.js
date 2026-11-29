@@ -1,18 +1,19 @@
 /*
- * Serializes the KS Origin product filters form into WooCommerce's clean URL query parameters
- * (joining multi-select values with commas, e.g. `filter_stock_status=instock,onbackorder`, and
- * omitting empty price inputs).
+ * Live-updates WooCommerce product archive results from the KS Origin Product Filters drawer.
+ * Serializes form inputs into WooCommerce's clean URL query parameters (comma-separated
+ * multi-select values, omitting empty price inputs), fetches the filtered archive HTML in the
+ * background, swaps the product grid/toolbar/drawer counts in place while keeping the `<dialog>`
+ * open, and falls back to full navigation if the request fails.
  */
 
 ( function () {
-	document.addEventListener( 'submit', ( event ) => {
-		const form = event.target.closest( '[data-ks-filters-form]' );
-		if ( ! form ) {
-			return;
-		}
+	const PRICE_DEBOUNCE_MS = 350;
 
-		event.preventDefault();
+	let activeController = null;
+	let debounceTimer = null;
+	let lastLoadedUrl = window.location.href;
 
+	function buildUrlFromForm( form ) {
 		const url = new URL( form.action, window.location.origin );
 		const params = new URLSearchParams( url.search );
 		const grouped = new Map();
@@ -48,6 +49,254 @@
 		}
 
 		url.search = params.toString();
-		window.location.assign( url.toString() );
+		return url.toString();
+	}
+
+	function setLoading( form, isLoading ) {
+		form.classList.toggle( 'is-loading', isLoading );
+		const collection = document.querySelector( '.wp-block-woocommerce-product-collection' );
+		if ( collection ) {
+			collection.classList.toggle( 'is-loading', isLoading );
+			if ( isLoading ) {
+				collection.setAttribute( 'aria-busy', 'true' );
+			} else {
+				collection.removeAttribute( 'aria-busy' );
+			}
+		}
+	}
+
+	function swapInnerHtml( currentEl, nextEl ) {
+		if ( currentEl && nextEl ) {
+			currentEl.innerHTML = nextEl.innerHTML;
+		}
+	}
+
+	function resetFormFields( form ) {
+		for ( const field of form.elements ) {
+			if ( ! field.name || field.type === 'hidden' ) {
+				continue;
+			}
+			if ( field.type === 'checkbox' || field.type === 'radio' ) {
+				field.checked = false;
+			} else {
+				field.value = '';
+			}
+		}
+	}
+
+	function closeParentDialog( form ) {
+		const dialog = form.closest( 'dialog.ks-dialog' );
+		if ( ! dialog || ! dialog.open ) {
+			return;
+		}
+		const closeBtn = dialog.querySelector( '[data-ks-dialog-close]' );
+		if ( closeBtn ) {
+			closeBtn.click();
+		} else {
+			dialog.close();
+		}
+	}
+
+	function syncMissingStyles( nextDoc ) {
+		for ( const style of nextDoc.head.querySelectorAll( 'style[id], link[rel="stylesheet"][id]' ) ) {
+			if ( ! document.getElementById( style.id ) ) {
+				document.head.appendChild( document.importNode( style, true ) );
+			}
+		}
+	}
+
+	function applyDocumentUpdate( form, nextDoc, url ) {
+		syncMissingStyles( nextDoc );
+
+		swapInnerHtml(
+			document.querySelector( '.wp-block-woocommerce-product-collection' ),
+			nextDoc.querySelector( '.wp-block-woocommerce-product-collection' )
+		);
+
+		swapInnerHtml(
+			document.querySelector( '.wc-block-product-results-count' ),
+			nextDoc.querySelector( '.wc-block-product-results-count' )
+		);
+
+		// Keep WooCommerce's catalog sorting hidden filter inputs in sync so subsequent sorts preserve active filters.
+		swapInnerHtml(
+			document.querySelector( '.wp-block-woocommerce-catalog-sorting' ),
+			nextDoc.querySelector( '.wp-block-woocommerce-catalog-sorting' )
+		);
+
+		const currentWrapper = form.closest( '.wp-block-ks-origin-product-filters' );
+		const nextWrapper = nextDoc.querySelector( '.wp-block-ks-origin-product-filters' );
+		if ( currentWrapper && nextWrapper ) {
+			swapInnerHtml(
+				currentWrapper.querySelector( '.ks-filters-trigger' ),
+				nextWrapper.querySelector( '.ks-filters-trigger' )
+			);
+
+			swapInnerHtml(
+				currentWrapper.querySelector( '.ks-filters-actions' ),
+				nextWrapper.querySelector( '.ks-filters-actions' )
+			);
+
+			for ( const facet of currentWrapper.querySelectorAll( '[data-ks-facet]' ) ) {
+				const key = facet.dataset.ksFacet;
+				const nextFacet = nextWrapper.querySelector( `[data-ks-facet="${ CSS.escape( key ) }"]` );
+				if ( nextFacet ) {
+					swapInnerHtml(
+						facet.querySelector( '[data-ks-facet-label]' ),
+						nextFacet.querySelector( '[data-ks-facet-label]' )
+					);
+				}
+			}
+		}
+
+		if ( nextDoc.title ) {
+			document.title = nextDoc.title;
+		}
+
+		window.history.replaceState( null, '', url );
+		lastLoadedUrl = url;
+	}
+
+	async function fetchAndUpdate( form, url ) {
+		if ( activeController ) {
+			activeController.abort();
+		}
+
+		const controller = new AbortController();
+		activeController = controller;
+		setLoading( form, true );
+
+		try {
+			const response = await fetch( url, {
+				signal: controller.signal,
+				headers: {
+					'X-Requested-With': 'XMLHttpRequest',
+				},
+			} );
+
+			if ( ! response.ok ) {
+				throw new Error( `HTTP ${ response.status }` );
+			}
+
+			const html = await response.text();
+			if ( controller.signal.aborted ) {
+				return false;
+			}
+
+			const parser = new DOMParser();
+			const nextDoc = parser.parseFromString( html, 'text/html' );
+			if ( ! nextDoc.querySelector( '.wp-block-woocommerce-product-collection' ) ) {
+				throw new Error( 'Missing product collection in response' );
+			}
+
+			applyDocumentUpdate( form, nextDoc, url );
+			return true;
+		} catch ( error ) {
+			if ( error.name === 'AbortError' ) {
+				return false;
+			}
+			window.location.assign( url );
+			return false;
+		} finally {
+			if ( activeController === controller ) {
+				activeController = null;
+				setLoading( form, false );
+			}
+		}
+	}
+
+	function clearDebounce() {
+		if ( debounceTimer ) {
+			window.clearTimeout( debounceTimer );
+			debounceTimer = null;
+		}
+	}
+
+	document.addEventListener( 'change', ( event ) => {
+		const form = event.target.closest( '[data-ks-filters-form]' );
+		if ( ! form ) {
+			return;
+		}
+
+		if ( event.target.type === 'checkbox' ) {
+			clearDebounce();
+			fetchAndUpdate( form, buildUrlFromForm( form ) );
+			return;
+		}
+
+		if ( event.target.type === 'number' ) {
+			clearDebounce();
+			const nextUrl = buildUrlFromForm( form );
+			if ( nextUrl !== lastLoadedUrl ) {
+				fetchAndUpdate( form, nextUrl );
+			}
+		}
+	} );
+
+	document.addEventListener( 'input', ( event ) => {
+		const form = event.target.closest( '[data-ks-filters-form]' );
+		if ( ! form || event.target.type !== 'number' ) {
+			return;
+		}
+
+		clearDebounce();
+		debounceTimer = window.setTimeout( () => {
+			debounceTimer = null;
+			const nextUrl = buildUrlFromForm( form );
+			if ( nextUrl !== lastLoadedUrl ) {
+				fetchAndUpdate( form, nextUrl );
+			}
+		}, PRICE_DEBOUNCE_MS );
+	} );
+
+	document.addEventListener( 'click', ( event ) => {
+		const clearLink = event.target.closest( '.ks-filters-clear' );
+		if ( clearLink ) {
+			const form = clearLink.closest( '[data-ks-filters-form]' );
+			if ( ! form ) {
+				return;
+			}
+
+			event.preventDefault();
+			clearDebounce();
+			resetFormFields( form );
+			fetchAndUpdate( form, clearLink.href );
+			return;
+		}
+
+		// WooCommerce's "clearing any filters" link inside the no-results state.
+		const emptyClearLink = event.target.closest( '.wc-link-clear-any-filters' );
+		if ( emptyClearLink ) {
+			const form = document.querySelector( '[data-ks-filters-form]' );
+			if ( ! form ) {
+				return;
+			}
+
+			event.preventDefault();
+			clearDebounce();
+			resetFormFields( form );
+			fetchAndUpdate( form, buildUrlFromForm( form ) );
+		}
+	} );
+
+	document.addEventListener( 'submit', async ( event ) => {
+		const form = event.target.closest( '[data-ks-filters-form]' );
+		if ( ! form ) {
+			return;
+		}
+
+		event.preventDefault();
+		clearDebounce();
+
+		const nextUrl = buildUrlFromForm( form );
+		if ( nextUrl === lastLoadedUrl && ! activeController ) {
+			closeParentDialog( form );
+			return;
+		}
+
+		const updated = await fetchAndUpdate( form, nextUrl );
+		if ( updated ) {
+			closeParentDialog( form );
+		}
 	} );
 } )();

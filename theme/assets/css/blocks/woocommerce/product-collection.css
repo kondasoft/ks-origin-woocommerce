@@ -14,3 +14,44 @@
 .wp-block-woocommerce-product-collection > .wc-block-components-notices:not(:has(> :not(template))) + .wc-block-product-template {
 	margin-block-start: 0;
 }
+
+/*
+ * Empty state (`woocommerce/product-collection-no-results`). Lives here rather than in its own
+ * block stylesheet because live filtering can transition a populated collection to zero results
+ * without reloading the document's `<head>` styles.
+ */
+.wp-block-woocommerce-product-collection-no-results {
+	display: grid;
+	justify-items: center;
+	gap: var(--wp--preset--spacing--20);
+	padding: clamp(2.5rem, 6vw, 4rem) var(--wp--preset--spacing--30);
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: var(--wp--preset--color--surface);
+	text-align: center;
+}
+
+.wp-block-woocommerce-product-collection-no-results > .wp-block-group {
+	align-items: center;
+	gap: 0.5rem;
+	max-width: 32rem;
+}
+
+.wp-block-woocommerce-product-collection-no-results p {
+	margin: 0;
+}
+
+.wp-block-woocommerce-product-collection-no-results p:not(:first-child) {
+	color: color-mix(in srgb, currentColor 75%, transparent);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.wp-block-woocommerce-product-collection-no-results a {
+	color: currentColor;
+	text-underline-offset: 0.2em;
+}
+
+.wp-block-woocommerce-product-collection-no-results .wp-block-search {
+	width: 100%;
+	max-width: 24rem;
+}

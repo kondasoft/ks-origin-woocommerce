@@ -9,6 +9,12 @@
 
 .ks-collection-toolbar + .wp-block-woocommerce-product-collection {
 	margin-block-start: var(--wp--preset--spacing--30);
+	transition: opacity 150ms ease;
+}
+
+.wp-block-woocommerce-product-collection.is-loading {
+	opacity: 0.55;
+	pointer-events: none;
 }
 
 .ks-collection-toolbar-actions {

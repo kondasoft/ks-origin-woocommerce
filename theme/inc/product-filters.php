@@ -166,9 +166,9 @@ function ks_origin_render_product_filters_block( $attributes ) {
 				<div class="ks-dialog-body ks-filters-body">
 					<div class="ks-facets-groups">
 						<?php if ( $show_availability && ! empty( $stock_options ) ) : ?>
-							<details class="ks-facet" open>
+							<details class="ks-facet" data-ks-facet="availability" open>
 								<summary class="ks-facet-summary">
-									<span>
+									<span data-ks-facet-label>
 										<?php esc_html_e( 'Availability', 'ks-origin' ); ?>
 										<?php if ( $availability_active_count > 0 ) : ?>
 											(<?php echo esc_html( (string) $availability_active_count ); ?>)
@@ -198,9 +198,9 @@ function ks_origin_render_product_filters_block( $attributes ) {
 						<?php endif; ?>
 
 						<?php if ( $show_price ) : ?>
-							<details class="ks-facet" open>
+							<details class="ks-facet" data-ks-facet="price" open>
 								<summary class="ks-facet-summary">
-									<span>
+									<span data-ks-facet-label>
 										<?php esc_html_e( 'Price', 'ks-origin' ); ?>
 										<?php if ( $price_active_count > 0 ) : ?>
 											(1)

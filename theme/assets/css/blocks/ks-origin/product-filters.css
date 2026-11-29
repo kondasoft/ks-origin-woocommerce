@@ -43,6 +43,10 @@
 	display: none;
 }
 
+.ks-filters-count {
+	margin-left: -0.25rem;
+}
+
 @media (width < 600px) {
 	.wp-block-ks-origin-product-filters .ks-filter-desktop-label {
 		display: none;

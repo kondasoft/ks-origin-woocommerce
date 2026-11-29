@@ -30,7 +30,7 @@ KS Origin is KondaSoft’s free WordPress block theme for WooCommerce. It must w
 ## Local workflow and checks
 
 - Follow `README.md` to run the local site with `npm run dev` on port `8083`. Use `npm run watch:css` for the optional CSS live preview on port `3000`. The ignored `wp/` install links to `theme/`. Keep local WordPress files, database content, and credentials out of theme changes and packages.
-- Run targeted checks for the files and behavior changed. Use `php -l` on edited PHP files and validate edited JSON. For storefront changes, verify the affected flow in the browser on mobile and desktop. Check the Site Editor when changing templates, patterns, or global styles. Exercise WooCommerce flows affected by a change, including their empty or error states where applicable.
+- Run targeted checks for the files and behavior changed. Use `php -l` on edited PHP files, `node --check` on edited JS files, and validate edited JSON. Do not run automated browser testing unless explicitly requested or strictly necessary to diagnose an issue.
 
 ## Changelog and packaging
 
