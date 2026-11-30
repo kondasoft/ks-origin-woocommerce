@@ -137,6 +137,28 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-variant-picker',
+		get_theme_file_uri( 'assets/js/variant-picker.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/variant-picker.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-buy-buttons',
+		get_theme_file_uri( 'assets/js/buy-buttons.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/buy-buttons.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-product-gallery',
 		get_theme_file_uri( 'assets/js/product-gallery.js' ),
 		array(),
@@ -242,6 +264,14 @@ function ks_origin_enqueue_editor_assets() {
 			'path' => 'assets/js/editor/product-gallery.js',
 			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
+		'ks-origin-editor-variant-picker' => array(
+			'path' => 'assets/js/editor/variant-picker.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
+		'ks-origin-editor-buy-buttons'    => array(
+			'path' => 'assets/js/editor/buy-buttons.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-element', 'wp-i18n' ),
+		),
 	);
 
 	foreach ( $scripts as $handle => $script ) {
@@ -297,20 +327,26 @@ function ks_origin_get_removed_scripts() {
 	 *   product-filters.js does when the filters drawer is on the page.
 	 * - `@wordpress/block-library/navigation/view`: the Navigation block's script. The theme's header
 	 *   opens submenus on hover and focus in CSS, with megamenu.js and the `<ks-mobile-menu>` drawer.
+	 * - `woocommerce/product-elements`, on pages where the theme's Variant picker renders: it swaps in
+	 *   the chosen variation's price, SKU, and stock from WooCommerce's private store, which the picker
+	 *   doesn't fill; the picker swaps the price itself. Mostly a bundled HTML sanitizer, 11 KB gzip.
 	 *
 	 * @param string[] $removed Script handles and script module IDs to remove.
 	 */
-	return (array) apply_filters(
-		'ks_origin_removed_scripts',
-		array(
-			'woocommerce',
-			'wc-add-to-cart',
-			'wc-single-product',
-			'woocommerce/catalog-sorting',
-			'woocommerce/product-collection',
-			'@wordpress/block-library/navigation/view',
-		)
+	$removed = array(
+		'woocommerce',
+		'wc-add-to-cart',
+		'wc-single-product',
+		'woocommerce/catalog-sorting',
+		'woocommerce/product-collection',
+		'@wordpress/block-library/navigation/view',
 	);
+
+	if ( did_action( 'ks_origin_render_variant_picker' ) ) {
+		$removed[] = 'woocommerce/product-elements';
+	}
+
+	return (array) apply_filters( 'ks_origin_removed_scripts', $removed );
 }
 
 /**

@@ -1,0 +1,47 @@
+/*
+ * Buy buttons block (`ks-origin/buy-buttons`), adapted from Shopify KS Origin's buy buttons: the
+ * quantity and the Add to cart button share a row, and the button fills the rest of it. The field
+ * and button looks come from forms.css and theme.json.
+ */
+
+ks-buy-buttons {
+	display: block;
+}
+
+.ks-buy-buttons-row {
+	display: flex;
+	align-items: stretch;
+	gap: 0.75rem;
+}
+
+/* The selector outweighs forms.css's full-width fields. */
+.ks-buy-buttons-row .ks-buy-buttons-quantity {
+	flex: 0 0 auto;
+	width: 7.5rem;
+	text-align: center;
+}
+
+.ks-buy-buttons-add {
+	flex: 1 1 auto;
+	min-width: 0;
+	text-align: center;
+}
+
+.ks-buy-buttons-add:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+/* External products have only the merchant's link. */
+.wp-block-ks-origin-buy-buttons > .ks-buy-buttons-add {
+	display: flex;
+	justify-content: center;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+@media (width >= 1200px) {
+	.ks-buy-buttons-row .ks-buy-buttons-quantity {
+		width: 8.75rem;
+	}
+}

@@ -59,10 +59,12 @@ class KsProductGallery extends HTMLElement {
 	}
 
 	/*
-	 * Variation images: follows the `attribute_*` fields of the nearest WooCommerce add-to-cart form,
-	 * the Add to Cart + Options block (whose hidden fields its Interactivity API store updates) or the
-	 * classic form (selects). These field names are WooCommerce's add-to-cart contract, unlike the
-	 * blocks' private stores, which WooCommerce warns will change.
+	 * Variation images: follows the theme's Variant picker through its `ks-origin:variant-change`
+	 * event (assets/js/variant-picker.js), and otherwise the `attribute_*` fields of the nearest
+	 * WooCommerce add-to-cart form, the Add to Cart + Options block (whose hidden fields its
+	 * Interactivity API store updates) or the classic form (selects). These field names are
+	 * WooCommerce's add-to-cart contract, unlike the blocks' private stores, which WooCommerce warns
+	 * will change.
 	 */
 	watchVariationForm() {
 		const data = this.querySelector( '[data-ks-gallery-variations]' );
@@ -76,6 +78,16 @@ class KsProductGallery extends HTMLElement {
 		if ( ! this.variations.length ) {
 			return;
 		}
+
+		document.addEventListener(
+			'ks-origin:variant-change',
+			( event ) => {
+				if ( String( event.detail?.productId ) === this.dataset.productId ) {
+					this.applySelection( event.detail.selected );
+				}
+			},
+			{ signal: this.listenerController.signal }
+		);
 
 		// The closest form that shares an ancestor with the gallery: the product page's, or the one
 		// in the same quick-add modal.
@@ -123,7 +135,15 @@ class KsProductGallery extends HTMLElement {
 			return;
 		}
 
-		const selected = this.getSelectedAttributes();
+		this.applySelection( this.getSelectedAttributes() );
+	}
+
+	/**
+	 * Shows the image for an attribute selection, when it changed and points to one image.
+	 *
+	 * @param {Object<string, string>} selected Selected values keyed by `attribute_*` field name.
+	 */
+	applySelection( selected ) {
 		const selection = JSON.stringify( selected );
 
 		// Unrelated form updates (quantity, validation) must not undo images the shopper browsed to.

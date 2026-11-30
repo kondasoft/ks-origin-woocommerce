@@ -7,8 +7,8 @@
  * none for the percentage (the default), `ks-sale-badge-amount` for the amount saved, or
  * `ks-sale-badge-hidden`.
  *
- * On variable products whose prices vary, WooCommerce swaps the price for the selected variation's
- * `get_price_html()`. The badge (`<ks-sale-badge>` in assets/js/product-price.js) sits beside that
+ * On variable products whose prices vary, the Variant picker (or WooCommerce's Add to Cart + Options
+ * block) swaps the price for the selected variation's `get_price_html()`. The badge (`<ks-sale-badge>` in assets/js/product-price.js) sits beside that
  * price, not inside it, and looks up its label by the price's text in a map of each on-sale
  * variation's price text, so it follows the selection without WooCommerce's private stores.
  */
@@ -132,3 +132,27 @@ function ks_origin_add_price_sale_badge( $block_content, $block, $instance ) {
 	return false === $position ? $block_content : substr_replace( $block_content, $badge, $position, 0 );
 }
 add_filter( 'render_block_woocommerce/product-price', 'ks_origin_add_price_sale_badge', 10, 3 );
+
+/**
+ * Marks the Product Price block outside product cards with its product ID, so the Variant picker
+ * (assets/js/variant-picker.js) can swap in the chosen variation's price.
+ *
+ * @param string   $block_content Rendered Product Price block markup.
+ * @param array    $block         Parsed block.
+ * @param WP_Block $instance      Block instance with the product in its context.
+ * @return string
+ */
+function ks_origin_mark_product_price( $block_content, $block, $instance ) {
+	if ( empty( $instance->context['postId'] ) || ks_origin_in_product_card() ) {
+		return $block_content;
+	}
+
+	$tags = new WP_HTML_Tag_Processor( $block_content );
+
+	if ( $tags->next_tag() ) {
+		$tags->set_attribute( 'data-ks-product-price', (string) absint( $instance->context['postId'] ) );
+	}
+
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_woocommerce/product-price', 'ks_origin_mark_product_price', 10, 3 );

@@ -79,8 +79,8 @@ add_action( 'init', 'ks_origin_register_product_gallery_block' );
  * Returns a variable product's visible variations that have their own image, with the attribute
  * values that select them (`attribute_pa_color => blue`; an empty value means "any").
  *
- * The keys match the `attribute_*` field names of WooCommerce's add-to-cart forms (the Add to Cart +
- * Options block and the classic form), which the gallery script reads to follow the selection.
+ * The keys match the `attribute_*` field names of the theme's Variant picker and WooCommerce's
+ * add-to-cart forms, which the gallery script follows.
  *
  * @param WC_Product $product Product.
  * @return array<int, array{attributes: array<string, string>, imageId: int}>
@@ -150,38 +150,6 @@ function ks_origin_match_product_gallery_variation_image( $variations, $selected
 	}
 
 	return $image_id;
-}
-
-/**
- * Returns the attribute selection the add-to-cart form starts with: `?attribute_…` URL values,
- * otherwise the product's default attributes, as WooCommerce's variation selector does.
- *
- * @param WC_Product $product Variable product.
- * @return array<string, string> Selected values keyed by `attribute_*` field name.
- */
-function ks_origin_get_product_gallery_initial_selection( $product ) {
-	$selected = array();
-
-	foreach ( $product->get_variation_attributes() as $attribute_name => $options ) {
-		$field = wc_variation_attribute_name( $attribute_name );
-		$value = $product->get_variation_default_attribute( $attribute_name );
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$requested = isset( $_GET[ $field ] ) && is_string( $_GET[ $field ] ) ? sanitize_title( wp_unslash( $_GET[ $field ] ) ) : '';
-
-		if ( '' !== $requested ) {
-			foreach ( (array) $options as $option ) {
-				if ( sanitize_title( $option ) === $requested ) {
-					$value = $option;
-					break;
-				}
-			}
-		}
-
-		$selected[ $field ] = (string) $value;
-	}
-
-	return $selected;
 }
 
 /**
@@ -259,7 +227,7 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 	$initial_index = 0;
 
 	if ( ! empty( $variations ) ) {
-		$initial_image = ks_origin_match_product_gallery_variation_image( $variations, ks_origin_get_product_gallery_initial_selection( $product ) );
+		$initial_image = ks_origin_match_product_gallery_variation_image( $variations, ks_origin_get_variation_initial_selection( $product ) );
 		$initial_index = $initial_image ? max( 0, (int) array_search( $initial_image, $image_ids, true ) ) : 0;
 	}
 
@@ -299,6 +267,7 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 	$image_sizes = '(min-width: 1440px) 720px, (min-width: 1200px) 50vw, 100vw';
 
 	$wrapper_attributes = array(
+		'data-product-id'  => $product->get_id(),
 		'data-media-ratio' => $media_ratio,
 		'data-transition'  => $transition,
 	);

@@ -19,6 +19,8 @@ $ks_origin_includes = array(
 	'inc/collection-header.php',
 	'inc/product-filters.php',
 	'inc/product-gallery.php',
+	'inc/variant-picker.php',
+	'inc/buy-buttons.php',
 	'inc/product-price.php',
 );
 

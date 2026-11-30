@@ -1,0 +1,104 @@
+/*
+ * Variant picker block (`ks-origin/variant-picker`), adapted from Shopify KS Origin's variant picker:
+ * one group per attribute, as outlined buttons that fill with the text color when chosen, or as a
+ * select. Options that make no available variation are struck through but stay selectable, so the
+ * shopper sees why the button says "Sold out".
+ */
+
+ks-variant-picker {
+	display: grid;
+	gap: 1rem;
+}
+
+.ks-variant-picker-option {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* The radio group's legend and the select's label. */
+.ks-variant-picker-label {
+	display: block;
+	margin-bottom: 0.5rem;
+	padding: 0;
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.ks-variant-picker-choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.ks-variant-picker-choice {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 0.375em 1em;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+	text-align: center;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+	outline: 2px solid transparent;
+	outline-offset: 2px;
+	transition: color 200ms ease-out, background-color 200ms ease-out, border-color 200ms ease-out;
+}
+
+/*
+ * The radio stays in the page, keyboard-focusable and able to show the browser's "choose an
+ * option" message, but invisible: the label is the button. The selector outweighs forms.css's
+ * radio styles.
+ */
+.ks-variant-picker-choice .ks-variant-picker-input[type='radio'] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.ks-variant-picker-choice:hover {
+	border-color: currentColor;
+}
+
+.ks-variant-picker-choice:has(.ks-variant-picker-input:focus-visible) {
+	outline-color: currentColor;
+}
+
+.ks-variant-picker-choice:has(.ks-variant-picker-input:checked) {
+	border-color: var(--wp--preset--color--foreground);
+	background-color: var(--wp--preset--color--foreground);
+	color: var(--wp--preset--color--background);
+}
+
+.ks-variant-picker-choice:has(.is-unavailable) {
+	overflow: hidden;
+	opacity: 0.6;
+}
+
+.ks-variant-picker-choice:has(.is-unavailable)::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 1px;
+	height: 150%;
+	background-color: currentColor;
+	transform: translate(-50%, -50%) rotate(-45deg);
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-variant-picker-choice {
+		transition: none;
+	}
+}
