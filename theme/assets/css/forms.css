@@ -19,6 +19,7 @@ fieldset {
 }
 
 label {
+	line-height: normal;
 }
 
 legend {
@@ -29,7 +30,7 @@ legend {
 /* Stack a label above the text field, select, or textarea that follows it. */
 label:has(+ :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, textarea)) {
 	display: block;
-	margin-bottom: 0.375rem;
+	margin-bottom: 0.5rem;
 }
 
 /* Put a checkbox or radio and its text on one line when the label wraps the control. */
