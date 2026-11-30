@@ -24,7 +24,14 @@ function ks_origin_register_variant_picker_block() {
 			'title'           => __( 'Variant Picker (KS Origin)', 'ks-origin' ),
 			'category'        => 'theme',
 			'uses_context'    => array( 'postId' ),
-			'supports'        => array( 'html' => false ),
+			'supports'        => array(
+				'html'    => false,
+				// The Dimensions panel: margin and padding from the theme's spacing presets.
+				'spacing' => array(
+					'margin'  => array( 'top', 'bottom' ),
+					'padding' => true,
+				),
+			),
 			'attributes'      => array(
 				'optionStyle' => array(
 					'type'    => 'string',

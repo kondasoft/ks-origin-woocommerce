@@ -36,7 +36,14 @@ function ks_origin_register_product_gallery_block() {
 			'title'           => __( 'Product Gallery (KS Origin)', 'ks-origin' ),
 			'category'        => 'theme',
 			'uses_context'    => array( 'postId' ),
-			'supports'        => array( 'html' => false ),
+			'supports'        => array(
+				'html'    => false,
+				// The Dimensions panel: margin and padding from the theme's spacing presets.
+				'spacing' => array(
+					'margin'  => array( 'top', 'bottom' ),
+					'padding' => true,
+				),
+			),
 			'attributes'      => array(
 				'mediaRatio'           => array(
 					'type'    => 'string',

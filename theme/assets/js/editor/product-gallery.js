@@ -37,7 +37,7 @@
 		category: 'theme',
 		icon: 'format-gallery',
 		usesContext: [ 'postId' ],
-		supports: { html: false },
+		supports: { html: false, spacing: { margin: [ 'top', 'bottom' ], padding: true } },
 		attributes: {
 			mediaRatio: { type: 'string', default: 'adapt' },
 			transition: { type: 'string', default: 'slide' },

@@ -33,7 +33,14 @@ function ks_origin_register_buy_buttons_block() {
 			'title'           => __( 'Buy Buttons (KS Origin)', 'ks-origin' ),
 			'category'        => 'theme',
 			'uses_context'    => array( 'postId' ),
-			'supports'        => array( 'html' => false ),
+			'supports'        => array(
+				'html'    => false,
+				// The Dimensions panel: margin and padding from the theme's spacing presets.
+				'spacing' => array(
+					'margin'  => array( 'top', 'bottom' ),
+					'padding' => true,
+				),
+			),
 			'attributes'      => array(
 				'showQuantity' => array(
 					'type'    => 'boolean',
@@ -73,7 +80,11 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 	}
 
 	if ( $product->is_type( 'grouped' ) ) {
-		return do_blocks( '<!-- wp:woocommerce/add-to-cart-with-options /-->' );
+		return sprintf(
+			'<div %1$s>%2$s</div>',
+			get_block_wrapper_attributes(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			do_blocks( '<!-- wp:woocommerce/add-to-cart-with-options /-->' )
+		);
 	}
 
 	if ( $product->is_type( 'external' ) ) {

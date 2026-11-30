@@ -48,7 +48,7 @@
 		category: 'theme',
 		icon: 'screenoptions',
 		usesContext: [ 'postId' ],
-		supports: { html: false },
+		supports: { html: false, spacing: { margin: [ 'top', 'bottom' ], padding: true } },
 		attributes: {
 			optionStyle: { type: 'string', default: 'radio' },
 		},
