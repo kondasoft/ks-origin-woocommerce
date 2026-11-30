@@ -26,6 +26,11 @@ ks-variant-picker {
 	overflow-wrap: anywhere;
 }
 
+/* The chosen swatch's name in the legend ("Color: Blue"). */
+.ks-variant-picker-value {
+	color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
 .ks-variant-picker-choices {
 	display: flex;
 	flex-wrap: wrap;
@@ -80,6 +85,46 @@ ks-variant-picker {
 	color: var(--wp--preset--color--background);
 }
 
+/*
+ * Button groups, like Shopify KS Origin's: one filled block behind the buttons slides to the chosen
+ * one. assets/js/variant-picker.js sets its place and size; until it runs (and without it), the
+ * chosen button fills itself as above. Transitions start after the first placement, so the page
+ * doesn't animate on load.
+ */
+.ks-variant-picker-choices[data-ks-button-group] {
+	position: relative;
+}
+
+.ks-variant-picker-choices[data-ks-button-group]::before {
+	content: '';
+	position: absolute;
+	top: var(--ks-active-top, 0);
+	left: var(--ks-active-left, 0);
+	width: var(--ks-active-width, 0);
+	height: var(--ks-active-height, 0);
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: var(--wp--preset--color--foreground);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.ks-variant-picker-choices[data-ks-active-indicator]::before {
+	opacity: 1;
+}
+
+.ks-variant-picker-choices[data-ks-indicator-ready]::before {
+	transition: top 220ms ease, left 220ms ease, width 220ms ease, height 220ms ease, opacity 160ms ease;
+}
+
+.ks-variant-picker-choices[data-ks-button-group] .ks-variant-picker-choice {
+	z-index: 1;
+}
+
+.ks-variant-picker-choices[data-ks-active-indicator] .ks-variant-picker-choice:has(.ks-variant-picker-input:checked) {
+	border-color: transparent;
+	background-color: transparent;
+}
+
 .ks-variant-picker-choice:has(.is-unavailable) {
 	overflow: hidden;
 	opacity: 0.6;
@@ -97,8 +142,45 @@ ks-variant-picker {
 	pointer-events: none;
 }
 
+/*
+ * Swatches, for WooCommerce's "Color / image" attributes: the term's color or image in a circle
+ * (`--ks-swatch-size`, the block's Swatch size setting), inside a ring that darkens when chosen.
+ */
+.ks-variant-picker-choices:has(.ks-variant-picker-swatch) {
+	gap: 0.375rem;
+}
+
+.ks-variant-picker-swatch {
+	padding: 3px;
+	border-color: color-mix(in srgb, currentColor 20%, transparent);
+	border-radius: 50%;
+	outline-offset: 0;
+}
+
+.ks-variant-picker-swatch:hover {
+	border-color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.ks-variant-picker-swatch:has(.ks-variant-picker-input:checked) {
+	border-color: currentColor;
+	background-color: transparent;
+	color: inherit;
+}
+
+.ks-variant-picker-swatch-fill {
+	display: block;
+	box-sizing: border-box;
+	width: var(--ks-swatch-size, 28px);
+	height: var(--ks-swatch-size, 28px);
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: 50%;
+	background-position: center;
+	background-size: cover;
+}
+
 @media (prefers-reduced-motion: reduce) {
-	.ks-variant-picker-choice {
+	.ks-variant-picker-choice,
+	.ks-variant-picker-choices[data-ks-indicator-ready]::before {
 		transition: none;
 	}
 }

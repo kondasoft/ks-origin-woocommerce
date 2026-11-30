@@ -116,6 +116,8 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 	$unavailable  = __( 'Unavailable', 'ks-origin' );
 	$in_stock     = $product->is_in_stock();
 	$show_qty     = ( ! isset( $attributes['showQuantity'] ) || (bool) $attributes['showQuantity'] ) && ! $product->is_sold_individually();
+	// Options still to choose: the button looks unavailable from the first paint (buy-buttons.js).
+	$incomplete   = $is_variable && in_array( '', ks_origin_get_variation_initial_selection( $product ), true );
 
 	wp_enqueue_script( 'ks-origin-buy-buttons' );
 	ks_origin_enqueue_cart_script();
@@ -131,6 +133,7 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 			'data-add-to-cart-text' => $add_text,
 			'data-sold-out-text'    => $sold_out,
 			'data-unavailable-text' => $unavailable,
+			'data-incomplete-text'  => __( 'Choose your options before adding to cart.', 'ks-origin' ),
 			'data-added-text'       => __( 'Added to your cart.', 'ks-origin' ),
 			'data-view-cart-text'   => __( 'View cart', 'ks-origin' ),
 			'data-cart-url'         => wc_get_cart_url(),
@@ -207,6 +210,9 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 					class="wp-element-button ks-buy-buttons-add"
 					data-ks-add-to-cart
 					<?php disabled( ! $in_stock ); ?>
+					<?php if ( $in_stock && $incomplete ) : ?>
+						aria-disabled="true"
+					<?php endif; ?>
 				>
 					<span class="ks-buy-buttons-add-text" data-ks-add-to-cart-text><?php echo esc_html( $in_stock ? $add_text : $sold_out ); ?></span>
 				</button>

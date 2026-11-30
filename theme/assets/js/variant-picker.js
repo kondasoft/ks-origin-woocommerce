@@ -2,9 +2,10 @@
  * `<ks-variant-picker>`: the `ks-origin/variant-picker` block (inc/variant-picker.php), adapted from
  * Shopify KS Origin's ProductVariantPicker.
  *
- * It finds the variation for the chosen options, marks options that make no available variation,
- * writes the choice into the product page's URL, swaps the Product Price block's price, and fires
- * `ks-origin:variant-change` on itself (it bubbles to the document):
+ * It finds the variation for the chosen options, slides the button groups' filled block onto the
+ * chosen button, marks options that make no available variation, writes the choice into the
+ * product page's URL, swaps the Product Price block's price, and fires `ks-origin:variant-change`
+ * on itself (it bubbles to the document):
  *
  *   detail: {
  *     productId: number,
@@ -43,12 +44,26 @@ class KsVariantPicker extends HTMLElement {
 			{ signal: this.listenerController.signal }
 		);
 
-		// The first update waits a frame, so elements defined after this one hear it.
-		this.frame = requestAnimationFrame( () => this.update( false ) );
+		// The first update waits a frame, so elements defined after this one hear it. The button
+		// groups' sliding indicator starts animating only after that first placement.
+		this.frame = requestAnimationFrame( () => {
+			this.update( false );
+			this.frame = requestAnimationFrame( () => {
+				this.querySelectorAll( '[data-ks-button-group]' ).forEach( ( group ) => {
+					group.dataset.ksIndicatorReady = '';
+				} );
+			} );
+		} );
+
+		// Buttons move when the picker's width changes or the fonts finish loading.
+		this.resizeObserver = new ResizeObserver( () => this.updateIndicators() );
+		this.resizeObserver.observe( this );
+		document.fonts?.ready.then( () => this.isConnected && this.updateIndicators() );
 	}
 
 	disconnectedCallback() {
 		this.listenerController?.abort();
+		this.resizeObserver?.disconnect();
 		cancelAnimationFrame( this.frame );
 	}
 
@@ -103,6 +118,7 @@ class KsVariantPicker extends HTMLElement {
 
 		this.updateLegends();
 		this.updateAvailability( selected );
+		this.updateIndicators();
 		this.updatePrice( variation );
 
 		if ( fromShopper && this.hasAttribute( 'data-update-url' ) ) {
@@ -113,18 +129,46 @@ class KsVariantPicker extends HTMLElement {
 		this.dispatchEvent( new CustomEvent( 'ks-origin:variant-change', { bubbles: true, detail: this.lastChange } ) );
 	}
 
-	// "Color: Blue" beside each radio group, or just "Color" until one is chosen.
+	// Swatch groups name the chosen swatch ("Color: Blue"), or just say "Color" until one is chosen.
 	updateLegends() {
 		for ( const group of this.groups ) {
 			const legend = group.querySelector( '[data-ks-option-legend]' );
 			const checked = group.querySelector( 'input[data-ks-option]:checked' );
 
-			if ( legend ) {
-				legend.textContent = checked
-					? legend.dataset.template.replace( '[value]', checked.dataset.label )
-					: legend.dataset.label;
+			if ( ! legend ) {
+				continue;
 			}
+
+			if ( ! checked ) {
+				legend.textContent = legend.dataset.label;
+				continue;
+			}
+
+			const [ before, after = '' ] = legend.dataset.template.split( '[value]' );
+			const value = document.createElement( 'span' );
+
+			value.className = 'ks-variant-picker-value';
+			value.textContent = checked.dataset.label;
+			legend.replaceChildren( before, value, after );
 		}
+	}
+
+	// Moves each button group's filled block (CSS `::before`) onto its chosen button.
+	updateIndicators() {
+		this.querySelectorAll( '[data-ks-button-group]' ).forEach( ( group ) => {
+			const chosen = group.querySelector( '.ks-variant-picker-choice:has(input:checked)' );
+
+			if ( ! chosen ) {
+				delete group.dataset.ksActiveIndicator;
+				return;
+			}
+
+			group.style.setProperty( '--ks-active-left', `${ chosen.offsetLeft }px` );
+			group.style.setProperty( '--ks-active-top', `${ chosen.offsetTop }px` );
+			group.style.setProperty( '--ks-active-width', `${ chosen.offsetWidth }px` );
+			group.style.setProperty( '--ks-active-height', `${ chosen.offsetHeight }px` );
+			group.dataset.ksActiveIndicator = '';
+		} );
 	}
 
 	// Strikes through options that, with the other choices, make no variation the shopper can buy.

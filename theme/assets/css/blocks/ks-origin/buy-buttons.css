@@ -30,7 +30,8 @@ ks-buy-buttons {
 	text-align: center;
 }
 
-.ks-buy-buttons-add:disabled {
+/* Sold out or unavailable; or, with `aria-disabled`, options still to choose. */
+.ks-buy-buttons-add:is(:disabled, [aria-disabled='true']) {
 	cursor: not-allowed;
 	opacity: 0.5;
 }

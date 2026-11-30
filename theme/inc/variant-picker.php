@@ -4,7 +4,8 @@
  * `<ks-variant-picker>`), which with the Buy buttons (inc/buy-buttons.php) replaces WooCommerce's Add
  * to Cart + Options block on the product page. Adapted from Shopify KS Origin's Variant picker block:
  * a group per variation attribute, as radio buttons (styled as buttons) or a select, with the chosen
- * value beside the attribute name.
+ * value beside the attribute name. Attributes of WooCommerce's "Color / image" type (its "Color
+ * swatches for attributes" feature) show round swatches of each term's color or image.
  *
  * The picker's fields join the buy form through `form="…"`, so they post with it wherever the two
  * blocks sit in the template, under WooCommerce's add-to-cart field names (`attribute_pa_color`).
@@ -37,6 +38,10 @@ function ks_origin_register_variant_picker_block() {
 					'type'    => 'string',
 					'enum'    => array( 'radio', 'select' ),
 					'default' => 'radio',
+				),
+				'swatchSize'  => array(
+					'type'    => 'integer',
+					'default' => 28,
 				),
 			),
 			'render_callback' => 'ks_origin_render_variant_picker_block',
@@ -109,25 +114,47 @@ function ks_origin_get_variation_initial_selection( $product ) {
  * variation selector lists them.
  *
  * @param WC_Product $product Variable product.
- * @return array<int, array{field: string, label: string, choices: array<int, array{value: string, label: string}>}>
+ * Choices of a "Color / image" attribute carry a `swatch`: the term's image URL, or its color.
+ *
+ * @param WC_Product $product Variable product.
+ * @return array<int, array{field: string, label: string, swatches: bool, choices: array<int, array{value: string, label: string, swatch?: array{image?: string, color?: string}}>}>
  */
 function ks_origin_get_variant_picker_options( $product ) {
 	$options = array();
 
 	foreach ( $product->get_variation_attributes() as $attribute_name => $values ) {
-		$values  = array_map( 'strval', (array) $values );
-		$choices = array();
+		$values   = array_map( 'strval', (array) $values );
+		$choices  = array();
+		$swatches = false;
 
 		if ( taxonomy_exists( $attribute_name ) ) {
+			$is_visual = ks_origin_is_visual_attribute( $attribute_name );
+			$terms     = wc_get_product_terms( $product->get_id(), $attribute_name, array( 'fields' => 'all' ) );
+
+			if ( $is_visual ) {
+				update_meta_cache( 'term', wp_list_pluck( $terms, 'term_id' ) );
+			}
+
 			// Terms in the attribute's sort order (custom, name, or ID), filtered to this product's values.
-			foreach ( wc_get_product_terms( $product->get_id(), $attribute_name, array( 'fields' => 'all' ) ) as $term ) {
-				if ( in_array( $term->slug, $values, true ) ) {
-					$choices[] = array(
-						'value' => $term->slug,
-						/** This filter is documented in WooCommerce's wc_dropdown_variation_attribute_options(). */
-						'label' => (string) apply_filters( 'woocommerce_variation_option_name', $term->name, $term, $attribute_name, $product ),
-					);
+			foreach ( $terms as $term ) {
+				if ( ! in_array( $term->slug, $values, true ) ) {
+					continue;
 				}
+
+				$choice = array(
+					'value' => $term->slug,
+					/** This filter is documented in WooCommerce's wc_dropdown_variation_attribute_options(). */
+					'label' => (string) apply_filters( 'woocommerce_variation_option_name', $term->name, $term, $attribute_name, $product ),
+				);
+
+				$swatch = $is_visual ? ks_origin_get_term_swatch( $term->term_id ) : array();
+
+				if ( $swatch ) {
+					$choice['swatch'] = $swatch;
+					$swatches         = true;
+				}
+
+				$choices[] = $choice;
 			}
 		} else {
 			foreach ( $values as $value ) {
@@ -141,14 +168,47 @@ function ks_origin_get_variant_picker_options( $product ) {
 
 		if ( $choices ) {
 			$options[] = array(
-				'field'   => wc_variation_attribute_name( $attribute_name ),
-				'label'   => wc_attribute_label( $attribute_name, $product ),
-				'choices' => $choices,
+				'field'    => wc_variation_attribute_name( $attribute_name ),
+				'label'    => wc_attribute_label( $attribute_name, $product ),
+				'swatches' => $swatches,
+				'choices'  => $choices,
 			);
 		}
 	}
 
 	return $options;
+}
+
+/**
+ * Whether an attribute taxonomy is of WooCommerce's "Color / image" type.
+ *
+ * @param string $taxonomy Attribute taxonomy, such as `pa_color`.
+ * @return bool
+ */
+function ks_origin_is_visual_attribute( $taxonomy ) {
+	$attribute = wc_get_attribute( wc_attribute_taxonomy_id_by_name( $taxonomy ) );
+
+	return $attribute && 'wc-visual' === $attribute->type;
+}
+
+/**
+ * Returns a term's swatch from the fields WooCommerce's "Color / image" attributes add to their
+ * terms: the image (`image` term meta, an attachment ID) when set, otherwise the color (`color`).
+ *
+ * @param int $term_id Attribute term ID.
+ * @return array{image?: string, color?: string} Empty when the term has neither.
+ */
+function ks_origin_get_term_swatch( $term_id ) {
+	$image_id = absint( get_term_meta( $term_id, 'image', true ) );
+	$image    = $image_id ? wp_get_attachment_image_url( $image_id, 'thumbnail' ) : '';
+
+	if ( $image ) {
+		return array( 'image' => $image );
+	}
+
+	$color = sanitize_hex_color( (string) get_term_meta( $term_id, 'color', true ) );
+
+	return $color ? array( 'color' => $color ) : array();
 }
 
 /**
@@ -200,6 +260,7 @@ function ks_origin_render_variant_picker_block( $attributes, $content, $block ) 
 	}
 
 	$option_style = isset( $attributes['optionStyle'] ) && 'select' === $attributes['optionStyle'] ? 'select' : 'radio';
+	$swatch_size  = isset( $attributes['swatchSize'] ) ? min( 48, max( 16, (int) $attributes['swatchSize'] ) ) : 28;
 	$selected     = ks_origin_get_variation_initial_selection( $product );
 	$form_id      = ks_origin_get_product_form_id( $product );
 	$picker_id    = wp_unique_id( 'ks-variant-picker-' );
@@ -218,6 +279,10 @@ function ks_origin_render_variant_picker_block( $attributes, $content, $block ) 
 		'data-product-id'   => $product->get_id(),
 		'data-option-style' => $option_style,
 	);
+
+	if ( in_array( true, wp_list_pluck( $options, 'swatches' ), true ) ) {
+		$wrapper_attributes['style'] = sprintf( '--ks-swatch-size: %dpx;', $swatch_size );
+	}
 
 	// Only the product's own page keeps the selection in its URL, not a product shown elsewhere.
 	if ( is_product() && get_queried_object_id() === $product->get_id() ) {
@@ -242,7 +307,8 @@ function ks_origin_render_variant_picker_block( $attributes, $content, $block ) 
 				}
 			}
 			?>
-			<?php if ( 'select' === $option_style ) : ?>
+			<?php // Swatches stay swatches in the Select fields style, as in Shopify KS Origin. ?>
+			<?php if ( 'select' === $option_style && ! $option['swatches'] ) : ?>
 				<div class="ks-variant-picker-option" data-ks-option-group data-field="<?php echo esc_attr( $option['field'] ); ?>">
 					<label class="ks-variant-picker-label" for="<?php echo esc_attr( $group_id ); ?>">
 						<?php echo esc_html( $option['label'] ); ?>
@@ -265,17 +331,31 @@ function ks_origin_render_variant_picker_block( $attributes, $content, $block ) 
 			<?php else : ?>
 				<fieldset class="ks-variant-picker-option" data-ks-option-group data-field="<?php echo esc_attr( $option['field'] ); ?>">
 					<legend class="ks-variant-picker-label">
-						<span
-							data-ks-option-legend
-							data-label="<?php echo esc_attr( $option['label'] ); ?>"
-							data-template="<?php echo esc_attr( sprintf( $legend_format, $option['label'], '[value]' ) ); ?>"
-						>
-							<?php echo esc_html( '' !== $selected_label ? sprintf( $legend_format, $option['label'], $selected_label ) : $option['label'] ); ?>
-						</span>
+						<?php if ( $option['swatches'] ) : ?>
+							<?php
+							// Swatches show no text, so the legend names the chosen one, like Shopify KS Origin:
+							// "Color: Blue", with the value in a softer color.
+							$legend_template      = sprintf( $legend_format, $option['label'], '[value]' );
+							list( $before, $after ) = array_pad( explode( '[value]', $legend_template, 2 ), 2, '' );
+							?>
+							<span
+								data-ks-option-legend
+								data-label="<?php echo esc_attr( $option['label'] ); ?>"
+								data-template="<?php echo esc_attr( $legend_template ); ?>"
+							><?php if ( '' !== $selected_label ) : ?><?php echo esc_html( $before ); ?><span class="ks-variant-picker-value"><?php echo esc_html( $selected_label ); ?></span><?php echo esc_html( $after ); ?><?php else : ?><?php echo esc_html( $option['label'] ); ?><?php endif; ?></span>
+						<?php else : ?>
+							<?php echo esc_html( $option['label'] ); ?>
+						<?php endif; ?>
 					</legend>
-					<div class="ks-variant-picker-choices">
+					<div class="ks-variant-picker-choices"<?php echo $option['swatches'] ? '' : ' data-ks-button-group'; ?>>
 						<?php foreach ( $option['choices'] as $choice_index => $choice ) : ?>
-							<label class="ks-variant-picker-choice">
+							<?php $swatch = $choice['swatch'] ?? array(); ?>
+							<label
+								class="ks-variant-picker-choice<?php echo $swatch ? ' ks-variant-picker-swatch' : ''; ?>"
+								<?php if ( $swatch ) : ?>
+									title="<?php echo esc_attr( $choice['label'] ); ?>"
+								<?php endif; ?>
+							>
 								<input
 									class="ks-variant-picker-input"
 									type="radio"
@@ -289,7 +369,12 @@ function ks_origin_render_variant_picker_block( $attributes, $content, $block ) 
 										required
 									<?php endif; ?>
 								>
-								<span><?php echo esc_html( $choice['label'] ); ?></span>
+								<?php if ( ! empty( $swatch['image'] ) ) : ?>
+									<span class="ks-variant-picker-swatch-fill" style="background-image: url('<?php echo esc_url( $swatch['image'] ); ?>');" aria-hidden="true"></span>
+								<?php elseif ( ! empty( $swatch['color'] ) ) : ?>
+									<span class="ks-variant-picker-swatch-fill" style="background-color: <?php echo esc_attr( $swatch['color'] ); ?>;" aria-hidden="true"></span>
+								<?php endif; ?>
+								<span<?php echo $swatch ? ' class="screen-reader-text"' : ''; ?>><?php echo esc_html( $choice['label'] ); ?></span>
 							</label>
 						<?php endforeach; ?>
 					</div>

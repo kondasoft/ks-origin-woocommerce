@@ -9,7 +9,8 @@
  *
  * On variable products it follows the Variant picker (`ks-origin:variant-change`,
  * assets/js/variant-picker.js): it sets the form's `variation_id`, the quantity limits, and the
- * button ("Add to cart", "Sold out", or "Unavailable").
+ * button ("Add to cart", "Sold out", or "Unavailable"), which looks unavailable until every option
+ * is chosen.
  */
 
 class KsBuyButtons extends HTMLElement {
@@ -30,6 +31,12 @@ class KsBuyButtons extends HTMLElement {
 		const { signal } = this.listenerController;
 
 		this.form.addEventListener( 'submit', ( event ) => this.onSubmit( event ), { signal } );
+
+		// The script explains missing options itself (see onSubmit()); the options' `required`
+		// attributes still stop the plain form without it.
+		if ( window.KsCart ) {
+			this.form.noValidate = true;
+		}
 
 		if ( ! this.variationInput ) {
 			return;
@@ -68,6 +75,13 @@ class KsBuyButtons extends HTMLElement {
 		event.preventDefault();
 
 		if ( this.busy || this.button.disabled ) {
+			return;
+		}
+
+		// Options still to choose: say so and move to the first one.
+		if ( ! this.form.checkValidity() ) {
+			this.showMessage( this.dataset.incompleteText, true );
+			Array.from( this.form.elements ).find( ( field ) => ! field.validity.valid )?.focus();
 			return;
 		}
 
@@ -153,9 +167,16 @@ class KsBuyButtons extends HTMLElement {
 			text = this.dataset.soldOutText;
 		}
 
-		// An incomplete choice keeps the button enabled: the picker's required options explain what's missing.
+		// Until every option is chosen the button only looks unavailable: it stays focusable, and
+		// pressing it says what's missing. A sold-out or missing variation turns it off.
 		this.variationInput.value = variation?.available ? variation.id : '';
 		this.button.disabled = complete && ! variation?.available;
+
+		if ( complete ) {
+			this.button.removeAttribute( 'aria-disabled' );
+		} else {
+			this.button.setAttribute( 'aria-disabled', 'true' );
+		}
 		( this.buttonText || this.button ).textContent = text;
 		this.showMessage( '' );
 
