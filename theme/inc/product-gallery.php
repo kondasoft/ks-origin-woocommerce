@@ -7,8 +7,9 @@
  * row of thumbnails below it. Images come from WooCommerce's public product API (the product image,
  * then the gallery images), so merchants keep managing them in the product editor.
  *
- * The `data-ks-gallery-*` attributes are the hooks for the gallery script (navigation, variation
- * images, and the full-screen viewer), which is added in later steps.
+ * The block's wrapper is the `<ks-product-gallery>` custom element from `assets/js/product-gallery.js`,
+ * which handles navigation through the `data-ks-gallery-*` attributes. The script loads only when a
+ * product has more than one image; without it, the first image still shows.
  */
 
 /**
@@ -39,6 +40,19 @@ function ks_origin_register_product_gallery_block() {
 					'type'    => 'string',
 					'enum'    => ks_origin_get_product_gallery_ratios(),
 					'default' => 'adapt',
+				),
+				'transition'     => array(
+					'type'    => 'string',
+					'enum'    => array( 'slide', 'fade' ),
+					'default' => 'slide',
+				),
+				'showNavigation' => array(
+					'type'    => 'boolean',
+					'default' => true,
+				),
+				'showCounter'    => array(
+					'type'    => 'boolean',
+					'default' => true,
 				),
 				'showThumbnails' => array(
 					'type'    => 'boolean',
@@ -91,18 +105,29 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 	}
 
 	$media_ratio     = isset( $attributes['mediaRatio'] ) && in_array( $attributes['mediaRatio'], ks_origin_get_product_gallery_ratios(), true ) ? $attributes['mediaRatio'] : 'adapt';
+	$transition      = isset( $attributes['transition'] ) && 'fade' === $attributes['transition'] ? 'fade' : 'slide';
+	$show_navigation = ! isset( $attributes['showNavigation'] ) || (bool) $attributes['showNavigation'];
+	$show_counter    = ! isset( $attributes['showCounter'] ) || (bool) $attributes['showCounter'];
 	$show_thumbnails = ! isset( $attributes['showThumbnails'] ) || (bool) $attributes['showThumbnails'];
 	$image_ids       = ks_origin_get_product_gallery_image_ids( $product );
 	$image_count     = count( $image_ids );
+	$has_navigation  = $image_count > 1;
 	$product_name    = $product->get_name();
+
+	if ( $has_navigation ) {
+		wp_enqueue_script( 'ks-origin-product-gallery' );
+	}
+
+	$chevron_left  = '<svg aria-hidden="true" class="ks-product-gallery-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m12.5 5.5-4.5 4.5 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	$chevron_right = '<svg aria-hidden="true" class="ks-product-gallery-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m7.5 5.5 4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 	// The product template's columns sit side by side from 1200px (`ks-columns-stack-tablet`), and
 	// the wide layout stops growing at 1440px.
 	$image_sizes = '(min-width: 1440px) 720px, (min-width: 1200px) 50vw, 100vw';
 
 	$wrapper_attributes = array(
-		'data-ks-product-gallery' => '',
-		'data-media-ratio'        => $media_ratio,
+		'data-media-ratio' => $media_ratio,
+		'data-transition'  => $transition,
 	);
 
 	// "Adapt to media" gives the stage the first image's shape, like Shopify KS Origin.
@@ -116,12 +141,16 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 
 	ob_start();
 	?>
-	<div <?php echo get_block_wrapper_attributes( $wrapper_attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<ks-product-gallery <?php echo get_block_wrapper_attributes( $wrapper_attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 		<div
 			class="ks-product-gallery-stage"
 			role="region"
 			aria-label="<?php esc_attr_e( 'Product gallery', 'ks-origin' ); ?>"
 			data-ks-gallery-stage
+			<?php if ( $has_navigation ) : ?>
+				aria-roledescription="<?php esc_attr_e( 'carousel', 'ks-origin' ); ?>"
+				tabindex="0"
+			<?php endif; ?>
 		>
 			<ul class="ks-product-gallery-track" role="list" data-ks-gallery-track>
 				<?php if ( 0 === $image_count ) : ?>
@@ -158,9 +187,45 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 					</li>
 				<?php endforeach; ?>
 			</ul>
+
+			<?php if ( $has_navigation && $show_navigation ) : ?>
+				<div class="ks-product-gallery-controls">
+					<button
+						type="button"
+						class="ks-product-gallery-button"
+						aria-label="<?php esc_attr_e( 'Previous image', 'ks-origin' ); ?>"
+						data-ks-gallery-previous
+					>
+						<?php echo $chevron_left; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</button>
+					<button
+						type="button"
+						class="ks-product-gallery-button"
+						aria-label="<?php esc_attr_e( 'Next image', 'ks-origin' ); ?>"
+						data-ks-gallery-next
+					>
+						<?php echo $chevron_right; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</button>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $has_navigation && $show_counter ) : ?>
+				<span class="ks-product-gallery-counter" aria-hidden="true" data-ks-gallery-counter>
+					<?php echo esc_html( sprintf( '1 / %d', $image_count ) ); ?>
+				</span>
+			<?php endif; ?>
 		</div>
 
-		<?php if ( $show_thumbnails && $image_count > 1 ) : ?>
+		<?php if ( $has_navigation ) : ?>
+			<span
+				class="screen-reader-text"
+				aria-live="polite"
+				data-ks-gallery-status
+				data-template="<?php echo esc_attr( sprintf( /* translators: 1: current image position, 2: number of images. */ __( 'Image %1$s of %2$s', 'ks-origin' ), '[index]', '[count]' ) ); ?>"
+			></span>
+		<?php endif; ?>
+
+		<?php if ( $show_thumbnails && $has_navigation ) : ?>
 			<ul
 				class="ks-product-gallery-thumbnails"
 				role="list"
@@ -198,7 +263,7 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
-	</div>
+	</ks-product-gallery>
 	<?php
 	return ob_get_clean();
 }

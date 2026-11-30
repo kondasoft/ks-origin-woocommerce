@@ -24,6 +24,12 @@
 		background: 'color-mix(in srgb, currentColor 6%, transparent)',
 	};
 
+	const chevron = ( path ) => el(
+		'svg',
+		{ className: 'ks-product-gallery-chevron', width: 20, height: 20, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': 'true' },
+		el( 'path', { d: path, stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' } )
+	);
+
 	wp.blocks.registerBlockType( 'ks-origin/product-gallery', {
 		apiVersion: 3,
 		title: __( 'Product Gallery (KS Origin)', 'ks-origin' ),
@@ -34,6 +40,9 @@
 		supports: { html: false },
 		attributes: {
 			mediaRatio: { type: 'string', default: 'adapt' },
+			transition: { type: 'string', default: 'slide' },
+			showNavigation: { type: 'boolean', default: true },
+			showCounter: { type: 'boolean', default: true },
 			showThumbnails: { type: 'boolean', default: true },
 		},
 		edit: ( { attributes, setAttributes } ) => {
@@ -58,6 +67,32 @@
 							__nextHasNoMarginBottom: true,
 						} ),
 						el( 'div', { style: { height: '16px' } } ),
+						el( SelectControl, {
+							label: __( 'Transition', 'ks-origin' ),
+							value: attributes.transition,
+							options: [
+								{ value: 'slide', label: __( 'Slide', 'ks-origin' ) },
+								{ value: 'fade', label: __( 'Fade', 'ks-origin' ) },
+							],
+							onChange: ( value ) => setAttributes( { transition: value } ),
+							__next40pxDefaultSize: true,
+							__nextHasNoMarginBottom: true,
+						} ),
+						el( 'div', { style: { height: '16px' } } ),
+						el( ToggleControl, {
+							label: __( 'Show navigation buttons', 'ks-origin' ),
+							checked: attributes.showNavigation,
+							onChange: ( value ) => setAttributes( { showNavigation: value } ),
+							__nextHasNoMarginBottom: true,
+						} ),
+						el( 'div', { style: { height: '16px' } } ),
+						el( ToggleControl, {
+							label: __( 'Show image counter', 'ks-origin' ),
+							checked: attributes.showCounter,
+							onChange: ( value ) => setAttributes( { showCounter: value } ),
+							__nextHasNoMarginBottom: true,
+						} ),
+						el( 'div', { style: { height: '16px' } } ),
 						el( ToggleControl, {
 							label: __( 'Show thumbnails', 'ks-origin' ),
 							checked: attributes.showThumbnails,
@@ -69,7 +104,21 @@
 				el(
 					'div',
 					blockProps,
-					el( 'div', { className: 'ks-product-gallery-stage', style: previewFrame } ),
+					el(
+						'div',
+						{ className: 'ks-product-gallery-stage', style: previewFrame },
+						attributes.showNavigation && el(
+							'div',
+							{ className: 'ks-product-gallery-controls' },
+							el( 'span', { className: 'ks-product-gallery-button' }, chevron( 'm12.5 5.5-4.5 4.5 4.5 4.5' ) ),
+							el( 'span', { className: 'ks-product-gallery-button' }, chevron( 'm7.5 5.5 4.5 4.5-4.5 4.5' ) )
+						),
+						attributes.showCounter && el(
+							'span',
+							{ className: 'ks-product-gallery-counter' },
+							`1 / ${ PREVIEW_THUMBNAILS }`
+						)
+					),
 					attributes.showThumbnails && el(
 						'ul',
 						{

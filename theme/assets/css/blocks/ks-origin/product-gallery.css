@@ -1,14 +1,17 @@
 /*
  * Product Gallery block (`ks-origin/product-gallery`), adapted from Shopify KS Origin's product
- * gallery: a stage that shows one image at a time and a row of square thumbnails below it.
+ * gallery: a stage that shows one image at a time, with previous/next buttons and a counter over
+ * it, and a row of square thumbnails below it. `assets/js/product-gallery.js` drives navigation.
  * Below 600px, where the columns stack, the stage runs edge to edge; from 600px it gets the
  * theme radius. "Adapt to media" sets the stage ratio inline from the first image; the fixed
  * ratios crop every image to fill the stage.
  */
 
+/* On the front end this is the `<ks-product-gallery>` custom element, which is inline by default. */
 .wp-block-ks-origin-product-gallery {
 	--ks-product-gallery-aspect-ratio: 1;
 
+	display: block;
 	min-width: 0;
 }
 
@@ -39,7 +42,14 @@
 	aspect-ratio: var(--ks-product-gallery-aspect-ratio);
 	margin-inline: calc(var(--wp--style--root--padding-left, 1rem) * -1) calc(var(--wp--style--root--padding-right, 1rem) * -1);
 	overflow: hidden;
+	outline: 2px solid transparent;
+	outline-offset: -2px;
 	touch-action: pan-y pinch-zoom;
+}
+
+/* Drawn inside, since the stage runs to the screen edges on phones. */
+.ks-product-gallery-stage:focus-visible {
+	outline-color: currentColor;
 }
 
 .ks-product-gallery-track {
@@ -48,6 +58,26 @@
 	margin: 0;
 	padding: 0;
 	list-style: none;
+	transition: transform var(--ks-product-gallery-slide-duration, 250ms) ease-out;
+}
+
+/* Fade: the slides stack in one cell and the active one fades in. */
+[data-transition="fade"] .ks-product-gallery-track {
+	display: grid;
+	transform: none !important;
+}
+
+[data-transition="fade"] .ks-product-gallery-slide {
+	grid-area: 1 / 1;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 250ms ease-out;
+}
+
+[data-transition="fade"] .ks-product-gallery-slide.is-active {
+	z-index: 1;
+	opacity: 1;
+	pointer-events: auto;
 }
 
 .ks-product-gallery-slide {
@@ -72,6 +102,72 @@
 		margin-inline: 0;
 		border-radius: var(--wp--preset--border-radius--medium);
 	}
+}
+
+/* Previous/next buttons and counter, on a translucent background over the image. */
+
+.ks-product-gallery-controls {
+	position: absolute;
+	z-index: 2;
+	inset: 50% 1rem auto;
+	display: flex;
+	justify-content: space-between;
+	pointer-events: none;
+	transform: translateY(-50%);
+}
+
+.ks-product-gallery-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: color-mix(in srgb, var(--wp--preset--color--background) 85%, transparent);
+	backdrop-filter: blur(4px);
+	color: var(--wp--preset--color--foreground);
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.ks-product-gallery-button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+.ks-product-gallery-chevron {
+	transition: transform 100ms ease-out;
+}
+
+@media (hover: hover) {
+	.ks-product-gallery-button:hover {
+		color: color-mix(in srgb, var(--wp--preset--color--foreground) 80%, transparent);
+	}
+
+	[data-ks-gallery-previous]:hover .ks-product-gallery-chevron {
+		transform: translateX(-2px);
+	}
+
+	[data-ks-gallery-next]:hover .ks-product-gallery-chevron {
+		transform: translateX(2px);
+	}
+}
+
+.ks-product-gallery-counter {
+	position: absolute;
+	z-index: 2;
+	bottom: 1rem;
+	left: 50%;
+	padding: 0.375em 0.75em;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: color-mix(in srgb, var(--wp--preset--color--background) 85%, transparent);
+	backdrop-filter: blur(4px);
+	color: var(--wp--preset--color--foreground);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1;
+	transform: translateX(-50%);
 }
 
 /*
@@ -166,11 +262,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.ks-product-gallery-thumbnails {
-		scroll-behavior: auto;
-	}
-
+	.ks-product-gallery-track,
+	[data-transition="fade"] .ks-product-gallery-slide,
+	.ks-product-gallery-chevron,
 	.ks-product-gallery-thumbnail-image {
 		transition: none;
+	}
+
+	.ks-product-gallery-thumbnails {
+		scroll-behavior: auto;
 	}
 }
