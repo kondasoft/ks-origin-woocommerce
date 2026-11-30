@@ -90,6 +90,17 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-review-link',
+		get_theme_file_uri( 'assets/js/review-link.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/review-link.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-collapse',
 		get_theme_file_uri( 'assets/js/collapse.js' ),
 		array(),

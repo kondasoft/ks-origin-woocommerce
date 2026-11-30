@@ -209,6 +209,10 @@ function ks_origin_shorten_review_link( $block_content, $block, $instance ) {
 			$href = preg_match( '#href="([^"]*)"#', $matches[1], $href_match ) ? html_entity_decode( $href_match[1] ) : '';
 			if ( '' !== $href && ( ! str_starts_with( $href, '#' ) || comments_open( $product->get_id() ) ) ) {
 				$label = sprintf( '<a class="woocommerce-review-link" href="%1$s">%2$s</a>', esc_url( $href ), $label );
+				// Glides to the reviews on the same page (assets/js/review-link.js).
+				if ( str_starts_with( $href, '#' ) ) {
+					wp_enqueue_script( 'ks-origin-review-link' );
+				}
 			}
 			return '<span class="wc-block-components-product-rating__reviews_count ks-rating-count">' . $label . '</span>';
 		},
