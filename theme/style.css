@@ -12,6 +12,9 @@ Text Domain: ks-origin
 /* Scale theme.json spacing presets to 0.75x below 600px, matching Shopify KS Origin. */
 :root {
 	--ks-spacing-scale: 0.75;
+
+	/* The star rating icon (Shopify KS Origin's), drawn as a mask in the text color by every rating. */
+	--ks-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/%3E%3C/svg%3E");
 }
 
 @media (width >= 600px) {
