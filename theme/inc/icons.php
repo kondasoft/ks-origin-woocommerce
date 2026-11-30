@@ -19,6 +19,10 @@ function ks_origin_get_icons() {
 	}
 
 	$icons = array(
+		'share'        => array(
+			'label' => __( 'Share', 'ks-origin' ),
+			'body'  => '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.82 3.98M15.41 6.51 8.59 10.49"/>',
+		),
 		'truck'        => array(
 			'label' => __( 'Shipping', 'ks-origin' ),
 			'body'  => '<path d="M10 17h4V5H2v12h3m15 0h2v-5l-3-4h-5v9h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',

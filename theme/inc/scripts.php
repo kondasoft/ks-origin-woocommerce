@@ -82,6 +82,14 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-product-share',
+		get_theme_file_uri( 'assets/js/product-share.js' ),
+		array( 'ks-origin-dialog' ),
+		filemtime( get_theme_file_path( 'assets/js/product-share.js' ) ),
+		array( 'in_footer' => true, 'strategy' => 'defer' )
+	);
+
+	wp_register_script(
 		'ks-origin-collapse',
 		get_theme_file_uri( 'assets/js/collapse.js' ),
 		array(),
@@ -327,6 +335,10 @@ function ks_origin_enqueue_editor_assets() {
 		'ks-origin-editor-icons'          => array(
 			'path' => 'assets/js/editor/icons.js',
 			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-data', 'wp-element', 'wp-i18n' ),
+		),
+		'ks-origin-editor-product-share'       => array(
+			'path' => 'assets/js/editor/product-share.js',
+			'deps' => array( 'ks-origin-editor-icons', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
 		'ks-origin-editor-collapse'       => array(
 			'path' => 'assets/js/editor/collapse.js',

@@ -163,3 +163,15 @@ dialog.ks-drawer-left[open].is-closing {
 		transition: none;
 	}
 }
+
+dialog.ks-share-dialog {
+	width: min(28rem, 90vw);
+	margin: auto;
+	border-radius: var(--wp--preset--border-radius--medium);
+	text-align: start;
+}
+
+.ks-share-dialog input {
+	width: 100%;
+	box-sizing: border-box;
+}

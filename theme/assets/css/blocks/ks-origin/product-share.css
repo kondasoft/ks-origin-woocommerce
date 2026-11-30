@@ -1,0 +1,35 @@
+/* Product share button, shared with the Site Editor preview. */
+ks-product-share {
+	display: block;
+}
+
+.wp-block-ks-origin-product-share[data-alignment='center'] { text-align: center; }
+.wp-block-ks-origin-product-share[data-alignment='right'] { text-align: right; }
+.wp-block-ks-origin-product-share[data-alignment='left'] { text-align: left; }
+
+.ks-share-trigger {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+}
+
+.ks-share-trigger .ks-icon {
+	width: 1.125rem;
+	height: 1.125rem;
+}
+
+.ks-share-trigger[data-style='text-outline'],
+.ks-share-trigger[data-style='accent-outline'] {
+	background: transparent;
+	border-color: currentColor;
+	color: var(--wp--preset--color--foreground);
+}
+
+.ks-share-trigger[data-style='accent-outline'] {
+	color: var(--wp--preset--color--accent);
+}
+
+.ks-share-trigger[data-style='text'] {
+	background: var(--wp--preset--color--foreground);
+	color: var(--wp--preset--color--background);
+}
