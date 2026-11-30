@@ -8,8 +8,9 @@
  * then the gallery images), so merchants keep managing them in the product editor.
  *
  * The block's wrapper is the `<ks-product-gallery>` custom element from `assets/js/product-gallery.js`,
- * which handles navigation through the `data-ks-gallery-*` attributes. The script loads only when a
- * product has more than one image; without it, the first image still shows.
+ * which handles navigation through the `data-ks-gallery-*` attributes and, on variable products,
+ * shows the selected variation's image. The script loads only when a product has more than one
+ * image; without it, the initial image still shows.
  */
 
 /**
@@ -66,14 +67,131 @@ function ks_origin_register_product_gallery_block() {
 add_action( 'init', 'ks_origin_register_product_gallery_block' );
 
 /**
- * Returns the attachment IDs the gallery shows: the product image first, then the gallery images.
+ * Returns a variable product's visible variations that have their own image, with the attribute
+ * values that select them (`attribute_pa_color => blue`; an empty value means "any").
+ *
+ * The keys match the `attribute_*` field names of WooCommerce's add-to-cart forms (the Add to Cart +
+ * Options block and the classic form), which the gallery script reads to follow the selection.
  *
  * @param WC_Product $product Product.
+ * @return array<int, array{attributes: array<string, string>, imageId: int}>
+ */
+function ks_origin_get_product_gallery_variations( $product ) {
+	if ( ! $product->is_type( 'variable' ) ) {
+		return array();
+	}
+
+	$variations = array();
+
+	foreach ( $product->get_children() as $variation_id ) {
+		$variation = wc_get_product( $variation_id );
+
+		if ( ! $variation instanceof WC_Product_Variation || ! $variation->variation_is_visible() ) {
+			continue;
+		}
+
+		// `edit` context skips the fallback to the parent's image.
+		$image_id = absint( $variation->get_image_id( 'edit' ) );
+
+		if ( $image_id ) {
+			$variations[] = array(
+				'attributes' => array_map( 'strval', $variation->get_variation_attributes() ),
+				'imageId'    => $image_id,
+			);
+		}
+	}
+
+	return $variations;
+}
+
+/**
+ * Finds the image for an attribute selection: when every variation that fits the selection so far
+ * shares one image, that image. Choosing a color can then show its image before a size is chosen,
+ * while an attribute that doesn't change the image leaves the gallery alone.
+ *
+ * Mirrors `matchVariationImage()` in `assets/js/product-gallery.js`.
+ *
+ * @param array                 $variations Variations from ks_origin_get_product_gallery_variations().
+ * @param array<string, string> $selected   Selected values keyed by `attribute_*` field name.
+ * @return int Attachment ID, or 0 when the selection doesn't point to one image.
+ */
+function ks_origin_match_product_gallery_variation_image( $variations, $selected ) {
+	$selected = array_filter( array_map( 'strval', $selected ), 'strlen' );
+
+	if ( empty( $selected ) ) {
+		return 0;
+	}
+
+	$image_id = 0;
+
+	foreach ( $variations as $variation ) {
+		foreach ( $selected as $name => $value ) {
+			$variation_value = $variation['attributes'][ $name ] ?? '';
+
+			if ( '' !== $variation_value && $variation_value !== $value ) {
+				continue 2;
+			}
+		}
+
+		if ( $image_id && $image_id !== $variation['imageId'] ) {
+			return 0;
+		}
+
+		$image_id = $variation['imageId'];
+	}
+
+	return $image_id;
+}
+
+/**
+ * Returns the attribute selection the add-to-cart form starts with: `?attribute_…` URL values,
+ * otherwise the product's default attributes, as WooCommerce's variation selector does.
+ *
+ * @param WC_Product $product Variable product.
+ * @return array<string, string> Selected values keyed by `attribute_*` field name.
+ */
+function ks_origin_get_product_gallery_initial_selection( $product ) {
+	$selected = array();
+
+	foreach ( $product->get_variation_attributes() as $attribute_name => $options ) {
+		$field = wc_variation_attribute_name( $attribute_name );
+		$value = $product->get_variation_default_attribute( $attribute_name );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$requested = isset( $_GET[ $field ] ) && is_string( $_GET[ $field ] ) ? sanitize_title( wp_unslash( $_GET[ $field ] ) ) : '';
+
+		if ( '' !== $requested ) {
+			foreach ( (array) $options as $option ) {
+				if ( sanitize_title( $option ) === $requested ) {
+					$value = $option;
+					break;
+				}
+			}
+		}
+
+		$selected[ $field ] = (string) $value;
+	}
+
+	return $selected;
+}
+
+/**
+ * Returns the attachment IDs the gallery shows: the product image, the gallery images, then
+ * variation images that aren't already among them, so every variation's image has a slide.
+ *
+ * @param WC_Product $product    Product.
+ * @param array|null $variations Variations from ks_origin_get_product_gallery_variations(), when
+ *                               already loaded.
  * @return int[]
  */
-function ks_origin_get_product_gallery_image_ids( $product ) {
-	$image_ids = array_merge( array( $product->get_image_id() ), $product->get_gallery_image_ids() );
-	$image_ids = array_values( array_unique( array_filter( array_map( 'absint', $image_ids ) ) ) );
+function ks_origin_get_product_gallery_image_ids( $product, $variations = null ) {
+	$variations = null === $variations ? ks_origin_get_product_gallery_variations( $product ) : $variations;
+	$image_ids  = array_merge(
+		array( $product->get_image_id() ),
+		$product->get_gallery_image_ids(),
+		wp_list_pluck( $variations, 'imageId' )
+	);
+	$image_ids  = array_values( array_unique( array_filter( array_map( 'absint', $image_ids ) ) ) );
 
 	/**
 	 * Filters the attachment IDs shown in the KS Origin Product Gallery, in display order.
@@ -109,10 +227,29 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 	$show_navigation = ! isset( $attributes['showNavigation'] ) || (bool) $attributes['showNavigation'];
 	$show_counter    = ! isset( $attributes['showCounter'] ) || (bool) $attributes['showCounter'];
 	$show_thumbnails = ! isset( $attributes['showThumbnails'] ) || (bool) $attributes['showThumbnails'];
-	$image_ids       = ks_origin_get_product_gallery_image_ids( $product );
+	$variations      = ks_origin_get_product_gallery_variations( $product );
+	$image_ids       = ks_origin_get_product_gallery_image_ids( $product, $variations );
 	$image_count     = count( $image_ids );
 	$has_navigation  = $image_count > 1;
 	$product_name    = $product->get_name();
+
+	// Variations whose image the filter removed can't be shown, so the script doesn't need them.
+	$variations = array_values(
+		array_filter(
+			$variations,
+			static function ( $variation ) use ( $image_ids ) {
+				return in_array( $variation['imageId'], $image_ids, true );
+			}
+		)
+	);
+
+	// Start on the image of the variation the form preselects, so the page doesn't jump on load.
+	$initial_index = 0;
+
+	if ( ! empty( $variations ) ) {
+		$initial_image = ks_origin_match_product_gallery_variation_image( $variations, ks_origin_get_product_gallery_initial_selection( $product ) );
+		$initial_index = $initial_image ? max( 0, (int) array_search( $initial_image, $image_ids, true ) ) : 0;
+	}
 
 	if ( $has_navigation ) {
 		wp_enqueue_script( 'ks-origin-product-gallery' );
@@ -130,12 +267,12 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 		'data-transition'  => $transition,
 	);
 
-	// "Adapt to media" gives the stage the first image's shape, like Shopify KS Origin.
+	// "Adapt to media" gives the stage the initial image's shape, like Shopify KS Origin.
 	if ( 'adapt' === $media_ratio && $image_count > 0 ) {
-		$first_image = wp_get_attachment_image_src( $image_ids[0], 'full' );
+		$initial_image_src = wp_get_attachment_image_src( $image_ids[ $initial_index ], 'full' );
 
-		if ( $first_image && $first_image[1] > 0 && $first_image[2] > 0 ) {
-			$wrapper_attributes['style'] = sprintf( '--ks-product-gallery-aspect-ratio: %d / %d;', $first_image[1], $first_image[2] );
+		if ( $initial_image_src && $initial_image_src[1] > 0 && $initial_image_src[2] > 0 ) {
+			$wrapper_attributes['style'] = sprintf( '--ks-product-gallery-aspect-ratio: %d / %d;', $initial_image_src[1], $initial_image_src[2] );
 		}
 	}
 
@@ -152,7 +289,14 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 				tabindex="0"
 			<?php endif; ?>
 		>
-			<ul class="ks-product-gallery-track" role="list" data-ks-gallery-track>
+			<ul
+				class="ks-product-gallery-track"
+				role="list"
+				data-ks-gallery-track
+				<?php if ( $initial_index > 0 ) : ?>
+					style="transform: translateX(-<?php echo esc_attr( (string) ( $initial_index * 100 ) ); ?>%);"
+				<?php endif; ?>
+			>
 				<?php if ( 0 === $image_count ) : ?>
 					<li class="ks-product-gallery-slide is-active" data-ks-gallery-slide>
 						<?php echo wc_placeholder_img( 'woocommerce_single', array( 'class' => 'ks-product-gallery-image' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -161,24 +305,24 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 
 				<?php foreach ( $image_ids as $index => $image_id ) : ?>
 					<?php
-					$is_first   = 0 === $index;
+					$is_initial = $initial_index === $index;
 					$image_alt  = trim( wp_strip_all_tags( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ) );
 					$image_attr = array(
 						'class'   => 'ks-product-gallery-image',
 						'alt'     => '' !== $image_alt ? $image_alt : $product_name,
 						'sizes'   => $image_sizes,
-						'loading' => $is_first ? 'eager' : 'lazy',
+						'loading' => $is_initial ? 'eager' : 'lazy',
 					);
 
-					if ( $is_first ) {
+					if ( $is_initial ) {
 						$image_attr['fetchpriority'] = 'high';
 					}
 					?>
 					<li
-						class="ks-product-gallery-slide<?php echo $is_first ? ' is-active' : ''; ?>"
+						class="ks-product-gallery-slide<?php echo $is_initial ? ' is-active' : ''; ?>"
 						data-ks-gallery-slide
 						data-image-id="<?php echo esc_attr( (string) $image_id ); ?>"
-						<?php if ( ! $is_first ) : ?>
+						<?php if ( ! $is_initial ) : ?>
 							aria-hidden="true"
 							inert
 						<?php endif; ?>
@@ -211,7 +355,7 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 
 			<?php if ( $has_navigation && $show_counter ) : ?>
 				<span class="ks-product-gallery-counter" aria-hidden="true" data-ks-gallery-counter>
-					<?php echo esc_html( sprintf( '1 / %d', $image_count ) ); ?>
+					<?php echo esc_html( sprintf( '%d / %d', $initial_index + 1, $image_count ) ); ?>
 				</span>
 			<?php endif; ?>
 		</div>
@@ -241,7 +385,7 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 							data-index="<?php echo esc_attr( (string) $index ); ?>"
 							data-image-id="<?php echo esc_attr( (string) $image_id ); ?>"
 							aria-label="<?php echo esc_attr( sprintf( /* translators: %d: image position in the gallery. */ __( 'View image %d', 'ks-origin' ), $index + 1 ) ); ?>"
-							<?php if ( 0 === $index ) : ?>
+							<?php if ( $initial_index === $index ) : ?>
 								aria-current="true"
 							<?php endif; ?>
 						>
@@ -262,6 +406,12 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 					</li>
 				<?php endforeach; ?>
 			</ul>
+		<?php endif; ?>
+
+		<?php if ( $has_navigation && ! empty( $variations ) ) : ?>
+			<script type="application/json" data-ks-gallery-variations>
+				<?php echo wp_json_encode( $variations, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?>
+			</script>
 		<?php endif; ?>
 	</ks-product-gallery>
 	<?php

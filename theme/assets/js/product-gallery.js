@@ -2,7 +2,8 @@
  * `<ks-product-gallery>`: navigation for the `ks-origin/product-gallery` block, adapted from Shopify
  * KS Origin's ProductGallery: previous/next buttons, thumbnails, arrow keys on the focused stage,
  * touch swipes, the counter, and a screen reader status. The slide transition moves the track; the
- * fade transition is pure CSS on `.is-active`.
+ * fade transition is pure CSS on `.is-active`. On variable products it also shows the selected
+ * variation's image (see watchVariationForm()).
  *
  * A custom element, so a gallery inserted later (a quick-add modal, markup loaded with fetch) sets
  * itself up. Other scripts, such as variation image switching, call `showImage( index )` or
@@ -40,11 +41,135 @@ class KsProductGallery extends HTMLElement {
 			this.resizeObserver = new ResizeObserver( () => this.scrollActiveThumbnail( false ) );
 			this.resizeObserver.observe( this.thumbnailList );
 		}
+
+		this.watchVariationForm();
 	}
 
 	disconnectedCallback() {
 		this.listenerController?.abort();
 		this.resizeObserver?.disconnect();
+		this.formObserver?.disconnect();
+		cancelAnimationFrame( this.variationFrame );
+	}
+
+	/*
+	 * Variation images: follows the `attribute_*` fields of the nearest WooCommerce add-to-cart form,
+	 * the Add to Cart + Options block (whose hidden fields its Interactivity API store updates) or the
+	 * classic form (selects). These field names are WooCommerce's add-to-cart contract, unlike the
+	 * blocks' private stores, which WooCommerce warns will change.
+	 */
+	watchVariationForm() {
+		const data = this.querySelector( '[data-ks-gallery-variations]' );
+
+		try {
+			this.variations = data ? JSON.parse( data.textContent ) : [];
+		} catch {
+			this.variations = [];
+		}
+
+		if ( ! this.variations.length ) {
+			return;
+		}
+
+		// The closest form that shares an ancestor with the gallery: the product page's, or the one
+		// in the same quick-add modal.
+		let ancestor = this.parentElement;
+		let form = null;
+
+		while ( ancestor && ! form ) {
+			form = ancestor.querySelector( KsProductGallery.formSelector );
+			ancestor = ancestor.parentElement;
+		}
+
+		if ( ! form ) {
+			return;
+		}
+
+		this.variationForm = form;
+		this.lastSelection = JSON.stringify( this.getSelectedAttributes() );
+
+		// Native `change` covers selects; the block's choice chips update their hidden fields without
+		// events, so their `aria-checked` changes stand in. Reads wait a frame for the store to render.
+		const scheduleSync = () => {
+			cancelAnimationFrame( this.variationFrame );
+			this.variationFrame = requestAnimationFrame( () => this.syncVariationImage() );
+		};
+
+		form.addEventListener( 'change', scheduleSync, { signal: this.listenerController.signal } );
+		this.formObserver = new MutationObserver( scheduleSync );
+		this.formObserver.observe( form, { subtree: true, attributes: true, attributeFilter: [ 'aria-checked', 'value' ] } );
+	}
+
+	getSelectedAttributes() {
+		const selected = {};
+
+		this.variationForm.querySelectorAll( '[name^="attribute_"]' ).forEach( ( field ) => {
+			if ( field.value ) {
+				selected[ field.name ] = field.value;
+			}
+		} );
+
+		return selected;
+	}
+
+	syncVariationImage() {
+		if ( ! this.variationForm?.isConnected ) {
+			return;
+		}
+
+		const selected = this.getSelectedAttributes();
+		const selection = JSON.stringify( selected );
+
+		// Unrelated form updates (quantity, validation) must not undo images the shopper browsed to.
+		if ( selection === this.lastSelection ) {
+			return;
+		}
+
+		this.lastSelection = selection;
+
+		const imageId = KsProductGallery.matchVariationImage( this.variations, selected );
+
+		if ( imageId ) {
+			this.showImageById( imageId, false );
+		}
+	}
+
+	/**
+	 * Finds the image for an attribute selection: when every variation that fits the selection so far
+	 * shares one image, that image. Mirrors ks_origin_match_product_gallery_variation_image() in PHP.
+	 *
+	 * @param {Array<{attributes: Object<string, string>, imageId: number}>} variations Variations.
+	 * @param {Object<string, string>}                                         selected   Selected values.
+	 * @return {number} Attachment ID, or 0.
+	 */
+	static matchVariationImage( variations, selected ) {
+		const entries = Object.entries( selected );
+
+		if ( ! entries.length ) {
+			return 0;
+		}
+
+		let imageId = 0;
+
+		for ( const variation of variations ) {
+			const fits = entries.every( ( [ name, value ] ) => {
+				const variationValue = variation.attributes[ name ] ?? '';
+
+				return '' === variationValue || variationValue === value;
+			} );
+
+			if ( ! fits ) {
+				continue;
+			}
+
+			if ( imageId && imageId !== variation.imageId ) {
+				return 0;
+			}
+
+			imageId = variation.imageId;
+		}
+
+		return imageId;
 	}
 
 	onClick( event ) {
@@ -112,16 +237,23 @@ class KsProductGallery extends HTMLElement {
 
 		const nextIndex = ( index + this.slides.length ) % this.slides.length;
 		const hasChanged = nextIndex !== this.currentIndex;
-		const distance = Math.abs( nextIndex - this.currentIndex );
-
-		// Longer jumps (thumbnail clicks, wrapping around) slide a little slower so they stay readable.
-		this.style.setProperty(
-			'--ks-product-gallery-slide-duration',
-			`${ Math.min( 1000, 250 + Math.max( 0, distance - 1 ) * 150 ) }ms`
-		);
+		const isJump = hasChanged && Math.abs( nextIndex - this.currentIndex ) > 1 && 'fade' !== this.dataset.transition;
 
 		this.currentIndex = nextIndex;
-		this.track.style.transform = `translateX(-${ nextIndex * 100 }%)`;
+
+		// Sliding past several photos (a variation change, a distant thumbnail, wrapping around) looks
+		// busy, so only neighbours slide. Longer jumps move the track without a transition and fade
+		// the new slide in, as in Shopify KS Origin (kondasoft/ks-origin#201).
+		if ( isJump ) {
+			this.track.classList.add( 'is-jumping' );
+			this.track.style.transform = `translateX(-${ nextIndex * 100 }%)`;
+			// Reading layout commits the transform before the transition is restored.
+			void this.track.offsetWidth;
+			this.track.classList.remove( 'is-jumping' );
+			this.fadeIn( this.slides[ nextIndex ] );
+		} else {
+			this.track.style.transform = `translateX(-${ nextIndex * 100 }%)`;
+		}
 
 		this.slides.forEach( ( slide, slideIndex ) => {
 			const isActive = slideIndex === nextIndex;
@@ -149,7 +281,7 @@ class KsProductGallery extends HTMLElement {
 		}
 
 		if ( hasChanged ) {
-			this.scrollActiveThumbnail( announce );
+			this.scrollActiveThumbnail( true );
 		}
 
 		if ( announce && hasChanged && this.status ) {
@@ -157,6 +289,17 @@ class KsProductGallery extends HTMLElement {
 				.replace( '[index]', String( nextIndex + 1 ) )
 				.replace( '[count]', String( this.slides.length ) );
 		}
+	}
+
+	fadeIn( slide ) {
+		slide.classList.remove( 'is-entering' );
+		// Reading layout restarts the animation when the same slide fades in again.
+		void slide.offsetWidth;
+		slide.classList.add( 'is-entering' );
+		slide.addEventListener( 'animationend', () => slide.classList.remove( 'is-entering' ), {
+			once: true,
+			signal: this.listenerController.signal,
+		} );
 	}
 
 	/**
@@ -218,6 +361,7 @@ class KsProductGallery extends HTMLElement {
 }
 
 KsProductGallery.swipeThreshold = 40;
+KsProductGallery.formSelector = 'form.wc-block-add-to-cart-with-options, form.variations_form';
 
 if ( ! customElements.get( 'ks-product-gallery' ) ) {
 	customElements.define( 'ks-product-gallery', KsProductGallery );

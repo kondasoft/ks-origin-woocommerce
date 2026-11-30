@@ -58,7 +58,28 @@
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	transition: transform var(--ks-product-gallery-slide-duration, 250ms) ease-out;
+	transition: transform 250ms ease-out;
+}
+
+/* Jumps of more than one slide move instantly and fade the new slide in (product-gallery.js). */
+.ks-product-gallery-track.is-jumping {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.ks-product-gallery-slide.is-entering {
+		animation: ks-product-gallery-fade-in 250ms ease-out both;
+	}
+}
+
+@keyframes ks-product-gallery-fade-in {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
 }
 
 /* Fade: the slides stack in one cell and the active one fades in. */
