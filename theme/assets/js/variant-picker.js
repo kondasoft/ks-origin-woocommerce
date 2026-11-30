@@ -44,16 +44,8 @@ class KsVariantPicker extends HTMLElement {
 			{ signal: this.listenerController.signal }
 		);
 
-		// The first update waits a frame, so elements defined after this one hear it. The button
-		// groups' sliding indicator starts animating only after that first placement.
-		this.frame = requestAnimationFrame( () => {
-			this.update( false );
-			this.frame = requestAnimationFrame( () => {
-				this.querySelectorAll( '[data-ks-button-group]' ).forEach( ( group ) => {
-					group.dataset.ksIndicatorReady = '';
-				} );
-			} );
-		} );
+		// Wait a frame so elements defined after the picker hear its initial selection.
+		this.frame = requestAnimationFrame( () => this.update( false ) );
 
 		// Buttons move when the picker's width changes or the fonts finish loading.
 		this.resizeObserver = new ResizeObserver( () => this.updateIndicators() );
@@ -159,6 +151,8 @@ class KsVariantPicker extends HTMLElement {
 		this.querySelectorAll( '[data-ks-button-group]' ).forEach( ( group ) => {
 			const chosen = group.querySelector( '.ks-variant-picker-choice:has(input:checked)' );
 
+			// Slide only from an existing selection. The first choice has no starting position.
+			group.toggleAttribute( 'data-ks-indicator-ready', !! chosen && group.hasAttribute( 'data-ks-active-indicator' ) );
 			if ( ! chosen ) {
 				delete group.dataset.ksActiveIndicator;
 				return;
