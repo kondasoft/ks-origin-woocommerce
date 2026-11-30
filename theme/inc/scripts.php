@@ -344,6 +344,10 @@ function ks_origin_enqueue_editor_assets() {
 			'path' => 'assets/js/editor/collapse.js',
 			'deps' => array( 'ks-origin-editor-icons', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
+		'ks-origin-editor-review-summary' => array(
+			'path' => 'assets/js/editor/review-summary.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-element', 'wp-i18n' ),
+		),
 		'ks-origin-editor-trust-badges'   => array(
 			'path' => 'assets/js/editor/trust-badges.js',
 			'deps' => array( 'ks-origin-editor-icons', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
@@ -455,6 +459,8 @@ function ks_origin_get_removed_scripts() {
 	 * - `woocommerce/product-elements`, on pages where the theme's Variant picker renders: it swaps in
 	 *   the chosen variation's price, SKU, and stock from WooCommerce's private store, which the picker
 	 *   doesn't fill; the picker swaps the price itself. Mostly a bundled HTML sanitizer, 11 KB gzip.
+	 * - `woocommerce/product-reviews`: review pagination in place through WooCommerce's router. The
+	 *   theme makes the page links plain links to the reviews title (inc/product-reviews.php).
 	 *
 	 * @param string[] $removed Script handles and script module IDs to remove.
 	 */
@@ -465,6 +471,7 @@ function ks_origin_get_removed_scripts() {
 		'woocommerce/catalog-sorting',
 		'woocommerce/product-collection',
 		'woocommerce/product-button',
+		'woocommerce/product-reviews',
 		'@wordpress/block-library/navigation/view',
 	);
 

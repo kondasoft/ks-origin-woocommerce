@@ -1,0 +1,50 @@
+/*
+ * Review summary below the reviews title: the average rating as stars (drawn like the Product
+ * Rating block's, with `--ks-star` from style.css) and "4.3 out of 5", or "No reviews yet."
+ */
+
+.wp-block-ks-origin-review-summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .25rem .625rem;
+}
+
+.wp-block-ks-origin-review-summary.is-empty {
+	display: block;
+	color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.ks-review-summary-stars {
+	position: relative;
+	display: inline-block;
+	flex: none;
+	width: 5em;
+	height: 1em;
+	line-height: 1;
+
+	&::before,
+	& > span::before {
+		content: '';
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		width: 5em;
+		height: 1em;
+		background-color: currentColor;
+		mask: var(--ks-star) repeat-x 0 0 / 1em 1em;
+	}
+
+	&::before {
+		opacity: .2;
+	}
+
+	/* The filled layer, clipped to the average (an inline width). */
+	& > span {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		height: 1em;
+		overflow: hidden;
+	}
+}

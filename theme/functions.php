@@ -27,6 +27,7 @@ $ks_origin_includes = array(
 	'inc/product-price.php',
 	'inc/product-sku.php',
 	'inc/product-share.php',
+	'inc/product-reviews.php',
 	'inc/trust-badges.php',
 );
 

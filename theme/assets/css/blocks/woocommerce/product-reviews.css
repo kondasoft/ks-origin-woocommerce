@@ -1,19 +1,28 @@
 /*
  * Product Reviews block styles owned by KS Origin, replacing WooCommerce's (removed in
- * inc/styles.php): the reviews section below the product, holding the title (the target of the
- * rating's review link, `#reviews`), the review list, pagination, and the review form. The parts
- * style themselves in their own block stylesheets; this file spaces them.
+ * inc/styles.php): the reviews section below the product. The product template lays it out in two
+ * columns from 1200px, the title, summary, and review list beside the review form; the parts style
+ * themselves in their own block stylesheets, and this file spaces them.
  */
 
-.wp-block-woocommerce-product-reviews > * {
-	margin-block: 0;
-}
-
-.wp-block-woocommerce-product-reviews > * + * {
-	margin-block-start: var(--wp--preset--spacing--40);
-}
-
-/* The rating's review link scrolls here; leave room for the sticky header. */
+/* The rating's review link scrolls to the title; leave room for the sticky header. */
 .wp-block-woocommerce-product-reviews-title {
 	scroll-margin-block-start: var(--wp--preset--spacing--80);
+}
+
+/* The summary reads as the title's subline. */
+.wp-block-woocommerce-product-reviews-title + .wp-block-ks-origin-review-summary {
+	margin-block-start: .5rem;
+}
+
+/*
+ * Beside the list, the form stays in view while the list scrolls, below the sticky header. Only on
+ * screens tall enough to show all of it; otherwise its lower part would be out of reach until the
+ * list ends.
+ */
+@media (width >= 1200px) and (height >= 56rem) {
+	.wp-block-woocommerce-product-reviews .wp-block-column.is-vertically-aligned-top:has(.wp-block-woocommerce-product-review-form) {
+		position: sticky;
+		top: calc(var(--wp-admin--admin-bar--height, 0px) + var(--ks-sticky-header-height, 0px) + 1rem);
+	}
 }

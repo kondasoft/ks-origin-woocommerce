@@ -1,9 +1,16 @@
 /*
  * Review form styles owned by KS Origin, replacing WooCommerce's (removed in inc/styles.php):
  * the heading, WooCommerce's star rating input (its script swaps the rating select for five star
- * buttons), the review and contact fields, and the submit button. Fields, labels, and the checkbox
- * take their look from forms.css, and the button from theme.json.
+ * buttons), the review and contact fields, and the submit button, in a panel outlined in the
+ * theme's divider style, like the review list beside it. Name and email share a row from 600px.
+ * Fields, labels, and the checkbox take their look from forms.css, and the button from theme.json.
  */
+
+.wp-block-woocommerce-product-review-form {
+	padding: var(--wp--preset--spacing--40);
+	border: .0625rem var(--wp--custom--border--divider-style) color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+}
 
 .wp-block-woocommerce-product-review-form .comment-reply-title {
 	display: block;
@@ -12,10 +19,24 @@
 }
 
 .wp-block-woocommerce-product-review-form .comment-form {
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 1.25rem;
 	margin-block-start: 1rem;
+}
+
+@media (width >= 600px) {
+	.wp-block-woocommerce-product-review-form .comment-form {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.wp-block-woocommerce-product-review-form .comment-form > * {
+		grid-column: 1 / -1;
+	}
+
+	.wp-block-woocommerce-product-review-form .comment-form > :is(.comment-form-author, .comment-form-email) {
+		grid-column: auto;
+	}
 }
 
 .wp-block-woocommerce-product-review-form .comment-form > * {
@@ -53,8 +74,8 @@
 
 .wp-block-woocommerce-product-review-form .comment-form-rating svg {
 	display: block;
-	width: 1.75rem;
-	height: 1.75rem;
+	width: 1.5rem;
+	height: 1.5rem;
 }
 
 .wp-block-woocommerce-product-review-form .comment-form-rating button:is(.is-hovered, .is-selected) path {
@@ -84,5 +105,5 @@
 }
 
 .wp-block-woocommerce-product-review-form .form-submit {
-	align-self: flex-start;
+	justify-self: start;
 }
