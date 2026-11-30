@@ -465,7 +465,6 @@ body:not(.editor-styles-wrapper) .ks-announcement-bar a:only-of-type:focus-visib
 	line-height: 1;
 }
 
-.ks-cart-count-badge[hidden],
 .ks-cart-count-badge[data-ks-cart-count="0"] {
 	display: none;
 }

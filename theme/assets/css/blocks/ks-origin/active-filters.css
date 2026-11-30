@@ -9,10 +9,6 @@
 	gap: 0.5rem;
 }
 
-.wp-block-ks-origin-active-filters[hidden] {
-	display: none;
-}
-
 .ks-active-filter-chip {
 	display: inline-flex;
 	align-items: center;

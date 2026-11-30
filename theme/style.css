@@ -39,6 +39,16 @@ Text Domain: ks-origin
  * so it rebuilds the few shared rules that WordPress and WooCommerce markup depends on.
  */
 
+/*
+ * The `hidden` attribute always hides, like Shopify KS Origin's base.css: component rules that set
+ * `display` (flex, grid, block fields) would otherwise outrank the browser's `[hidden]` rule, and
+ * scripts show and hide elements by toggling it. `hidden="until-found"` keeps the browser's own
+ * hiding, which find-in-page can reveal.
+ */
+[hidden]:not([hidden='until-found']) {
+	display: none !important;
+}
+
 /* Visually hidden text that screen readers still announce; shown when focused (skip links). */
 .screen-reader-text {
 	position: absolute !important;

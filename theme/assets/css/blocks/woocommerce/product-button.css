@@ -22,10 +22,6 @@
 	align-items: flex-end;
 }
 
-.wc-block-components-product-button :is(a, button)[hidden] {
-	display: none;
-}
-
 .wc-block-components-product-button .wp-block-button__link {
 	position: relative;
 	display: inline-flex;

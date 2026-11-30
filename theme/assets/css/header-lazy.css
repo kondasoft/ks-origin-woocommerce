@@ -181,12 +181,6 @@ body[data-ks-mobile-menu-open="true"] .wp-site-blocks > header:has(> .is-positio
 	display: block;
 }
 
-.ks-mobile-menu-panel[hidden],
-.ks-mobile-menu-backdrop[hidden],
-.ks-mobile-menu-submenu[hidden] {
-	display: none;
-}
-
 .ks-mobile-menu-backdrop {
 	position: fixed;
 	top: var(--ks-mobile-menu-top, 0px);
