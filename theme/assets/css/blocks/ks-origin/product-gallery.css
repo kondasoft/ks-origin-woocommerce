@@ -35,6 +35,23 @@
 	--ks-product-gallery-aspect-ratio: 9 / 16;
 }
 
+/*
+ * Desktop: in a column beside the product details, the gallery stays in view while shoppers scroll
+ * the details, like Shopify KS Origin. It sits below a sticky header (`--ks-sticky-header-height`
+ * from sticky-header.js) and moves up while a "Hide on scroll down" header is hidden.
+ */
+@media (width >= 1200px) {
+	.wp-block-column > .wp-block-ks-origin-product-gallery {
+		position: sticky;
+		top: calc(var(--wp-admin--admin-bar--height, 0px) + var(--ks-sticky-header-height, 0px) + 1rem);
+		transition: top 300ms ease-out;
+	}
+
+	body:has(.wp-site-blocks > header.ks-header-hidden) .wp-block-column > .wp-block-ks-origin-product-gallery {
+		top: calc(var(--wp-admin--admin-bar--height, 0px) + 1rem);
+	}
+}
+
 /* Stage */
 
 .ks-product-gallery-stage {
@@ -352,7 +369,8 @@
 	.ks-product-gallery-chevron,
 	.ks-product-gallery-thumbnail-image,
 	.ks-product-gallery-expand,
-	.ks-product-gallery-expand-icon {
+	.ks-product-gallery-expand-icon,
+	.wp-block-column > .wp-block-ks-origin-product-gallery {
 		transition: none;
 	}
 

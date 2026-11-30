@@ -202,6 +202,17 @@ remove_action( 'wp_print_styles', 'print_emoji_styles' );
  */
 function ks_origin_register_scripts() {
 	wp_register_script(
+		'ks-origin-sticky-header',
+		get_theme_file_uri( 'assets/js/sticky-header.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/sticky-header.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-header-reveal',
 		get_theme_file_uri( 'assets/js/header-reveal.js' ),
 		array(),
@@ -297,6 +308,23 @@ function ks_origin_enqueue_header_reveal( $block_content, $block ) {
 	return $block_content;
 }
 add_filter( 'render_block_core/group', 'ks_origin_enqueue_header_reveal', 10, 2 );
+
+/**
+ * Loads the script that publishes the sticky header's height (`--ks-sticky-header-height`) on pages
+ * that render a sticky group, the header's sticky row.
+ *
+ * @param string $block_content Rendered block markup.
+ * @param array  $block         Parsed block.
+ * @return string Unchanged block markup.
+ */
+function ks_origin_enqueue_sticky_header( $block_content, $block ) {
+	if ( 'sticky' === ( $block['attrs']['style']['position']['type'] ?? '' ) ) {
+		wp_enqueue_script( 'ks-origin-sticky-header' );
+	}
+
+	return $block_content;
+}
+add_filter( 'render_block_core/group', 'ks_origin_enqueue_sticky_header', 10, 2 );
 
 /**
  * Enqueues the theme's Site Editor scripts.
