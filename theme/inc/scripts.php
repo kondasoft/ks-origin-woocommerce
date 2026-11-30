@@ -148,9 +148,31 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-cart',
+		get_theme_file_uri( 'assets/js/cart.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/cart.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-quantity-input',
+		get_theme_file_uri( 'assets/js/quantity-input.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/quantity-input.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-buy-buttons',
 		get_theme_file_uri( 'assets/js/buy-buttons.js' ),
-		array(),
+		array( 'ks-origin-cart' ),
 		filemtime( get_theme_file_path( 'assets/js/buy-buttons.js' ) ),
 		array(
 			'in_footer' => true,
@@ -170,6 +192,32 @@ function ks_origin_register_scripts() {
 	);
 }
 add_action( 'init', 'ks_origin_register_scripts' );
+
+/**
+ * Loads the cart script (`KsCart`) with its Store API settings. Called while a block renders, after
+ * WooCommerce has loaded the shopper's session, so the nonce matches it.
+ */
+function ks_origin_enqueue_cart_script() {
+	static $added = false;
+
+	if ( ! $added ) {
+		$added = true;
+
+		wp_add_inline_script(
+			'ks-origin-cart',
+			'var ksOriginCart = ' . wp_json_encode(
+				array(
+					'storeApiUrl' => rest_url( 'wc/store/v1/' ),
+					'nonce'       => wp_create_nonce( 'wc_store_api' ),
+					'errorText'   => __( 'The product couldn’t be added to your cart. Please try again.', 'ks-origin' ),
+				)
+			) . ';',
+			'before'
+		);
+	}
+
+	wp_enqueue_script( 'ks-origin-cart' );
+}
 
 /**
  * Loads the header reveal script only on pages that render a group with "Hide on scroll down" on.
@@ -270,7 +318,7 @@ function ks_origin_enqueue_editor_assets() {
 		),
 		'ks-origin-editor-buy-buttons'    => array(
 			'path' => 'assets/js/editor/buy-buttons.js',
-			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-element', 'wp-i18n' ),
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
 	);
 

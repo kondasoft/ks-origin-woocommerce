@@ -13,6 +13,16 @@
  */
 
 /**
+ * Returns the Add to cart button styles, matching Shopify KS Origin's buy buttons: the accent color
+ * or the text color, filled or outlined.
+ *
+ * @return string[]
+ */
+function ks_origin_get_buy_buttons_styles() {
+	return array( 'accent', 'accent-outline', 'text', 'text-outline' );
+}
+
+/**
  * Registers the Buy buttons block.
  */
 function ks_origin_register_buy_buttons_block() {
@@ -24,6 +34,22 @@ function ks_origin_register_buy_buttons_block() {
 			'category'        => 'theme',
 			'uses_context'    => array( 'postId' ),
 			'supports'        => array( 'html' => false ),
+			'attributes'      => array(
+				'showQuantity' => array(
+					'type'    => 'boolean',
+					'default' => true,
+				),
+				'buttonStyle'  => array(
+					'type'    => 'string',
+					'enum'    => ks_origin_get_buy_buttons_styles(),
+					'default' => 'accent',
+				),
+				'buttonSize'   => array(
+					'type'    => 'string',
+					'enum'    => array( 'sm', 'md', 'lg' ),
+					'default' => 'md',
+				),
+			),
 			'render_callback' => 'ks_origin_render_buy_buttons_block',
 		)
 	);
@@ -34,7 +60,7 @@ add_action( 'init', 'ks_origin_register_buy_buttons_block' );
  * Renders the Buy buttons: the add-to-cart form for simple and variable products, the merchant's
  * link for external products, and WooCommerce's Add to Cart + Options block for grouped products.
  *
- * @param array    $attributes Block attributes (unused).
+ * @param array    $attributes Block attributes.
  * @param string   $content    Block content (unused).
  * @param WP_Block $block      Block instance.
  * @return string Block HTML.
@@ -57,7 +83,7 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 
 		return sprintf(
 			'<div %1$s><a class="wp-element-button ks-buy-buttons-add" href="%2$s" rel="nofollow">%3$s</a></div>',
-			get_block_wrapper_attributes(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			get_block_wrapper_attributes( ks_origin_get_buy_buttons_wrapper_attributes( $attributes ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			esc_url( $product->get_product_url() ),
 			esc_html( $product->single_add_to_cart_text() )
 		);
@@ -78,18 +104,32 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 	$sold_out     = __( 'Sold out', 'ks-origin' );
 	$unavailable  = __( 'Unavailable', 'ks-origin' );
 	$in_stock     = $product->is_in_stock();
+	$show_qty     = ( ! isset( $attributes['showQuantity'] ) || (bool) $attributes['showQuantity'] ) && ! $product->is_sold_individually();
 
-	// On variable products the script sets the button for the chosen variation.
-	if ( $is_variable ) {
-		wp_enqueue_script( 'ks-origin-buy-buttons' );
+	wp_enqueue_script( 'ks-origin-buy-buttons' );
+	ks_origin_enqueue_cart_script();
+
+	if ( $show_qty ) {
+		wp_enqueue_script( 'ks-origin-quantity-input' );
 	}
 
-	$wrapper_attributes = array(
-		'data-product-id'       => $product->get_id(),
-		'data-add-to-cart-text' => $add_text,
-		'data-sold-out-text'    => $sold_out,
-		'data-unavailable-text' => $unavailable,
+	$wrapper_attributes = array_merge(
+		ks_origin_get_buy_buttons_wrapper_attributes( $attributes ),
+		array(
+			'data-product-id'       => $product->get_id(),
+			'data-add-to-cart-text' => $add_text,
+			'data-sold-out-text'    => $sold_out,
+			'data-unavailable-text' => $unavailable,
+			'data-added-text'       => __( 'Added to your cart.', 'ks-origin' ),
+			'data-view-cart-text'   => __( 'View cart', 'ks-origin' ),
+			'data-cart-url'         => wc_get_cart_url(),
+		)
 	);
+
+	// The store's "Redirect to the cart page after successful addition" setting.
+	if ( 'yes' === get_option( 'woocommerce_cart_redirect_after_add' ) ) {
+		$wrapper_attributes['data-redirect-to-cart'] = '';
+	}
 
 	ob_start();
 	?>
@@ -108,8 +148,8 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 			<?php endif; ?>
 
 			<div class="ks-buy-buttons-row">
-				<?php if ( $product->is_sold_individually() ) : ?>
-					<input type="hidden" name="quantity" value="1">
+				<?php if ( ! $show_qty ) : ?>
+					<input type="hidden" name="quantity" value="<?php echo esc_attr( (string) $min_quantity ); ?>">
 				<?php else : ?>
 					<label class="screen-reader-text" for="<?php echo esc_attr( $quantity_id ); ?>">
 						<?php
@@ -117,21 +157,38 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 						echo esc_html( sprintf( __( '%s quantity', 'ks-origin' ), $product->get_name() ) );
 						?>
 					</label>
-					<input
-						id="<?php echo esc_attr( $quantity_id ); ?>"
-						class="ks-buy-buttons-quantity"
-						type="number"
-						name="quantity"
-						value="<?php echo esc_attr( (string) $min_quantity ); ?>"
-						min="<?php echo esc_attr( (string) $min_quantity ); ?>"
-						<?php if ( $max_quantity > 0 ) : ?>
-							max="<?php echo esc_attr( (string) $max_quantity ); ?>"
-						<?php endif; ?>
-						step="<?php echo esc_attr( (string) max( 1, $step ) ); ?>"
-						inputmode="numeric"
-						autocomplete="off"
-						data-ks-quantity
-					>
+					<ks-quantity-input class="ks-quantity-input ks-buy-buttons-quantity">
+						<button
+							type="button"
+							class="ks-quantity-input-button ks-quantity-input-decrease"
+							aria-label="<?php esc_attr_e( 'Decrease quantity', 'ks-origin' ); ?>"
+							data-ks-quantity-decrease
+						>
+							<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+						</button>
+						<input
+							id="<?php echo esc_attr( $quantity_id ); ?>"
+							type="number"
+							name="quantity"
+							value="<?php echo esc_attr( (string) $min_quantity ); ?>"
+							min="<?php echo esc_attr( (string) $min_quantity ); ?>"
+							<?php if ( $max_quantity > 0 ) : ?>
+								max="<?php echo esc_attr( (string) $max_quantity ); ?>"
+							<?php endif; ?>
+							step="<?php echo esc_attr( (string) max( 1, $step ) ); ?>"
+							inputmode="numeric"
+							autocomplete="off"
+							data-ks-quantity
+						>
+						<button
+							type="button"
+							class="ks-quantity-input-button ks-quantity-input-increase"
+							aria-label="<?php esc_attr_e( 'Increase quantity', 'ks-origin' ); ?>"
+							data-ks-quantity-increase
+						>
+							<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9M8 3.5v9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+						</button>
+					</ks-quantity-input>
 				<?php endif; ?>
 
 				<button
@@ -140,11 +197,31 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 					data-ks-add-to-cart
 					<?php disabled( ! $in_stock ); ?>
 				>
-					<?php echo esc_html( $in_stock ? $add_text : $sold_out ); ?>
+					<span class="ks-buy-buttons-add-text" data-ks-add-to-cart-text><?php echo esc_html( $in_stock ? $add_text : $sold_out ); ?></span>
 				</button>
 			</div>
+
+			<p class="ks-buy-buttons-message" role="status" data-ks-buy-message hidden></p>
 		</form>
 	</ks-buy-buttons>
 	<?php
 	return ob_get_clean();
+}
+
+/**
+ * Returns the wrapper attributes for the Buy buttons' style and size settings. Sizes reuse the
+ * theme's button and field size classes (style.css, forms.css), so the quantity stays as tall as
+ * the button.
+ *
+ * @param array $attributes Block attributes.
+ * @return array<string, string>
+ */
+function ks_origin_get_buy_buttons_wrapper_attributes( $attributes ) {
+	$style = isset( $attributes['buttonStyle'] ) && in_array( $attributes['buttonStyle'], ks_origin_get_buy_buttons_styles(), true ) ? $attributes['buttonStyle'] : 'accent';
+	$size  = $attributes['buttonSize'] ?? 'md';
+
+	return array(
+		'class'             => 'sm' === $size ? 'ks-button-sm ks-input-sm' : ( 'lg' === $size ? 'ks-button-lg ks-input-lg' : '' ),
+		'data-button-style' => $style,
+	);
 }

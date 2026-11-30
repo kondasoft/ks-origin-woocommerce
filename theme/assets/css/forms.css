@@ -160,6 +160,78 @@ textarea {
 	resize: vertical;
 }
 
+/*
+ * Quantity input (`<ks-quantity-input>`, assets/js/quantity-input.js), like Shopify KS Origin's: a
+ * number field with − and + buttons laid over its ends. The field keeps the look above, so it
+ * matches the theme's buttons in height.
+ */
+ks-quantity-input {
+	position: relative;
+	display: block;
+	flex-shrink: 0;
+}
+
+ks-quantity-input input[type='number'] {
+	height: 100%;
+	padding-inline: 2.5rem;
+	appearance: textfield;
+	text-align: center;
+}
+
+ks-quantity-input input[type='number']::-webkit-inner-spin-button,
+ks-quantity-input input[type='number']::-webkit-outer-spin-button {
+	margin: 0;
+	appearance: none;
+}
+
+.ks-quantity-input-button {
+	position: absolute;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 100%;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	outline: 2px solid transparent;
+	outline-offset: -2px;
+}
+
+.ks-quantity-input-decrease {
+	left: 0;
+	border-start-start-radius: var(--wp--preset--border-radius--medium);
+	border-end-start-radius: var(--wp--preset--border-radius--medium);
+}
+
+.ks-quantity-input-increase {
+	right: 0;
+	border-start-end-radius: var(--wp--preset--border-radius--medium);
+	border-end-end-radius: var(--wp--preset--border-radius--medium);
+}
+
+.ks-quantity-input-button:hover:not(:disabled) {
+	color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.ks-quantity-input-button:focus-visible {
+	outline-color: currentColor;
+}
+
+.ks-quantity-input-button:disabled {
+	cursor: not-allowed;
+	opacity: 0.4;
+}
+
+/* The buttons need the script; without it the field still takes typed numbers. */
+ks-quantity-input:not(:defined) .ks-quantity-input-button {
+	visibility: hidden;
+}
+
 /* Checkboxes and radios */
 input:is([type='checkbox'], [type='radio']):not(.screen-reader-text) {
 	position: relative;

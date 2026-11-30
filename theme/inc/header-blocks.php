@@ -170,13 +170,24 @@ function ks_origin_render_cart_button( $attributes = array() ) {
 
 	$badge_hidden = 0 === $count ? ' hidden' : '';
 
+	// The label's forms for assets/js/cart.js, which updates the count after adding to the cart.
+	$label_attrs = sprintf(
+		' data-label-empty="%1$s" data-label-one="%2$s" data-label-other="%3$s"',
+		esc_attr__( 'Cart', 'ks-origin' ),
+		/* translators: %d: number of items in the cart. */
+		esc_attr( _n( 'Cart (%d item)', 'Cart (%d items)', 1, 'ks-origin' ) ),
+		/* translators: %d: number of items in the cart. */
+		esc_attr( _n( 'Cart (%d item)', 'Cart (%d items)', 2, 'ks-origin' ) )
+	);
+
 	return sprintf(
-		'<div class="wp-block-ks-origin-cart-button"><a class="ks-header-icon-button ks-cart-button" href="%1$s" aria-label="%2$s"%3$s>%4$s<span class="ks-cart-count-badge" data-ks-cart-count="%5$d"%6$s>%5$d</span></a></div>',
+		'<div class="wp-block-ks-origin-cart-button"><a class="ks-header-icon-button ks-cart-button" href="%1$s" aria-label="%2$s"%3$s%7$s>%4$s<span class="ks-cart-count-badge" data-ks-cart-count="%5$d"%6$s>%5$d</span></a></div>',
 		esc_url( $cart_url ),
 		esc_attr( $label ),
 		$drawer_attrs,
 		$icons[ $icon_style ],
 		$count,
-		$badge_hidden
+		$badge_hidden,
+		$label_attrs
 	);
 }

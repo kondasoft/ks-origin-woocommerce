@@ -1,7 +1,8 @@
 /*
  * Buy buttons block (`ks-origin/buy-buttons`), adapted from Shopify KS Origin's buy buttons: the
  * quantity and the Add to cart button share a row, and the button fills the rest of it. The field
- * and button looks come from forms.css and theme.json.
+ * and button looks come from forms.css and theme.json; this file adds the button styles (accent or
+ * text color, filled or outlined), the spinner while adding, and the status line below.
  */
 
 ks-buy-buttons {
@@ -14,15 +15,17 @@ ks-buy-buttons {
 	gap: 0.75rem;
 }
 
-/* The selector outweighs forms.css's full-width fields. */
 .ks-buy-buttons-row .ks-buy-buttons-quantity {
 	flex: 0 0 auto;
 	width: 7.5rem;
-	text-align: center;
 }
 
 .ks-buy-buttons-add {
+	position: relative;
+	display: inline-flex;
 	flex: 1 1 auto;
+	align-items: center;
+	justify-content: center;
 	min-width: 0;
 	text-align: center;
 }
@@ -35,13 +38,75 @@ ks-buy-buttons {
 /* External products have only the merchant's link. */
 .wp-block-ks-origin-buy-buttons > .ks-buy-buttons-add {
 	display: flex;
-	justify-content: center;
 	width: 100%;
 	box-sizing: border-box;
+}
+
+/* Button styles. Accent (filled) is theme.json's button. */
+[data-button-style='accent-outline'] .ks-buy-buttons-add {
+	border-color: currentColor;
+	background-color: transparent;
+	color: var(--wp--preset--color--accent);
+}
+
+[data-button-style='text'] .ks-buy-buttons-add {
+	background-color: var(--wp--preset--color--foreground);
+	color: var(--wp--preset--color--background);
+}
+
+[data-button-style='text-outline'] .ks-buy-buttons-add {
+	border-color: currentColor;
+	background-color: transparent;
+	color: var(--wp--preset--color--foreground);
+}
+
+/* Adding to the cart: the label hides behind a spinner in the button's text color. */
+.ks-buy-buttons-add.is-loading {
+	pointer-events: none;
+}
+
+.ks-buy-buttons-add.is-loading > .ks-buy-buttons-add-text {
+	visibility: hidden;
+}
+
+.ks-buy-buttons-add.is-loading::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 1rem;
+	height: 1rem;
+	margin: -0.5rem 0 0 -0.5rem;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: ks-buy-buttons-spin 700ms linear infinite;
+}
+
+@keyframes ks-buy-buttons-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* "Added to your cart. View cart", or WooCommerce's message when something went wrong. */
+.ks-buy-buttons-message {
+	margin: 0.75rem 0 0;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.ks-buy-buttons-message.is-error {
+	color: var(--wp--custom--color--error);
 }
 
 @media (width >= 1200px) {
 	.ks-buy-buttons-row .ks-buy-buttons-quantity {
 		width: 8.75rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-buy-buttons-add.is-loading::after {
+		animation-duration: 1.5s;
 	}
 }
