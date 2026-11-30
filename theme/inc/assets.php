@@ -268,9 +268,20 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-price-range',
+		get_theme_file_uri( 'assets/js/price-range.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/price-range.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-product-filters',
 		get_theme_file_uri( 'assets/js/product-filters.js' ),
-		array(),
+		array( 'ks-origin-price-range' ),
 		filemtime( get_theme_file_path( 'assets/js/product-filters.js' ) ),
 		array(
 			'in_footer' => true,

@@ -518,7 +518,7 @@ function ks_origin_render_product_filters_block( $attributes ) {
 									<span class="ks-facet-chevron"><?php echo $chevron_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 								</summary>
 								<div class="ks-facet-content">
-									<div
+									<ks-price-range
 										class="ks-facet-price"
 										data-ks-price-range
 										data-ks-price-min="<?php echo esc_attr( (string) $range_min ); ?>"
@@ -584,7 +584,7 @@ function ks_origin_render_product_filters_block( $attributes ) {
 												>
 											</div>
 										<?php endif; ?>
-									</div>
+									</ks-price-range>
 								</div>
 							</details>
 						<?php elseif ( ( 'categories' === $group_key || 'brands' === $group_key ) && isset( $taxonomy_facets[ $group_key ] ) ) : ?>

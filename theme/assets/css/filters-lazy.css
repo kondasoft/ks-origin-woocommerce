@@ -114,6 +114,11 @@
 	width: calc(var(--ks-rating, 0) * 1em);
 }
 
+/* `<ks-price-range>` (price-range.js), inline by default as a custom element. */
+.ks-facet-price {
+	display: block;
+}
+
 .ks-facet-price-range {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
