@@ -16,6 +16,20 @@
 	let previousScrollY = window.scrollY;
 	let frame = null;
 
+	/*
+	 * Only the shopper's own scrolling hides the header. A page that opens partway down, at an
+	 * anchor such as a review page link's #reviews or where the browser restores the position,
+	 * scrolls before any input; reading that as scrolling down showed the header and then slid it
+	 * away. Until the first wheel, touch, key, or pointer press the header stays put.
+	 */
+	let hasUserInput = false;
+	const inputEvents = [ 'wheel', 'touchstart', 'keydown', 'pointerdown' ];
+	const onInput = () => {
+		hasUserInput = true;
+		inputEvents.forEach( ( type ) => window.removeEventListener( type, onInput, true ) );
+	};
+	inputEvents.forEach( ( type ) => window.addEventListener( type, onInput, { capture: true, passive: true } ) );
+
 	const update = () => {
 		frame = null;
 		const currentScrollY = window.scrollY;
@@ -28,6 +42,11 @@
 		}
 
 		if ( currentScrollY === previousScrollY ) {
+			return;
+		}
+
+		if ( ! hasUserInput ) {
+			previousScrollY = currentScrollY;
 			return;
 		}
 
