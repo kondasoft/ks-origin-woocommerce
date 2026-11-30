@@ -51,6 +51,21 @@
 	}
 }
 
+/*
+ * `ks-columns-stack-tablet` (Additional CSS class(es)): stays stacked up to 1200px and goes side by
+ * side on desktop, like Shopify KS Origin's product page (media above details on tablets). Ignored
+ * when "Stack on mobile" is off.
+ */
+@media (600px <= width < 1200px) {
+	.wp-block-columns.ks-columns-stack-tablet:not(.is-not-stacked-on-mobile) {
+		flex-wrap: wrap !important;
+	}
+
+	.wp-block-columns.ks-columns-stack-tablet:not(.is-not-stacked-on-mobile) > .wp-block-column {
+		flex-basis: 100% !important;
+	}
+}
+
 /* "Stack on mobile" off: side by side at every width. */
 .wp-block-columns.is-not-stacked-on-mobile {
 	flex-wrap: nowrap !important;

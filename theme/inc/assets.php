@@ -317,6 +317,10 @@ function ks_origin_enqueue_editor_assets() {
 			'path' => 'assets/js/editor/product-filters.js',
 			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
+		'ks-origin-editor-product-gallery' => array(
+			'path' => 'assets/js/editor/product-gallery.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
 	);
 
 	foreach ( $scripts as $handle => $script ) {
