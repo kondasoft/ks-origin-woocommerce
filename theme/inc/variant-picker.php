@@ -216,7 +216,7 @@ function ks_origin_get_term_swatch( $term_id ) {
  * value means the variation fits any value of that attribute.
  *
  * @param WC_Product $product Variable product.
- * @return array<int, array{id: int, attributes: array<string, string>, available: bool, priceHtml: string, minQuantity: int, maxQuantity: int|null}>
+ * @return array<int, array{id: int, attributes: array<string, string>, available: bool, inventory: array{text: string, state: string}, priceHtml: string, minQuantity: int, maxQuantity: int|null}>
  */
 function ks_origin_get_variant_picker_variations( $product ) {
 	$variations = array();
@@ -229,6 +229,7 @@ function ks_origin_get_variant_picker_variations( $product ) {
 			'id'          => $variation->get_id(),
 			'attributes'  => array_map( 'strval', $variation->get_variation_attributes() ),
 			'available'   => $variation->is_in_stock() && $variation->is_purchasable(),
+			'inventory'   => ks_origin_get_product_inventory( $variation ),
 			'priceHtml'   => $variation->get_price_html(),
 			'minQuantity' => $variation->get_min_purchase_quantity(),
 			'maxQuantity' => $max > 0 ? $max : null,

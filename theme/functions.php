@@ -20,6 +20,7 @@ $ks_origin_includes = array(
 	'inc/product-filters.php',
 	'inc/product-gallery.php',
 	'inc/variant-picker.php',
+	'inc/product-inventory.php',
 	'inc/buy-buttons.php',
 	'inc/product-price.php',
 );

@@ -1,0 +1,26 @@
+/* Product inventory label and its availability indicator. */
+ks-product-inventory {
+	display: block;
+}
+
+ks-product-inventory:empty {
+	display: none;
+}
+
+.wp-block-ks-origin-product-inventory[data-state]::before {
+	content: '';
+	display: inline-block;
+	width: .625rem;
+	height: .625rem;
+	margin-inline-end: .5rem;
+	border-radius: var(--wp--preset--border-radius--full);
+	background: #238443;
+}
+
+.wp-block-ks-origin-product-inventory:is([data-state='low-stock'], [data-state='backorder'])::before {
+	background: #af7300;
+}
+
+.wp-block-ks-origin-product-inventory[data-state='out-of-stock']::before {
+	background: #c0392b;
+}
