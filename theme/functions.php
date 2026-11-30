@@ -23,6 +23,7 @@ $ks_origin_includes = array(
 	'inc/product-inventory.php',
 	'inc/buy-buttons.php',
 	'inc/product-price.php',
+	'inc/product-sku.php',
 );
 
 foreach ( $ks_origin_includes as $ks_origin_file ) {

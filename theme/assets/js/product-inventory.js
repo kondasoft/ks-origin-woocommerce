@@ -12,8 +12,11 @@ class KsProductInventory extends HTMLElement {
 			}
 		}, { signal: this.listeners.signal } );
 
+		// The server rendered the starting variation; catch up only if the picker has already changed.
 		const picker = document.querySelector( `ks-variant-picker[data-product-id="${ this.dataset.productId }"]` );
-		this.update( picker?.lastChange?.variation );
+		if ( picker?.lastChange ) {
+			this.update( picker.lastChange.variation );
+		}
 	}
 
 	disconnectedCallback() {
@@ -21,8 +24,16 @@ class KsProductInventory extends HTMLElement {
 	}
 
 	update( variation ) {
-		this.dataset.state = variation?.inventory?.state || '';
-		this.textContent = variation?.inventory?.text || '';
+		const state = variation?.inventory?.state || '';
+		const text = variation?.inventory?.text || '';
+
+		// It's a live region: rewriting the same text would announce it again.
+		if ( this.dataset.state !== state ) {
+			this.dataset.state = state;
+		}
+		if ( this.textContent !== text ) {
+			this.textContent = text;
+		}
 	}
 }
 

@@ -56,6 +56,13 @@ function ks_origin_render_product_inventory_block( $attributes, $content, $block
 	if ( $product->is_type( 'variable' ) ) {
 		wp_enqueue_script( 'ks-origin-product-inventory' );
 		$wrapper['data-product-id'] = (string) $product->get_id();
+
+		// The variation the page starts on, rendered here so the script has nothing to change on load.
+		$initial = ks_origin_get_initial_variation( $product );
+		if ( $initial ) {
+			$wrapper['data-state'] = $initial['inventory']['state'];
+			$text                  = $initial['inventory']['text'];
+		}
 	} else {
 		$inventory             = ks_origin_get_product_inventory( $product );
 		$wrapper['data-state'] = $inventory['state'];

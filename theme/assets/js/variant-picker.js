@@ -4,14 +4,14 @@
  *
  * It finds the variation for the chosen options, slides the button groups' filled block onto the
  * chosen button, marks options that make no available variation, writes the choice into the
- * product page's URL, swaps the Product Price block's price, and fires `ks-origin:variant-change`
+ * product page's URL, updates the product price and SKU, and fires `ks-origin:variant-change`
  * on itself (it bubbles to the document):
  *
  *   detail: {
  *     productId: number,
  *     selected: { attribute_pa_color: 'blue', … },  // chosen options only
  *     complete: boolean,                            // every option chosen
- *     variation: { id, available, priceHtml, minQuantity, maxQuantity } | null,
+ *     variation: { id, available, sku, inventory, priceHtml, minQuantity, maxQuantity } | null,
  *   }
  *
  * The buy buttons (assets/js/buy-buttons.js) and the product gallery follow it, matching on
@@ -120,6 +120,7 @@ class KsVariantPicker extends HTMLElement {
 		this.updateAvailability( selected );
 		this.updateIndicators();
 		this.updatePrice( variation );
+		this.updateSku( variation );
 
 		if ( fromShopper && this.hasAttribute( 'data-update-url' ) ) {
 			this.updateUrl( selected );
@@ -185,21 +186,39 @@ class KsVariantPicker extends HTMLElement {
 		}
 	}
 
-	// The Product Price block shows the variation's price, and its own (often a range) otherwise.
+	// The Product Price block shows the variation's price, and the product's own (often a range,
+	// in `data-ks-parent-price`) otherwise. The server already rendered the starting variation's
+	// price, so prices whose text already matches stay untouched: the element is a live region.
 	updatePrice( variation ) {
-		const prices = document.querySelectorAll(
-			`[data-ks-product-price="${ this.productId }"] .wc-block-components-product-price`
-		);
+		for ( const block of document.querySelectorAll( `[data-ks-product-price="${ this.productId }"]` ) ) {
+			const price = block.querySelector( '.wc-block-components-product-price' );
+			const html = variation?.priceHtml || block.dataset.ksParentPrice;
 
-		for ( const price of prices ) {
-			if ( ! KsVariantPicker.initialPrices.has( price ) ) {
-				KsVariantPicker.initialPrices.set( price, price.innerHTML );
+			if ( ! price || ! html ) {
+				continue;
 			}
 
-			const html = variation?.priceHtml || KsVariantPicker.initialPrices.get( price );
+			const next = document.createElement( 'template' );
+			next.innerHTML = html;
 
-			if ( price.innerHTML !== html ) {
-				price.innerHTML = html;
+			if ( KsVariantPicker.priceKey( next.content.textContent ) !== KsVariantPicker.priceKey( price.textContent ) ) {
+				price.replaceChildren( next.content );
+			}
+		}
+	}
+
+	// A price's text without whitespace, as ks_origin_get_price_text_key() in inc/product-price.php.
+	static priceKey( text ) {
+		return text.replace( /\s+/g, '' );
+	}
+
+	updateSku( variation ) {
+		for ( const block of document.querySelectorAll( `[data-ks-product-sku="${ this.productId }"]` ) ) {
+			const value = block.querySelector( '.sku' );
+			if ( value ) {
+				const sku = variation?.sku ?? block.dataset.parentSku;
+				value.textContent = sku;
+				block.hidden = ! sku;
 			}
 		}
 	}
@@ -218,9 +237,6 @@ class KsVariantPicker extends HTMLElement {
 		window.history.replaceState( window.history.state, '', url );
 	}
 }
-
-// Each price element's server-rendered price, restored when no variation is chosen.
-KsVariantPicker.initialPrices = new WeakMap();
 
 if ( ! customElements.get( 'ks-variant-picker' ) ) {
 	customElements.define( 'ks-variant-picker', KsVariantPicker );

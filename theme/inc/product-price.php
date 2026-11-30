@@ -104,9 +104,13 @@ function ks_origin_add_price_sale_badge( $block_content, $block, $instance ) {
 			}
 		}
 
-		// A range shows no single price, so the badge waits for a variation; a single price (all
-		// variations cost the same) shows its badge straight away.
-		$label = $labels[ ks_origin_get_price_text_key( $product->get_price_html() ) ] ?? '';
+		// The badge matches the price the page starts with: the initial variation's (see
+		// ks_origin_mark_product_price()), or the product's own. A range shows no single price, so
+		// the badge waits for a variation; a single price (all variations cost the same) shows its
+		// badge straight away.
+		$initial = ks_origin_get_initial_variation( $product );
+		$shown   = $initial ? $initial['priceHtml'] : $product->get_price_html();
+		$label   = $labels[ ks_origin_get_price_text_key( $shown ) ] ?? '';
 	} else {
 		$label = ks_origin_get_sale_badge_label( $product, $type );
 	}
@@ -137,6 +141,11 @@ add_filter( 'render_block_woocommerce/product-price', 'ks_origin_add_price_sale_
  * Marks the Product Price block outside product cards with its product ID, so the Variant picker
  * (assets/js/variant-picker.js) can swap in the chosen variation's price.
  *
+ * A variable product whose page starts on a variation (`?attribute_…` URL values or default
+ * attributes) shows that variation's price from the server, so it doesn't flicker from the range
+ * once the script runs. The product's own price goes in `data-ks-parent-price`, for the picker to
+ * restore when the shopper's choice no longer makes a variation.
+ *
  * @param string   $block_content Rendered Product Price block markup.
  * @param array    $block         Parsed block.
  * @param WP_Block $instance      Block instance with the product in its context.
@@ -147,10 +156,28 @@ function ks_origin_mark_product_price( $block_content, $block, $instance ) {
 		return $block_content;
 	}
 
+	$product     = function_exists( 'wc_get_product' ) ? wc_get_product( $instance->context['postId'] ) : null;
+	$is_variable = $product instanceof WC_Product && $product->is_type( 'variable' );
+	$parent_html = $is_variable ? $product->get_price_html() : '';
+	$initial     = $is_variable ? ks_origin_get_initial_variation( $product ) : null;
+
+	// WooCommerce's block prints get_price_html() as is inside its price element.
+	if ( $initial && '' !== $parent_html ) {
+		$position = strpos( $block_content, $parent_html );
+
+		if ( false !== $position ) {
+			$block_content = substr_replace( $block_content, $initial['priceHtml'], $position, strlen( $parent_html ) );
+		}
+	}
+
 	$tags = new WP_HTML_Tag_Processor( $block_content );
 
 	if ( $tags->next_tag() ) {
 		$tags->set_attribute( 'data-ks-product-price', (string) absint( $instance->context['postId'] ) );
+
+		if ( $is_variable ) {
+			$tags->set_attribute( 'data-ks-parent-price', $parent_html );
+		}
 	}
 
 	return $tags->get_updated_html();

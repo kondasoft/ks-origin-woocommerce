@@ -110,6 +110,53 @@ function ks_origin_get_variation_initial_selection( $product ) {
 }
 
 /**
+ * Returns the variation a variable product's page starts on: the first one that fits a complete
+ * initial selection, as `findVariation()` in assets/js/variant-picker.js finds it. The price, sale
+ * badge, inventory, and SKU blocks render it on the server, so the page doesn't change (or flicker)
+ * when the picker's script runs; the script only follows later changes.
+ *
+ * @param WC_Product $product Product.
+ * @return array|null The variation's entry from ks_origin_get_variant_picker_variations(), or null
+ *                    when the product isn't variable or the selection is incomplete or fits none.
+ */
+function ks_origin_get_initial_variation( $product ) {
+	static $initial = array();
+
+	if ( ! $product instanceof WC_Product || ! $product->is_type( 'variable' ) ) {
+		return null;
+	}
+
+	$product_id = $product->get_id();
+
+	if ( array_key_exists( $product_id, $initial ) ) {
+		return $initial[ $product_id ];
+	}
+
+	$initial[ $product_id ] = null;
+	$selected               = ks_origin_get_variation_initial_selection( $product );
+
+	if ( ! $selected || in_array( '', $selected, true ) ) {
+		return null;
+	}
+
+	foreach ( ks_origin_get_variant_picker_variations( $product ) as $variation ) {
+		foreach ( $selected as $field => $value ) {
+			$variation_value = $variation['attributes'][ $field ] ?? '';
+
+			// An empty variation value fits any value ("Any Size").
+			if ( '' !== $variation_value && $variation_value !== $value ) {
+				continue 2;
+			}
+		}
+
+		$initial[ $product_id ] = $variation;
+		break;
+	}
+
+	return $initial[ $product_id ];
+}
+
+/**
  * Returns a variable product's attributes with their values in the merchant's order, as WooCommerce's
  * variation selector lists them.
  *
@@ -216,7 +263,7 @@ function ks_origin_get_term_swatch( $term_id ) {
  * value means the variation fits any value of that attribute.
  *
  * @param WC_Product $product Variable product.
- * @return array<int, array{id: int, attributes: array<string, string>, available: bool, inventory: array{text: string, state: string}, priceHtml: string, minQuantity: int, maxQuantity: int|null}>
+ * @return array<int, array{id: int, attributes: array<string, string>, available: bool, sku: string, inventory: array{text: string, state: string}, priceHtml: string, minQuantity: int, maxQuantity: int|null}>
  */
 function ks_origin_get_variant_picker_variations( $product ) {
 	$variations = array();
@@ -229,6 +276,7 @@ function ks_origin_get_variant_picker_variations( $product ) {
 			'id'          => $variation->get_id(),
 			'attributes'  => array_map( 'strval', $variation->get_variation_attributes() ),
 			'available'   => $variation->is_in_stock() && $variation->is_purchasable(),
+			'sku'         => $variation->get_sku(),
 			'inventory'   => ks_origin_get_product_inventory( $variation ),
 			'priceHtml'   => $variation->get_price_html(),
 			'minQuantity' => $variation->get_min_purchase_quantity(),
