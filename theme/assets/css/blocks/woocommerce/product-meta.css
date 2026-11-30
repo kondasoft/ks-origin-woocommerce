@@ -1,0 +1,8 @@
+/*
+ * Product meta: hide the wrapper while nothing inside it shows, so it leaves no block gap. WooCommerce
+ * omits a simple product's empty SKU, and the variant picker sets `hidden` on the SKU while the chosen
+ * variation has none; `:has()` follows those changes live. Layout groups alone don't count as content.
+ */
+.wp-block-woocommerce-product-meta:not(:has(:not(.wp-block-group, [hidden], [hidden] *))) {
+	display: none;
+}
