@@ -11,6 +11,7 @@ $ks_origin_includes = array(
 	'inc/scripts.php',
 	'inc/patterns.php',
 	'inc/cover.php',
+	'inc/collapse.php',
 	'inc/header-blocks.php',
 	'inc/megamenu.php',
 	'inc/mobile-menu.php',

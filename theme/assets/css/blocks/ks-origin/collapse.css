@@ -1,0 +1,136 @@
+/* Product and custom disclosure rows, shared by the storefront and editor. */
+.wp-block-ks-origin-collapse {
+	border-block: .0625rem var(--wp--custom--border--divider-style) color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	transition: height 250ms ease;
+}
+
+.wp-block-ks-origin-collapse + .wp-block-ks-origin-collapse {
+	margin-block-start: 0;
+	border-block-start: 0;
+}
+
+.ks-collapse-heading {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 1rem;
+	padding-block: .85rem;
+	font-weight: 500;
+	list-style: none;
+	cursor: pointer;
+}
+
+[data-ks-collapse-icon] > .ks-collapse-heading::before {
+	content: '';
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	background-color: currentColor;
+	mask: var(--ks-collapse-icon) center / contain no-repeat;
+}
+
+[data-ks-collapse-icon='file-text'] > .ks-collapse-heading {
+	--ks-collapse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M16 13H8M16 17H8M10 9H8'/%3E%3C/svg%3E");
+}
+
+[data-ks-collapse-icon='list'] > .ks-collapse-heading {
+	--ks-collapse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1'/%3E%3C/svg%3E");
+}
+
+[data-ks-collapse-icon='ruler'] > .ks-collapse-heading {
+	--ks-collapse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate%2845 12 12%29'%3E%3Cpath d='m16 2 6 6L8 22l-6-6Zm-8.5 8.5 2 2m1-5 2 2m1-5 2 2m-11 7 2 2'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+[data-ks-collapse-icon='truck'] > .ks-collapse-heading {
+	--ks-collapse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 17h4V5H2v12h3m15 0h2v-5l-3-4h-5v9h1'/%3E%3Ccircle cx='7.5' cy='17.5' r='2.5'/%3E%3Ccircle cx='17.5' cy='17.5' r='2.5'/%3E%3C/svg%3E");
+}
+
+[data-ks-collapse-icon='refresh'] > .ks-collapse-heading {
+	--ks-collapse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2m.5 5v-5h-5'/%3E%3C/svg%3E");
+}
+
+[data-ks-collapse-icon='credit-card'] > .ks-collapse-heading {
+	--ks-collapse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='1' y='4' width='22' height='16' rx='2'/%3E%3Cpath d='M1 10h22'/%3E%3C/svg%3E");
+}
+
+[data-ks-collapse-icon='return'] > .ks-collapse-heading {
+	--ks-collapse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12h-3'/%3E%3C/svg%3E");
+}
+
+.ks-collapse-heading::-webkit-details-marker {
+	display: none;
+}
+
+.ks-collapse-heading:focus-visible {
+	outline: .125rem solid currentColor;
+	outline-offset: -.125rem;
+}
+
+.ks-collapse-heading::after {
+	content: '';
+	margin-inline-start: auto;
+	width: 1.125rem;
+	height: 1.125rem;
+	flex: none;
+	background-color: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5.5 7.5 4.5 4.5 4.5-4.5' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+	transition: transform 200ms ease;
+}
+
+details[open]:not(.is-closing) > .ks-collapse-heading::after {
+	transform: rotate(180deg);
+}
+
+.ks-collapse-content {
+	padding-block-start: 0.25rem;
+	padding-block-end: 1.5rem;
+}
+
+.ks-collapse-content > :first-child {
+	margin-block-start: 0;
+}
+
+.ks-collapse-content > :last-child {
+	margin-block-end: 0;
+}
+
+/* WooCommerce's attributes table (Additional information): a bordered table. */
+.ks-collapse-content .woocommerce-product-attributes {
+	--ks-table-border: color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+
+	width: 100%;
+	border: .0625rem var(--wp--custom--border--divider-style) var(--ks-table-border);
+	border-collapse: separate;
+	border-spacing: 0;
+	border-radius: var(--wp--preset--border-radius--medium);
+	overflow: hidden;
+	text-align: start;
+}
+
+/* The rows draw their own dividers below, in place of the base cell border from style.css. */
+.ks-collapse-content .woocommerce-product-attributes :is(th, td) {
+	padding: .625rem .875rem;
+	border-block-end: 0;
+	text-align: start;
+	vertical-align: top;
+}
+
+.ks-collapse-content .woocommerce-product-attributes tr + tr > :is(th, td) {
+	border-block-start: .0625rem var(--wp--custom--border--divider-style) var(--ks-table-border);
+}
+
+.ks-collapse-content .woocommerce-product-attributes th {
+	width: 40%;
+	border-inline-end: .0625rem var(--wp--custom--border--divider-style) var(--ks-table-border);
+}
+
+.ks-collapse-content .woocommerce-product-attributes p {
+	margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-ks-origin-collapse,
+	.ks-collapse-heading::after {
+		transition: none;
+	}
+}

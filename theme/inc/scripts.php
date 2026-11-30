@@ -323,6 +323,10 @@ function ks_origin_enqueue_editor_assets() {
 			'path' => 'assets/js/editor/megamenu.js',
 			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
 		),
+		'ks-origin-editor-collapse'       => array(
+			'path' => 'assets/js/editor/collapse.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
 		'ks-origin-editor-cover'          => array(
 			'path' => 'assets/js/editor/cover.js',
 			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
