@@ -183,3 +183,70 @@ function ks_origin_mark_product_price( $block_content, $block, $instance ) {
 	return $tags->get_updated_html();
 }
 add_filter( 'render_block_woocommerce/product-price', 'ks_origin_mark_product_price', 10, 3 );
+
+/**
+ * Returns the store's shipping policy page URL, or an empty string. WooCommerce has no shipping
+ * policy setting, so the theme uses a published page with the conventional `shipping-policy` slug.
+ *
+ * @return string
+ */
+function ks_origin_get_shipping_policy_url() {
+	$page = get_page_by_path( 'shipping-policy', OBJECT, array( 'page' ) );
+	return $page && 'publish' === $page->post_status ? (string) get_permalink( $page ) : '';
+}
+
+/**
+ * Adds a tax and shipping note below the price on the product page, like Shopify KS Origin's Tax
+ * information: "Taxes included." when the store shows prices with tax (and has no price suffix of
+ * its own, such as "incl. VAT"), then "Shipping calculated at checkout." for products that ship,
+ * with "Shipping" linking to the shipping policy page when there is one. The Price block's "Tax
+ * and shipping note" setting (assets/js/editor/product-price.js) turns it off with the
+ * `ks-price-note-hidden` class. Product cards leave it out.
+ *
+ * @param string   $block_content Rendered Product Price block markup.
+ * @param array    $block         Parsed block.
+ * @param WP_Block $instance      Block instance with the product in its context.
+ * @return string
+ */
+function ks_origin_add_price_note( $block_content, $block, $instance ) {
+	$classes = explode( ' ', $block['attrs']['className'] ?? '' );
+
+	if (
+		! function_exists( 'wc_get_product' ) ||
+		ks_origin_in_product_card() ||
+		in_array( 'ks-price-note-hidden', $classes, true ) ||
+		empty( $instance->context['postId'] )
+	) {
+		return $block_content;
+	}
+
+	$product = wc_get_product( $instance->context['postId'] );
+	if ( ! $product instanceof WC_Product ) {
+		return $block_content;
+	}
+
+	$sentences = array();
+
+	if ( wc_tax_enabled() && 'incl' === get_option( 'woocommerce_tax_display_shop' ) && '' === trim( (string) get_option( 'woocommerce_price_display_suffix' ) ) ) {
+		$sentences[] = esc_html__( 'Taxes included.', 'ks-origin' );
+	}
+
+	if ( wc_shipping_enabled() && $product->needs_shipping() ) {
+		$url         = ks_origin_get_shipping_policy_url();
+		$sentences[] = '' === $url
+			? esc_html__( 'Shipping calculated at checkout.', 'ks-origin' )
+			/* translators: %s: shipping policy page URL. */
+			: wp_kses_post( sprintf( __( '<a href="%s">Shipping</a> calculated at checkout.', 'ks-origin' ), esc_url( $url ) ) );
+	}
+
+	if ( empty( $sentences ) ) {
+		return $block_content;
+	}
+
+	// Inside the wrapper, after the price and sale badge, which the Variant picker leaves in place.
+	$note     = '<p class="ks-price-note">' . implode( ' ', $sentences ) . '</p>';
+	$position = strrpos( $block_content, '</div>' );
+
+	return false === $position ? $block_content : substr_replace( $block_content, $note, $position, 0 );
+}
+add_filter( 'render_block_woocommerce/product-price', 'ks_origin_add_price_note', 11, 3 );

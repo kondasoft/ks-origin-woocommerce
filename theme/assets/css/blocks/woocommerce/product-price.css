@@ -64,3 +64,21 @@
 	white-space: nowrap;
 }
 
+
+/*
+ * Tax and shipping note below the price on the product page (inc/product-price.php), like Shopify
+ * KS Origin's tax information: small, softer text on its own line, also when the sale badge makes
+ * the price a flex row.
+ */
+.ks-price-note {
+	flex-basis: 100%;
+	margin: 0.25rem 0 0;
+	color: color-mix(in srgb, currentColor 70%, transparent);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 400;
+	line-height: 1.5;
+}
+
+.wp-block-woocommerce-product-price:has(> .ks-price-sale-badge:not([hidden])) > .ks-price-note {
+	margin-top: 0;
+}

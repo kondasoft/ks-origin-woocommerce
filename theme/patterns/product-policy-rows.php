@@ -5,8 +5,6 @@
  * Inserter: no
  */
 
-// WooCommerce has no assigned shipping policy page. Use the conventional slug when published.
-$ks_origin_shipping_page = get_page_by_path( 'shipping-policy', OBJECT, array( 'page' ) );
 $ks_origin_refund_id     = function_exists( 'wc_get_page_id' ) ? wc_get_page_id( 'refund_returns' ) : 0;
 
 $ks_origin_rows = array(
@@ -14,7 +12,8 @@ $ks_origin_rows = array(
 		'heading' => __( 'Shipping information', 'ks-origin' ),
 		'icon'    => 'truck',
 		'text'    => __( '<strong>Fast, reliable delivery.</strong> Orders are processed promptly, and available shipping methods, costs, and estimated delivery times are shown at checkout.', 'ks-origin' ),
-		'url'     => $ks_origin_shipping_page && 'publish' === $ks_origin_shipping_page->post_status ? get_permalink( $ks_origin_shipping_page ) : '',
+		// WooCommerce has no shipping policy setting; see ks_origin_get_shipping_policy_url().
+		'url'     => ks_origin_get_shipping_policy_url(),
 		/* translators: %s: policy page URL. */
 		'link'    => __( 'For more details, view our <a href="%s">shipping policy</a>.', 'ks-origin' ),
 	),
