@@ -37,20 +37,15 @@
 
 /*
  * Phones: the gallery runs edge to edge, so when it opens the page (first in the first column, with
- * nothing above it but an empty Store Notices block) it sits flush beneath the header, like the
- * full-bleed opening sections in style.css. A notice above it keeps the usual spacing. `main` is
- * matched as a descendant because WooCommerce wraps it in a `.woocommerce.product` group. The
- * conditions chain `:has()` rather than nest it, which CSS doesn't allow (the rule would be dropped).
+ * nothing above it but a Store Notices block showing no notice) it sits flush beneath the header,
+ * like the full-bleed opening sections in style.css. A notice above it keeps the usual spacing; an
+ * empty Store Notices block leaves no gap (notices.css). `main` is matched as a descendant because
+ * WooCommerce wraps it in a `.woocommerce.product` group. The conditions are chained, not nested:
+ * CSS doesn't allow `:has()` inside `:has()` and would drop the rule.
  */
 @media (width < 600px) {
-	.wp-site-blocks main:has(> .wp-block-columns:first-child > .wp-block-column:first-child > .wp-block-ks-origin-product-gallery:first-child),
-	.wp-site-blocks main:has(> .wp-block-woocommerce-store-notices:first-child > .woocommerce-notices-wrapper:empty):has(> .wp-block-woocommerce-store-notices:first-child + .wp-block-columns > .wp-block-column:first-child > .wp-block-ks-origin-product-gallery:first-child) {
+	.wp-site-blocks main:not(:has(> .wc-block-store-notices .wc-block-components-notice-banner)):has(> :is(.wp-block-columns:first-child, .wc-block-store-notices:first-child + .wp-block-columns) > .wp-block-column:first-child > .wp-block-ks-origin-product-gallery:first-child) {
 		padding-top: 0;
-	}
-
-	.wp-site-blocks main > .wp-block-columns:first-child:has(> .wp-block-column:first-child > .wp-block-ks-origin-product-gallery:first-child),
-	.wp-site-blocks main > .wp-block-woocommerce-store-notices:first-child:has(> .woocommerce-notices-wrapper:empty) + .wp-block-columns:has(> .wp-block-column:first-child > .wp-block-ks-origin-product-gallery:first-child) {
-		margin-block-start: 0;
 	}
 }
 
