@@ -17,8 +17,9 @@ function ks_origin_register_collapse_block() {
 				'icon'          => array(
 					'type'    => 'string',
 					'default' => 'none',
-					'enum'    => array( 'none', 'file-text', 'list', 'ruler', 'truck', 'return', 'refresh', 'credit-card' ),
+					'enum'    => ks_origin_get_icon_names(),
 				),
+				'imageId'       => array( 'type' => 'number' ),
 				'source'        => array(
 					'type'    => 'string',
 					'default' => 'custom',
@@ -68,9 +69,10 @@ function ks_origin_render_collapse_block( $attributes, $content, $block ) {
 
 	wp_enqueue_script( 'ks-origin-collapse' );
 	return sprintf(
-		'<details %1$s data-ks-collapse%2$s><summary class="ks-collapse-heading">%3$s</summary><div class="ks-collapse-content">%4$s</div></details>',
-		get_block_wrapper_attributes( 'none' === $attributes['icon'] ? array() : array( 'data-ks-collapse-icon' => $attributes['icon'] ) ),
+		'<details %1$s data-ks-collapse%2$s><summary class="ks-collapse-heading">%3$s%4$s</summary><div class="ks-collapse-content">%5$s</div></details>',
+		get_block_wrapper_attributes(),
 		$attributes['openByDefault'] ? ' open' : '',
+		ks_origin_render_icon( $attributes['icon'], $attributes['imageId'] ?? 0 ),
 		esc_html( trim( $attributes['heading'] ?? '' ) ?: $heading ),
 		$content
 	);

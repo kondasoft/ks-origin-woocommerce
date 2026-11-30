@@ -1,0 +1,58 @@
+/*
+ * Trust badges and the Trust badge blocks inside it, shared by the storefront and editor. Horizontal
+ * badges sit up to three per row, like the Shopify reference; vertical badges stack with the icon
+ * beside the text.
+ */
+.wp-block-ks-origin-trust-badges {
+	--ks-trust-badge-icon-size: 1.5rem;
+
+	display: grid;
+	gap: .75rem;
+	padding-inline: 0;
+	list-style: none;
+}
+
+/* A font size chosen in the block's settings replaces this default. */
+:where(.wp-block-ks-origin-trust-badges) {
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.wp-block-ks-origin-trust-badges[data-layout='horizontal'] {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5rem, 30%)), 1fr));
+	text-align: center;
+}
+
+.wp-block-ks-origin-trust-badge {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: .375rem;
+	min-width: 0;
+}
+
+[data-layout='vertical'] > .wp-block-ks-origin-trust-badge {
+	flex-direction: row;
+	gap: .75rem;
+	text-align: start;
+}
+
+/* Theme icons are square; uploaded images keep their shape, up to twice as wide as tall. */
+.wp-block-ks-origin-trust-badge > .ks-icon {
+	flex: none;
+	width: auto;
+	max-width: calc(var(--ks-trust-badge-icon-size) * 2);
+	height: var(--ks-trust-badge-icon-size);
+	object-fit: contain;
+}
+
+.ks-trust-badge-text {
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+@media (min-width: 1200px) {
+	.wp-block-ks-origin-trust-badges[data-layout='horizontal'] {
+		max-width: 37.5rem;
+		margin-inline: auto;
+	}
+}

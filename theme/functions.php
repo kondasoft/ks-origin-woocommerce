@@ -10,6 +10,7 @@ $ks_origin_includes = array(
 	'inc/styles.php',
 	'inc/scripts.php',
 	'inc/patterns.php',
+	'inc/icons.php',
 	'inc/cover.php',
 	'inc/collapse.php',
 	'inc/header-blocks.php',
@@ -25,6 +26,7 @@ $ks_origin_includes = array(
 	'inc/buy-buttons.php',
 	'inc/product-price.php',
 	'inc/product-sku.php',
+	'inc/trust-badges.php',
 );
 
 foreach ( $ks_origin_includes as $ks_origin_file ) {

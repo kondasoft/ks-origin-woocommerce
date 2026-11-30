@@ -323,9 +323,18 @@ function ks_origin_enqueue_editor_assets() {
 			'path' => 'assets/js/editor/megamenu.js',
 			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
 		),
+		// Shared by blocks with an icon setting; ks_origin_get_icons() data is printed before it.
+		'ks-origin-editor-icons'          => array(
+			'path' => 'assets/js/editor/icons.js',
+			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-data', 'wp-element', 'wp-i18n' ),
+		),
 		'ks-origin-editor-collapse'       => array(
 			'path' => 'assets/js/editor/collapse.js',
-			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+			'deps' => array( 'ks-origin-editor-icons', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
+		'ks-origin-editor-trust-badges'   => array(
+			'path' => 'assets/js/editor/trust-badges.js',
+			'deps' => array( 'ks-origin-editor-icons', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
 		'ks-origin-editor-cover'          => array(
 			'path' => 'assets/js/editor/cover.js',
@@ -379,6 +388,12 @@ function ks_origin_enqueue_editor_assets() {
 		);
 		wp_set_script_translations( $handle, 'ks-origin' );
 	}
+
+	wp_add_inline_script(
+		'ks-origin-editor-icons',
+		'window.ksOrigin = window.ksOrigin || {}; window.ksOrigin.icons = ' . wp_json_encode( ks_origin_get_icons() ) . ';',
+		'before'
+	);
 }
 add_action( 'enqueue_block_editor_assets', 'ks_origin_enqueue_editor_assets' );
 

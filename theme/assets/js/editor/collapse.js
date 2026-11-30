@@ -16,7 +16,7 @@
 		category: 'design',
 		icon: 'arrow-down-alt2',
 		edit( { attributes, setAttributes } ) {
-			const { source = 'custom', heading = '', icon = 'none', openByDefault } = attributes;
+			const { source = 'custom', heading = '', icon = 'none', imageId, openByDefault } = attributes;
 			const headings = {
 				custom: __( 'Details', 'ks-origin' ),
 				description: __( 'Product details', 'ks-origin' ),
@@ -29,20 +29,7 @@
 							label: __( 'Heading', 'ks-origin' ), value: heading, placeholder: headings[ source ],
 							onChange: ( value ) => setAttributes( { heading: value } ),
 						} ),
-						el( SelectControl, {
-							label: __( 'Icon', 'ks-origin' ), value: icon,
-							options: [
-								{ value: 'none', label: __( 'None', 'ks-origin' ) },
-								{ value: 'file-text', label: __( 'File text', 'ks-origin' ) },
-								{ value: 'list', label: __( 'List', 'ks-origin' ) },
-								{ value: 'ruler', label: __( 'Ruler', 'ks-origin' ) },
-								{ value: 'truck', label: __( 'Truck', 'ks-origin' ) },
-								{ value: 'credit-card', label: __( 'Credit card', 'ks-origin' ) },
-								{ value: 'refresh', label: __( 'Refresh', 'ks-origin' ) },
-								{ value: 'return', label: __( 'Return', 'ks-origin' ) },
-							],
-							onChange: ( value ) => setAttributes( { icon: value } ),
-						} ),
+						el( window.ksOrigin.IconControl, { icon, imageId, onChange: setAttributes } ),
 						el( SelectControl, {
 							label: __( 'Content source', 'ks-origin' ), value: source, options: sources,
 							onChange: ( value ) => setAttributes( { source: value } ),
@@ -53,8 +40,8 @@
 						} )
 					)
 				),
-				el( 'div', useBlockProps( { 'data-ks-collapse-icon': icon === 'none' ? undefined : icon } ),
-					el( 'div', { className: 'ks-collapse-heading' }, heading || headings[ source ] ),
+				el( 'div', useBlockProps(),
+					el( 'div', { className: 'ks-collapse-heading' }, el( window.ksOrigin.Icon, { name: icon, imageId } ), heading || headings[ source ] ),
 					el( 'div', { className: 'ks-collapse-content' },
 						source === 'custom' ? el( InnerBlocks ) : el( 'p', null, source === 'description'
 							? __( 'Displays the current product’s full description.', 'ks-origin' )
