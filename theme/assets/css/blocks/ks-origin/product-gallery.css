@@ -36,6 +36,25 @@
 }
 
 /*
+ * Phones: the gallery runs edge to edge, so when it opens the page (first in the first column, with
+ * nothing above it but an empty Store Notices block) it sits flush beneath the header, like the
+ * full-bleed opening sections in style.css. A notice above it keeps the usual spacing. `main` is
+ * matched as a descendant because WooCommerce wraps it in a `.woocommerce.product` group. The
+ * conditions chain `:has()` rather than nest it, which CSS doesn't allow (the rule would be dropped).
+ */
+@media (width < 600px) {
+	.wp-site-blocks main:has(> .wp-block-columns:first-child > .wp-block-column:first-child > .wp-block-ks-origin-product-gallery:first-child),
+	.wp-site-blocks main:has(> .wp-block-woocommerce-store-notices:first-child > .woocommerce-notices-wrapper:empty):has(> .wp-block-woocommerce-store-notices:first-child + .wp-block-columns > .wp-block-column:first-child > .wp-block-ks-origin-product-gallery:first-child) {
+		padding-top: 0;
+	}
+
+	.wp-site-blocks main > .wp-block-columns:first-child:has(> .wp-block-column:first-child > .wp-block-ks-origin-product-gallery:first-child),
+	.wp-site-blocks main > .wp-block-woocommerce-store-notices:first-child:has(> .woocommerce-notices-wrapper:empty) + .wp-block-columns:has(> .wp-block-column:first-child > .wp-block-ks-origin-product-gallery:first-child) {
+		margin-block-start: 0;
+	}
+}
+
+/*
  * Desktop: in a column beside the product details, the gallery stays in view while shoppers scroll
  * the details, like Shopify KS Origin. It sits below a sticky header (`--ks-sticky-header-height`
  * from sticky-header.js) and moves up while a "Hide on scroll down" header is hidden.

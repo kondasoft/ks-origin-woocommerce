@@ -259,8 +259,13 @@ body.admin-bar .wp-site-blocks {
 	margin-top: auto;
 }
 
-/* Give main content regions default vertical breathing room across WordPress and WooCommerce templates. */
-.wp-site-blocks > main {
+/*
+ * Give main content regions default vertical breathing room across WordPress and WooCommerce
+ * templates. On product pages WooCommerce's compatibility layer wraps `<main>` in a
+ * `.woocommerce.product` group, which then takes main's place after the header, so it loses the
+ * site block gap too.
+ */
+.wp-site-blocks > :is(main, .woocommerce.product:has(> main)) {
 	margin-block-start: 0;
 }
 

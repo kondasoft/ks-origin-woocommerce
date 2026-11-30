@@ -142,7 +142,8 @@ class KsMobileMenu extends HTMLElement {
 
 	// While open, everything but the menu and its button is inert, including other header controls.
 	setPageInteractive( isInteractive ) {
-		const main = document.querySelector( '.wp-site-blocks > main' );
+		// On product pages WooCommerce wraps `<main>` in a group, so make that top-level wrapper inert.
+		const main = document.querySelector( '.wp-site-blocks main' )?.closest( '.wp-site-blocks > *' );
 		const footer = document.querySelector( '.wp-site-blocks > footer' );
 
 		if ( main ) {
