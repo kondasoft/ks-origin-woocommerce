@@ -1,6 +1,7 @@
 <?php
 /**
- * Front-end styles: WordPress's and WooCommerce's stylesheets, which the theme replaces.
+ * Front-end styles: the theme's stylesheets and font preloading, and the removal of WordPress's and
+ * WooCommerce's stylesheets, which the theme replaces.
  *
  * KS Origin writes its own storefront CSS, like Shopify KS Origin owns all of its storefront CSS,
  * instead of building on the platform's default styles. Those are written for any theme and set
@@ -21,8 +22,309 @@
  * Unlike scripts (inc/scripts.php, which removes only a list), every platform stylesheet goes: a
  * block or WooCommerce feature the theme hasn't restyled yet renders unstyled. To restore a
  * stylesheet while it's restyled, add its handle to the `ks_origin_kept_core_block_styles` or
- * `ks_origin_kept_woocommerce_styles` filter. The theme's own stylesheets are registered in
- * inc/assets.php.
+ * `ks_origin_kept_woocommerce_styles` filter.
+ */
+
+/*
+ * Theme stylesheets
+ */
+
+/**
+ * Loads the theme's stylesheets in the Site Editor, including every block stylesheet.
+ */
+function ks_origin_setup() {
+	add_editor_style(
+		array_merge(
+			array(
+				'style.css',
+				'assets/css/forms.css',
+				'assets/css/notices.css',
+				'assets/css/header.css',
+				'assets/css/collection.css',
+				// The editor has no first paint to protect, so it loads the deferred overlay styles too.
+				'assets/css/header-lazy.css',
+				'assets/css/dialog-lazy.css',
+				'assets/css/filters-lazy.css',
+			),
+			array_keys( ks_origin_get_block_stylesheets() )
+		)
+	);
+}
+add_action( 'after_setup_theme', 'ks_origin_setup' );
+
+/**
+ * Enqueues front-end theme styles.
+ */
+function ks_origin_enqueue_styles() {
+	wp_enqueue_style(
+		'ks-origin',
+		get_stylesheet_uri(),
+		array(),
+		filemtime( get_stylesheet_directory() . '/style.css' )
+	);
+
+	// Form controls appear site-wide (search, account, reviews, checkout), so load them on every page.
+	wp_enqueue_style(
+		'ks-origin-forms',
+		get_theme_file_uri( 'assets/css/forms.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/forms.css' ) )
+	);
+
+	// Store notices appear inside and outside blocks (cart messages, account errors), so load them everywhere.
+	wp_enqueue_style(
+		'ks-origin-notices',
+		get_theme_file_uri( 'assets/css/notices.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/notices.css' ) )
+	);
+
+	wp_enqueue_style(
+		'ks-origin-header',
+		get_theme_file_uri( 'assets/css/header.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/header.css' ) )
+	);
+
+	// Collection header and toolbar layout: only on WooCommerce product archives and product search.
+	if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || ( is_search() && 'product' === get_query_var( 'post_type' ) ) ) ) {
+		wp_enqueue_style(
+			'ks-origin-collection',
+			get_theme_file_uri( 'assets/css/collection.css' ),
+			array( 'ks-origin' ),
+			filemtime( get_theme_file_path( 'assets/css/collection.css' ) )
+		);
+	}
+
+	wp_enqueue_style(
+		'ks-origin-header-lazy',
+		get_theme_file_uri( 'assets/css/header-lazy.css' ),
+		array( 'ks-origin-header' ),
+		filemtime( get_theme_file_path( 'assets/css/header-lazy.css' ) )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_styles' );
+
+/**
+ * Registers feature-specific deferred stylesheets so render-time block hooks can enqueue them
+ * only on pages that actually render the feature.
+ */
+function ks_origin_register_lazy_styles() {
+	wp_register_style(
+		'ks-origin-dialog-lazy',
+		get_theme_file_uri( 'assets/css/dialog-lazy.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/dialog-lazy.css' ) )
+	);
+
+	wp_register_style(
+		'ks-origin-filters-lazy',
+		get_theme_file_uri( 'assets/css/filters-lazy.css' ),
+		array( 'ks-origin-dialog-lazy' ),
+		filemtime( get_theme_file_path( 'assets/css/filters-lazy.css' ) )
+	);
+
+	wp_register_style(
+		'ks-origin-product-gallery-lazy',
+		get_theme_file_uri( 'assets/css/product-gallery-lazy.css' ),
+		array( 'ks-origin-dialog-lazy' ),
+		filemtime( get_theme_file_path( 'assets/css/product-gallery-lazy.css' ) )
+	);
+}
+add_action( 'init', 'ks_origin_register_lazy_styles' );
+
+/**
+ * Lists the theme's per-block stylesheets: `assets/css/blocks/{namespace}/{block}.css` styles the
+ * `{namespace}/{block}` block, such as `blocks/core/cover.css` for `core/cover`.
+ *
+ * Files from a child theme and the parent theme are merged, and get_theme_file_path() later
+ * resolves each one, so a child theme can override or add a single block's stylesheet.
+ *
+ * @return array<string, string> Block names keyed by theme-relative stylesheet path.
+ */
+function ks_origin_get_block_stylesheets() {
+	$stylesheets = array();
+
+	foreach ( array_unique( array( get_template_directory(), get_stylesheet_directory() ) ) as $directory ) {
+		foreach ( (array) glob( $directory . '/assets/css/blocks/*/*.css' ) as $file ) {
+			$block_name               = basename( dirname( $file ) ) . '/' . basename( $file, '.css' );
+			$relative                 = 'assets/css/blocks/' . $block_name . '.css';
+			$stylesheets[ $relative ] = $block_name;
+		}
+	}
+
+	ksort( $stylesheets );
+
+	return $stylesheets;
+}
+
+/**
+ * Loads each block stylesheet only on pages that render its block.
+ *
+ * Passing `path` allows WordPress to inline small block stylesheets directly into `<head>` instead
+ * of adding an extra HTTP request.
+ */
+function ks_origin_enqueue_block_styles() {
+	foreach ( ks_origin_get_block_stylesheets() as $relative => $block_name ) {
+		wp_enqueue_block_style(
+			$block_name,
+			array(
+				'handle' => 'ks-origin-block-' . str_replace( '/', '-', $block_name ),
+				'src'    => get_theme_file_uri( $relative ),
+				'path'   => get_theme_file_path( $relative ),
+				'ver'    => filemtime( get_theme_file_path( $relative ) ),
+			)
+		);
+	}
+}
+add_action( 'init', 'ks_origin_enqueue_block_styles' );
+
+/**
+ * Defers interactive-only overlay stylesheets (`ks-origin-*-lazy`) so they do not block initial
+ * page rendering.
+ *
+ * Mirrors Shopify KS Origin's `lazy-styles.css` pattern for elements that start hidden until
+ * triggered by the shopper (header menus, filter drawer, and upcoming cart/search drawers).
+ *
+ * @param string $html   Link tag HTML for the enqueued style.
+ * @param string $handle Registered stylesheet handle.
+ * @return string Modified link tag with `media="print"` + `onload` swap and `<noscript>` fallback.
+ */
+function ks_origin_defer_overlay_styles( $html, $handle ) {
+	if ( is_admin() || ! str_starts_with( $handle, 'ks-origin-' ) || ! str_ends_with( $handle, '-lazy' ) ) {
+		return $html;
+	}
+
+	$deferred = str_replace(
+		array( "media='all'", 'media="all"' ),
+		array( "media='print' onload=\"this.media='all'\"", 'media="print" onload="this.media=\'all\'"' ),
+		$html
+	);
+
+	if ( $deferred === $html ) {
+		return $html;
+	}
+
+	return $deferred . '<noscript>' . $html . '</noscript>';
+}
+add_filter( 'style_loader_tag', 'ks_origin_defer_overlay_styles', 10, 2 );
+
+/*
+ * Fonts
+ */
+
+/**
+ * Preloads the font files used for body text and headings.
+ *
+ * WordPress prints theme.json and Font Library @font-face rules inline but never preloads the
+ * files, so the browser only requests a font once it has parsed the CSS and laid out text.
+ * Merchants choose the body and heading fonts in Styles > Typography, so resolve those choices
+ * from global styles and preload the one file each needs for its regular (non-italic) weight.
+ */
+function ks_origin_preload_fonts() {
+	foreach ( ks_origin_get_preload_font_urls() as $url ) {
+		printf(
+			'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+			esc_url( $url )
+		);
+	}
+}
+add_action( 'wp_head', 'ks_origin_preload_fonts', 1 );
+
+/**
+ * Returns the WOFF2 URLs for the body and heading fonts selected in global styles.
+ *
+ * @return string[] Unique font file URLs, at most one per role.
+ */
+function ks_origin_get_preload_font_urls() {
+	$presets = array();
+	foreach ( (array) wp_get_global_settings( array( 'typography', 'fontFamilies' ) ) as $origin_presets ) {
+		foreach ( (array) $origin_presets as $preset ) {
+			if ( isset( $preset['slug'] ) ) {
+				$presets[ $preset['slug'] ] = $preset;
+			}
+		}
+	}
+
+	$body_slug    = ks_origin_get_font_preset_slug( wp_get_global_styles( array( 'typography', 'fontFamily' ) ) );
+	$heading_slug = ks_origin_get_font_preset_slug( wp_get_global_styles( array( 'elements', 'heading', 'typography', 'fontFamily' ) ) );
+
+	// Headings inherit the body font when no heading font is set.
+	$roles = array(
+		array( $body_slug, wp_get_global_styles( array( 'typography', 'fontWeight' ) ) ),
+		array( $heading_slug ? $heading_slug : $body_slug, wp_get_global_styles( array( 'elements', 'heading', 'typography', 'fontWeight' ) ) ),
+	);
+
+	$urls = array();
+	foreach ( $roles as list( $slug, $weight ) ) {
+		if ( ! $slug || empty( $presets[ $slug ]['fontFace'] ) ) {
+			continue; // System fonts have no files to preload.
+		}
+
+		$url = ks_origin_find_font_face_url( $presets[ $slug ]['fontFace'], is_numeric( $weight ) ? (int) $weight : 400 );
+		if ( $url ) {
+			$urls[] = $url;
+		}
+	}
+
+	return array_values( array_unique( $urls ) );
+}
+
+/**
+ * Extracts a font family preset slug from a global styles value.
+ *
+ * Global styles store presets as `var:preset|font-family|<slug>` or as the resolved
+ * `var(--wp--preset--font-family--<slug>)` CSS variable.
+ *
+ * @param mixed $value Global styles font family value.
+ * @return string Preset slug, or an empty string for custom values.
+ */
+function ks_origin_get_font_preset_slug( $value ) {
+	if ( is_string( $value ) && preg_match( '/font-family(?:\||--)([a-z0-9-]+)/', $value, $matches ) ) {
+		return $matches[1];
+	}
+
+	return '';
+}
+
+/**
+ * Finds the WOFF2 file of a font face list that renders the given weight in normal style.
+ *
+ * Faces split by unicode range (such as Latin and Latin Extended) only qualify when they
+ * cover basic Latin, which every storefront page uses.
+ *
+ * @param array $font_faces Font face definitions from a font family preset.
+ * @param int   $weight     Font weight to match.
+ * @return string Font file URL, or an empty string when no face matches.
+ */
+function ks_origin_find_font_face_url( $font_faces, $weight ) {
+	foreach ( $font_faces as $face ) {
+		if ( isset( $face['fontStyle'] ) && 'normal' !== $face['fontStyle'] ) {
+			continue;
+		}
+
+		if ( ! empty( $face['unicodeRange'] ) && false === stripos( $face['unicodeRange'], 'U+0000-00FF' ) ) {
+			continue;
+		}
+
+		// Font weights are a single value ("400", "bold") or a variable range ("200 800").
+		$range = explode( ' ', trim( strtr( (string) ( $face['fontWeight'] ?? '400' ), array( 'normal' => '400', 'bold' => '700' ) ) ) );
+		if ( $weight < (int) $range[0] || $weight > (int) end( $range ) ) {
+			continue;
+		}
+
+		foreach ( (array) $face['src'] as $src ) {
+			if ( '.woff2' === substr( (string) wp_parse_url( $src, PHP_URL_PATH ), -6 ) ) {
+				return str_starts_with( $src, 'file:./' ) ? get_theme_file_uri( substr( $src, 7 ) ) : $src;
+			}
+		}
+	}
+
+	return '';
+}
+
+/*
+ * WordPress and WooCommerce stylesheets
  */
 
 /**

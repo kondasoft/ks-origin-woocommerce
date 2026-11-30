@@ -1,19 +1,276 @@
 <?php
 /**
- * Front-end scripts: WordPress and WooCommerce scripts the theme replaces or doesn't need, and the
- * theme's console line. The theme's own scripts are registered in inc/assets.php.
+ * Front-end scripts: the theme's scripts, the WordPress and WooCommerce scripts the theme replaces
+ * or doesn't need, and the theme's console line.
  *
  * Speed is one of KS Origin's core values. Scripts carry behavior, so unlike the stylesheets (which
- * the theme removes wholesale and rebuilds), the theme removes only the scripts listed here: ones
- * that load on every page for features the theme doesn't use, and ones the theme has replaced with
- * its own code. Scripts that load only when a merchant uses a block feature (such as the Image
- * block's lightbox or the Accordion block) stay. Review this list with each WordPress and
- * WooCommerce release, since the theme is updated for them anyway.
+ * the theme removes wholesale and rebuilds, see inc/styles.php), the theme removes only the scripts
+ * listed in `ks_origin_removed_scripts`: ones that load on every page for features the theme doesn't
+ * use, and ones the theme has replaced with its own code. Scripts that load only when a merchant
+ * uses a block feature (such as the Image block's lightbox or the Accordion block) stay. Review this
+ * list with each WordPress and WooCommerce release, since the theme is updated for them anyway.
  *
  * Cart, checkout, and My account pages keep every script: WooCommerce's Cart and Checkout blocks
  * are JavaScript apps, and its account forms use its classic scripts. A removed script still loads
  * when another script that stays depends on it.
  */
+
+/*
+ * Theme scripts
+ */
+
+/**
+ * Registers front-end theme scripts.
+ *
+ * Registered on `init` because block templates render before `wp_enqueue_scripts` runs, and
+ * render-time hooks enqueue each script only when its block/feature appears on the page.
+ */
+function ks_origin_register_scripts() {
+	wp_register_script(
+		'ks-origin-sticky-header',
+		get_theme_file_uri( 'assets/js/sticky-header.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/sticky-header.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-header-reveal',
+		get_theme_file_uri( 'assets/js/header-reveal.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/header-reveal.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-megamenu',
+		get_theme_file_uri( 'assets/js/megamenu.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/megamenu.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-mobile-menu',
+		get_theme_file_uri( 'assets/js/mobile-menu.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/mobile-menu.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-dialog',
+		get_theme_file_uri( 'assets/js/dialog.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/dialog.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-collapse',
+		get_theme_file_uri( 'assets/js/collapse.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/collapse.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-price-range',
+		get_theme_file_uri( 'assets/js/price-range.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/price-range.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-product-filters',
+		get_theme_file_uri( 'assets/js/product-filters.js' ),
+		array( 'ks-origin-price-range' ),
+		filemtime( get_theme_file_path( 'assets/js/product-filters.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-catalog-sorting',
+		get_theme_file_uri( 'assets/js/catalog-sorting.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/catalog-sorting.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-product-price',
+		get_theme_file_uri( 'assets/js/product-price.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/product-price.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-product-gallery',
+		get_theme_file_uri( 'assets/js/product-gallery.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/product-gallery.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+}
+add_action( 'init', 'ks_origin_register_scripts' );
+
+/**
+ * Loads the header reveal script only on pages that render a group with "Hide on scroll down" on.
+ *
+ * @param string $block_content Rendered block markup.
+ * @param array  $block         Parsed block.
+ * @return string Unchanged block markup.
+ */
+function ks_origin_enqueue_header_reveal( $block_content, $block ) {
+	$class_names = explode( ' ', $block['attrs']['className'] ?? '' );
+
+	if ( in_array( 'ks-header-reveal', $class_names, true ) && 'sticky' === ( $block['attrs']['style']['position']['type'] ?? '' ) ) {
+		wp_enqueue_script( 'ks-origin-header-reveal' );
+	}
+
+	return $block_content;
+}
+add_filter( 'render_block_core/group', 'ks_origin_enqueue_header_reveal', 10, 2 );
+
+/**
+ * Loads the script that publishes the sticky header's height (`--ks-sticky-header-height`) on pages
+ * that render a sticky group, the header's sticky row.
+ *
+ * @param string $block_content Rendered block markup.
+ * @param array  $block         Parsed block.
+ * @return string Unchanged block markup.
+ */
+function ks_origin_enqueue_sticky_header( $block_content, $block ) {
+	if ( 'sticky' === ( $block['attrs']['style']['position']['type'] ?? '' ) ) {
+		wp_enqueue_script( 'ks-origin-sticky-header' );
+	}
+
+	return $block_content;
+}
+add_filter( 'render_block_core/group', 'ks_origin_enqueue_sticky_header', 10, 2 );
+
+/**
+ * Loads the sorting script on pages that render the Catalog Sorting block.
+ *
+ * @param string $block_content Rendered block markup.
+ * @return string Unchanged block markup.
+ */
+function ks_origin_enqueue_catalog_sorting( $block_content ) {
+	wp_enqueue_script( 'ks-origin-catalog-sorting' );
+
+	return $block_content;
+}
+add_filter( 'render_block_woocommerce/catalog-sorting', 'ks_origin_enqueue_catalog_sorting' );
+
+/**
+ * Enqueues the theme's Site Editor scripts.
+ */
+function ks_origin_enqueue_editor_assets() {
+	$scripts = array(
+		'ks-origin-editor-header-reveal'  => array(
+			'path' => 'assets/js/editor/header-reveal.js',
+			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		),
+		'ks-origin-editor-header-blocks'  => array(
+			'path' => 'assets/js/editor/header-blocks.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
+		'ks-origin-editor-megamenu'       => array(
+			'path' => 'assets/js/editor/megamenu.js',
+			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		),
+		'ks-origin-editor-cover'          => array(
+			'path' => 'assets/js/editor/cover.js',
+			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		),
+		'ks-origin-editor-product-button' => array(
+			'path' => 'assets/js/editor/product-button.js',
+			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		),
+		'ks-origin-editor-product-rating' => array(
+			'path' => 'assets/js/editor/product-rating.js',
+			'deps' => array( 'wp-core-data', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		),
+		'ks-origin-editor-product-category-image' => array(
+			'path' => 'assets/js/editor/product-category-image.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
+		'ks-origin-editor-product-filters' => array(
+			'path' => 'assets/js/editor/product-filters.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
+		'ks-origin-editor-product-price' => array(
+			'path' => 'assets/js/editor/product-price.js',
+			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		),
+		'ks-origin-editor-product-gallery' => array(
+			'path' => 'assets/js/editor/product-gallery.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
+	);
+
+	foreach ( $scripts as $handle => $script ) {
+		wp_enqueue_script(
+			$handle,
+			get_theme_file_uri( $script['path'] ),
+			$script['deps'],
+			filemtime( get_theme_file_path( $script['path'] ) ),
+			array( 'in_footer' => true )
+		);
+		wp_set_script_translations( $handle, 'ks-origin' );
+	}
+}
+add_action( 'enqueue_block_editor_assets', 'ks_origin_enqueue_editor_assets' );
+
+/*
+ * WordPress and WooCommerce scripts
+ */
+
+/**
+ * Removes WordPress's front-end emoji detection script and styles.
+ *
+ * Current browsers render emoji natively, so the script only adds an inline script, a request for
+ * its loader, and the styles for the images it swaps in. Emoji in feeds and emails still become
+ * images through WordPress's other emoji filters, and the admin keeps its emoji support.
+ */
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
 
 /**
  * Returns the script handles and script module IDs the theme removes on storefront pages.

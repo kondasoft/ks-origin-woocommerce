@@ -7,7 +7,6 @@
  */
 
 $ks_origin_includes = array(
-	'inc/assets.php',
 	'inc/styles.php',
 	'inc/scripts.php',
 	'inc/patterns.php',
