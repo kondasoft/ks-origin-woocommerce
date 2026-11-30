@@ -9,8 +9,9 @@
  *
  * The block's wrapper is the `<ks-product-gallery>` custom element from `assets/js/product-gallery.js`,
  * which handles navigation through the `data-ks-gallery-*` attributes and, on variable products,
- * shows the selected variation's image. The script loads only when a product has more than one
- * image; without it, the initial image still shows.
+ * shows the selected variation's image. The optional full-screen viewer is a theme `<dialog>`
+ * (`dialog.js` closes it) holding `<ks-product-gallery-viewer>`, styled by the deferred
+ * `product-gallery-lazy.css`. Without the script, the initial image still shows.
  */
 
 /**
@@ -37,25 +38,33 @@ function ks_origin_register_product_gallery_block() {
 			'uses_context'    => array( 'postId' ),
 			'supports'        => array( 'html' => false ),
 			'attributes'      => array(
-				'mediaRatio'     => array(
+				'mediaRatio'           => array(
 					'type'    => 'string',
 					'enum'    => ks_origin_get_product_gallery_ratios(),
 					'default' => 'adapt',
 				),
-				'transition'     => array(
+				'transition'           => array(
 					'type'    => 'string',
 					'enum'    => array( 'slide', 'fade' ),
 					'default' => 'slide',
 				),
-				'showNavigation' => array(
+				'showNavigation'       => array(
 					'type'    => 'boolean',
 					'default' => true,
 				),
-				'showCounter'    => array(
+				'showCounter'          => array(
 					'type'    => 'boolean',
 					'default' => true,
 				),
-				'showThumbnails' => array(
+				'showThumbnails'       => array(
+					'type'    => 'boolean',
+					'default' => true,
+				),
+				'fullScreen'           => array(
+					'type'    => 'boolean',
+					'default' => true,
+				),
+				'fullScreenThumbnails' => array(
 					'type'    => 'boolean',
 					'default' => true,
 				),
@@ -203,7 +212,7 @@ function ks_origin_get_product_gallery_image_ids( $product, $variations = null )
 }
 
 /**
- * Renders the gallery stage and thumbnails for the current product.
+ * Renders the gallery stage, thumbnails, and full-screen viewer for the current product.
  *
  * @param array    $attributes Block attributes.
  * @param string   $content    Block content (unused).
@@ -222,16 +231,19 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 		return '';
 	}
 
-	$media_ratio     = isset( $attributes['mediaRatio'] ) && in_array( $attributes['mediaRatio'], ks_origin_get_product_gallery_ratios(), true ) ? $attributes['mediaRatio'] : 'adapt';
-	$transition      = isset( $attributes['transition'] ) && 'fade' === $attributes['transition'] ? 'fade' : 'slide';
-	$show_navigation = ! isset( $attributes['showNavigation'] ) || (bool) $attributes['showNavigation'];
-	$show_counter    = ! isset( $attributes['showCounter'] ) || (bool) $attributes['showCounter'];
-	$show_thumbnails = ! isset( $attributes['showThumbnails'] ) || (bool) $attributes['showThumbnails'];
-	$variations      = ks_origin_get_product_gallery_variations( $product );
-	$image_ids       = ks_origin_get_product_gallery_image_ids( $product, $variations );
-	$image_count     = count( $image_ids );
-	$has_navigation  = $image_count > 1;
-	$product_name    = $product->get_name();
+	$media_ratio            = isset( $attributes['mediaRatio'] ) && in_array( $attributes['mediaRatio'], ks_origin_get_product_gallery_ratios(), true ) ? $attributes['mediaRatio'] : 'adapt';
+	$transition             = isset( $attributes['transition'] ) && 'fade' === $attributes['transition'] ? 'fade' : 'slide';
+	$show_navigation        = ! isset( $attributes['showNavigation'] ) || (bool) $attributes['showNavigation'];
+	$show_counter           = ! isset( $attributes['showCounter'] ) || (bool) $attributes['showCounter'];
+	$show_thumbnails        = ! isset( $attributes['showThumbnails'] ) || (bool) $attributes['showThumbnails'];
+	$full_screen            = ! isset( $attributes['fullScreen'] ) || (bool) $attributes['fullScreen'];
+	$full_screen_thumbnails = ! isset( $attributes['fullScreenThumbnails'] ) || (bool) $attributes['fullScreenThumbnails'];
+	$variations             = ks_origin_get_product_gallery_variations( $product );
+	$image_ids              = ks_origin_get_product_gallery_image_ids( $product, $variations );
+	$image_count            = count( $image_ids );
+	$has_navigation         = $image_count > 1;
+	$full_screen            = $full_screen && $image_count > 0;
+	$product_name           = $product->get_name();
 
 	// Variations whose image the filter removed can't be shown, so the script doesn't need them.
 	$variations = array_values(
@@ -251,12 +263,36 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 		$initial_index = $initial_image ? max( 0, (int) array_search( $initial_image, $image_ids, true ) ) : 0;
 	}
 
-	if ( $has_navigation ) {
+	// Alt text and full-size dimensions, shared by the stage and the viewer.
+	$images = array();
+
+	foreach ( $image_ids as $image_id ) {
+		$alt  = trim( wp_strip_all_tags( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ) );
+		$full = wp_get_attachment_image_src( $image_id, 'full' );
+
+		$images[] = array(
+			'id'     => $image_id,
+			'alt'    => '' !== $alt ? $alt : $product_name,
+			'width'  => $full ? (int) $full[1] : 0,
+			'height' => $full ? (int) $full[2] : 0,
+		);
+	}
+
+	if ( $has_navigation || $full_screen ) {
 		wp_enqueue_script( 'ks-origin-product-gallery' );
 	}
 
+	if ( $full_screen ) {
+		wp_enqueue_script( 'ks-origin-dialog' );
+		wp_enqueue_style( 'ks-origin-product-gallery-lazy' );
+	}
+
+	$viewer_id     = wp_unique_id( 'ks-product-gallery-viewer-' );
 	$chevron_left  = '<svg aria-hidden="true" class="ks-product-gallery-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m12.5 5.5-4.5 4.5 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 	$chevron_right = '<svg aria-hidden="true" class="ks-product-gallery-chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m7.5 5.5 4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	$expand_icon   = '<svg aria-hidden="true" class="ks-product-gallery-expand-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	$close_icon    = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+	$status_text   = sprintf( /* translators: 1: current image position, 2: number of images. */ __( 'Image %1$s of %2$s', 'ks-origin' ), '[index]', '[count]' );
 
 	// The product template's columns sit side by side from 1200px (`ks-columns-stack-tablet`), and
 	// the wide layout stops growing at 1440px.
@@ -268,12 +304,8 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 	);
 
 	// "Adapt to media" gives the stage the initial image's shape, like Shopify KS Origin.
-	if ( 'adapt' === $media_ratio && $image_count > 0 ) {
-		$initial_image_src = wp_get_attachment_image_src( $image_ids[ $initial_index ], 'full' );
-
-		if ( $initial_image_src && $initial_image_src[1] > 0 && $initial_image_src[2] > 0 ) {
-			$wrapper_attributes['style'] = sprintf( '--ks-product-gallery-aspect-ratio: %d / %d;', $initial_image_src[1], $initial_image_src[2] );
-		}
+	if ( 'adapt' === $media_ratio && $image_count > 0 && $images[ $initial_index ]['width'] > 0 && $images[ $initial_index ]['height'] > 0 ) {
+		$wrapper_attributes['style'] = sprintf( '--ks-product-gallery-aspect-ratio: %d / %d;', $images[ $initial_index ]['width'], $images[ $initial_index ]['height'] );
 	}
 
 	ob_start();
@@ -303,13 +335,12 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 					</li>
 				<?php endif; ?>
 
-				<?php foreach ( $image_ids as $index => $image_id ) : ?>
+				<?php foreach ( $images as $index => $image ) : ?>
 					<?php
 					$is_initial = $initial_index === $index;
-					$image_alt  = trim( wp_strip_all_tags( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ) );
 					$image_attr = array(
 						'class'   => 'ks-product-gallery-image',
-						'alt'     => '' !== $image_alt ? $image_alt : $product_name,
+						'alt'     => $image['alt'],
 						'sizes'   => $image_sizes,
 						'loading' => $is_initial ? 'eager' : 'lazy',
 					);
@@ -321,16 +352,29 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 					<li
 						class="ks-product-gallery-slide<?php echo $is_initial ? ' is-active' : ''; ?>"
 						data-ks-gallery-slide
-						data-image-id="<?php echo esc_attr( (string) $image_id ); ?>"
+						data-image-id="<?php echo esc_attr( (string) $image['id'] ); ?>"
 						<?php if ( ! $is_initial ) : ?>
 							aria-hidden="true"
 							inert
 						<?php endif; ?>
 					>
-						<?php echo wp_get_attachment_image( $image_id, 'full', false, $image_attr ); ?>
+						<?php echo wp_get_attachment_image( $image['id'], 'full', false, $image_attr ); ?>
 					</li>
 				<?php endforeach; ?>
 			</ul>
+
+			<?php if ( $full_screen ) : ?>
+				<button
+					type="button"
+					class="ks-product-gallery-button ks-product-gallery-expand"
+					aria-controls="<?php echo esc_attr( $viewer_id ); ?>"
+					aria-haspopup="dialog"
+					aria-label="<?php esc_attr_e( 'View full screen', 'ks-origin' ); ?>"
+					data-ks-viewer-open
+				>
+					<?php echo $expand_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</button>
+			<?php endif; ?>
 
 			<?php if ( $has_navigation && $show_navigation ) : ?>
 				<div class="ks-product-gallery-controls">
@@ -365,7 +409,7 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 				class="screen-reader-text"
 				aria-live="polite"
 				data-ks-gallery-status
-				data-template="<?php echo esc_attr( sprintf( /* translators: 1: current image position, 2: number of images. */ __( 'Image %1$s of %2$s', 'ks-origin' ), '[index]', '[count]' ) ); ?>"
+				data-template="<?php echo esc_attr( $status_text ); ?>"
 			></span>
 		<?php endif; ?>
 
@@ -376,14 +420,14 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 				style="--ks-product-gallery-thumbnail-count: <?php echo esc_attr( (string) $image_count ); ?>;"
 				data-ks-gallery-thumbnails
 			>
-				<?php foreach ( $image_ids as $index => $image_id ) : ?>
+				<?php foreach ( $images as $index => $image ) : ?>
 					<li>
 						<button
 							type="button"
 							class="ks-product-gallery-thumbnail"
 							data-ks-gallery-thumbnail
 							data-index="<?php echo esc_attr( (string) $index ); ?>"
-							data-image-id="<?php echo esc_attr( (string) $image_id ); ?>"
+							data-image-id="<?php echo esc_attr( (string) $image['id'] ); ?>"
 							aria-label="<?php echo esc_attr( sprintf( /* translators: %d: image position in the gallery. */ __( 'View image %d', 'ks-origin' ), $index + 1 ) ); ?>"
 							<?php if ( $initial_index === $index ) : ?>
 								aria-current="true"
@@ -391,7 +435,7 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 						>
 							<?php
 							echo wp_get_attachment_image(
-								$image_id,
+								$image['id'],
 								'woocommerce_thumbnail',
 								false,
 								array(
@@ -406,6 +450,137 @@ function ks_origin_render_product_gallery_block( $attributes, $content, $block )
 					</li>
 				<?php endforeach; ?>
 			</ul>
+		<?php endif; ?>
+
+		<?php if ( $full_screen ) : ?>
+			<dialog
+				id="<?php echo esc_attr( $viewer_id ); ?>"
+				class="ks-dialog ks-product-gallery-viewer"
+				aria-label="<?php esc_attr_e( 'Product gallery', 'ks-origin' ); ?>"
+			>
+				<ks-product-gallery-viewer class="ks-product-gallery-viewer-inner">
+					<div class="ks-product-gallery-viewer-toolbar">
+						<?php if ( $has_navigation ) : ?>
+							<span class="ks-product-gallery-viewer-counter" aria-hidden="true" data-ks-viewer-counter>
+								<?php echo esc_html( sprintf( '1 / %d', $image_count ) ); ?>
+							</span>
+						<?php endif; ?>
+
+						<button
+							type="button"
+							class="ks-product-gallery-button ks-product-gallery-viewer-close"
+							aria-label="<?php esc_attr_e( 'Close', 'ks-origin' ); ?>"
+							data-ks-dialog-close
+						>
+							<?php echo $close_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						</button>
+					</div>
+
+					<div class="ks-product-gallery-viewer-stage">
+						<ul class="ks-product-gallery-viewer-track" role="list" data-ks-viewer-track>
+							<?php foreach ( $images as $index => $image ) : ?>
+								<li
+									class="ks-product-gallery-viewer-slide"
+									data-ks-viewer-slide
+									data-image-id="<?php echo esc_attr( (string) $image['id'] ); ?>"
+									<?php if ( 0 !== $index ) : ?>
+										inert
+									<?php endif; ?>
+								>
+									<div class="ks-product-gallery-viewer-frame" data-ks-viewer-frame>
+										<button
+											type="button"
+											class="ks-product-gallery-viewer-zoom"
+											aria-pressed="false"
+											aria-label="<?php echo esc_attr( sprintf( /* translators: %s: image description. */ __( 'Zoom image: %s', 'ks-origin' ), $image['alt'] ) ); ?>"
+											data-ks-viewer-zoom
+											data-media-width="<?php echo esc_attr( (string) $image['width'] ); ?>"
+											data-media-ratio="<?php echo esc_attr( $image['height'] > 0 ? (string) round( $image['width'] / $image['height'], 4 ) : '1' ); ?>"
+										>
+											<?php
+											echo wp_get_attachment_image(
+												$image['id'],
+												'full',
+												false,
+												array(
+													'class'   => 'ks-product-gallery-viewer-image',
+													'alt'     => '',
+													'sizes'   => '100vw',
+													'loading' => 'lazy',
+												)
+											);
+											?>
+										</button>
+									</div>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+
+						<?php if ( $has_navigation ) : ?>
+							<div class="ks-product-gallery-viewer-controls">
+								<button
+									type="button"
+									class="ks-product-gallery-button"
+									aria-label="<?php esc_attr_e( 'Previous image', 'ks-origin' ); ?>"
+									data-ks-viewer-previous
+								>
+									<?php echo $chevron_left; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</button>
+								<button
+									type="button"
+									class="ks-product-gallery-button"
+									aria-label="<?php esc_attr_e( 'Next image', 'ks-origin' ); ?>"
+									data-ks-viewer-next
+								>
+									<?php echo $chevron_right; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</button>
+							</div>
+						<?php endif; ?>
+					</div>
+
+					<?php if ( $full_screen_thumbnails && $has_navigation ) : ?>
+						<ul class="ks-product-gallery-viewer-thumbnails" role="list" data-ks-viewer-thumbnails>
+							<?php foreach ( $images as $index => $image ) : ?>
+								<li>
+									<button
+										type="button"
+										class="ks-product-gallery-thumbnail"
+										data-ks-viewer-thumbnail
+										data-index="<?php echo esc_attr( (string) $index ); ?>"
+										aria-label="<?php echo esc_attr( sprintf( /* translators: %d: image position in the gallery. */ __( 'View image %d', 'ks-origin' ), $index + 1 ) ); ?>"
+										<?php if ( 0 === $index ) : ?>
+											aria-current="true"
+										<?php endif; ?>
+									>
+										<?php
+										echo wp_get_attachment_image(
+											$image['id'],
+											'woocommerce_gallery_thumbnail',
+											false,
+											array(
+												'class'   => 'ks-product-gallery-thumbnail-image',
+												'alt'     => '',
+												'sizes'   => '56px',
+												'loading' => 'lazy',
+											)
+										);
+										?>
+									</button>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					<?php endif; ?>
+
+					<?php if ( $has_navigation ) : ?>
+						<span
+							class="screen-reader-text"
+							aria-live="polite"
+							data-ks-viewer-status
+							data-template="<?php echo esc_attr( $status_text ); ?>"
+						></span>
+					<?php endif; ?>
+				</ks-product-gallery-viewer>
+			</dialog>
 		<?php endif; ?>
 
 		<?php if ( $has_navigation && ! empty( $variations ) ) : ?>

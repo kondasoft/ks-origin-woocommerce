@@ -44,6 +44,8 @@
 			showNavigation: { type: 'boolean', default: true },
 			showCounter: { type: 'boolean', default: true },
 			showThumbnails: { type: 'boolean', default: true },
+			fullScreen: { type: 'boolean', default: true },
+			fullScreenThumbnails: { type: 'boolean', default: true },
 		},
 		edit: ( { attributes, setAttributes } ) => {
 			const blockProps = useBlockProps( { 'data-media-ratio': attributes.mediaRatio } );
@@ -69,6 +71,7 @@
 						el( 'div', { style: { height: '16px' } } ),
 						el( SelectControl, {
 							label: __( 'Transition', 'ks-origin' ),
+							help: __( 'The full-screen gallery always fades between images.', 'ks-origin' ),
 							value: attributes.transition,
 							options: [
 								{ value: 'slide', label: __( 'Slide', 'ks-origin' ) },
@@ -99,6 +102,24 @@
 							onChange: ( value ) => setAttributes( { showThumbnails: value } ),
 							__nextHasNoMarginBottom: true,
 						} )
+					),
+					el(
+						PanelBody,
+						{ title: __( 'Full-screen gallery', 'ks-origin' ) },
+						el( ToggleControl, {
+							label: __( 'Enable full-screen gallery', 'ks-origin' ),
+							help: __( 'Shoppers open it from an image or the expand button, then click an image to zoom.', 'ks-origin' ),
+							checked: attributes.fullScreen,
+							onChange: ( value ) => setAttributes( { fullScreen: value } ),
+							__nextHasNoMarginBottom: true,
+						} ),
+						attributes.fullScreen && el( 'div', { style: { height: '16px' } } ),
+						attributes.fullScreen && el( ToggleControl, {
+							label: __( 'Show thumbnails', 'ks-origin' ),
+							checked: attributes.fullScreenThumbnails,
+							onChange: ( value ) => setAttributes( { fullScreenThumbnails: value } ),
+							__nextHasNoMarginBottom: true,
+						} )
 					)
 				),
 				el(
@@ -107,6 +128,15 @@
 					el(
 						'div',
 						{ className: 'ks-product-gallery-stage', style: previewFrame },
+						attributes.fullScreen && el(
+							'span',
+							{ className: 'ks-product-gallery-button ks-product-gallery-expand', style: { opacity: 1 } },
+							el(
+								'svg',
+								{ width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true' },
+								el( 'path', { d: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' } )
+							)
+						),
 						attributes.showNavigation && el(
 							'div',
 							{ className: 'ks-product-gallery-controls' },

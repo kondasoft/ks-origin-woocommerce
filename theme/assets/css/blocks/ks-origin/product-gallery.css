@@ -176,6 +176,70 @@
 	}
 }
 
+/*
+ * Full-screen viewer trigger, top right. On devices with a mouse it appears while the pointer is
+ * over the image (or the button has focus); touch screens always show it. Images also open the
+ * viewer on click, so they get the zoom-in cursor.
+ */
+
+.ks-product-gallery-expand {
+	position: absolute;
+	z-index: 2;
+	top: 1rem;
+	right: 1rem;
+	transition: opacity 180ms ease-out;
+}
+
+.ks-product-gallery-expand-icon {
+	transition: transform 180ms ease-out;
+}
+
+.ks-product-gallery-stage:has(.ks-product-gallery-expand) .ks-product-gallery-slide {
+	cursor: zoom-in;
+}
+
+@media (hover: hover) {
+	.ks-product-gallery-expand {
+		opacity: 0;
+	}
+
+	.ks-product-gallery-stage:hover .ks-product-gallery-expand,
+	.ks-product-gallery-expand:focus-visible,
+	.ks-product-gallery-expand.is-loading {
+		opacity: 1;
+	}
+
+	.ks-product-gallery-expand:hover .ks-product-gallery-expand-icon {
+		transform: scale(1.12);
+	}
+}
+
+/* While the full-size image loads, a spinner replaces the icon. */
+.ks-product-gallery-expand.is-loading .ks-product-gallery-expand-icon {
+	visibility: hidden;
+}
+
+.ks-product-gallery-expand.is-loading::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	box-sizing: border-box;
+	width: 1.125rem;
+	height: 1.125rem;
+	margin: -0.5625rem 0 0 -0.5625rem;
+	border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-top-color: currentColor;
+	border-radius: 50%;
+	animation: ks-product-gallery-spin 700ms linear infinite;
+}
+
+@keyframes ks-product-gallery-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
 .ks-product-gallery-counter {
 	position: absolute;
 	z-index: 2;
@@ -286,8 +350,14 @@
 	.ks-product-gallery-track,
 	[data-transition="fade"] .ks-product-gallery-slide,
 	.ks-product-gallery-chevron,
-	.ks-product-gallery-thumbnail-image {
+	.ks-product-gallery-thumbnail-image,
+	.ks-product-gallery-expand,
+	.ks-product-gallery-expand-icon {
 		transition: none;
+	}
+
+	.ks-product-gallery-expand.is-loading::after {
+		animation-duration: 1.5s;
 	}
 
 	.ks-product-gallery-thumbnails {

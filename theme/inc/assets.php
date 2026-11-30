@@ -97,6 +97,13 @@ function ks_origin_register_lazy_styles() {
 		array( 'ks-origin-dialog-lazy' ),
 		filemtime( get_theme_file_path( 'assets/css/filters-lazy.css' ) )
 	);
+
+	wp_register_style(
+		'ks-origin-product-gallery-lazy',
+		get_theme_file_uri( 'assets/css/product-gallery-lazy.css' ),
+		array( 'ks-origin-dialog-lazy' ),
+		filemtime( get_theme_file_path( 'assets/css/product-gallery-lazy.css' ) )
+	);
 }
 add_action( 'init', 'ks_origin_register_lazy_styles' );
 
