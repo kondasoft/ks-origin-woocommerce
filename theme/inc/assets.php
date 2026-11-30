@@ -517,3 +517,19 @@ function ks_origin_find_font_face_url( $font_faces, $weight ) {
 
 	return '';
 }
+
+/**
+ * Logs the active theme name and version in the browser console, matching Shopify KS Origin.
+ */
+function ks_origin_print_theme_console_info() {
+	$theme         = wp_get_theme();
+	$theme_name    = $theme->get( 'Name' ) ? $theme->get( 'Name' ) : 'KS Origin';
+	$theme_version = $theme->get( 'Version' );
+	$version_part  = $theme_version ? ' v' . $theme_version : '';
+
+	printf(
+		'<script>console.info(%s,"background:#020617;color:#f9fafb;padding:2px 8px;border-radius:4px;font-weight:700;","font-weight:700;","","");</script>' . "\n",
+		wp_json_encode( '%c' . $theme_name . ' theme%c' . $version_part . ' %cby KondaSoft%c https://kondasoft.com' )
+	);
+}
+add_action( 'wp_footer', 'ks_origin_print_theme_console_info', 99 );

@@ -73,11 +73,22 @@ function ks_origin_dequeue_woocommerce_styles() {
 	 *
 	 * `woocommerce-inline` stays by default: it applies the merchant's "Highlight required fields"
 	 * checkout setting rather than visual design.
+	 * Keep the Add to Cart + Options stylesheets until the theme styles their interactive controls.
 	 *
 	 * @param string[] $handles Style handles to keep.
 	 */
-	$kept    = (array) apply_filters( 'ks_origin_kept_woocommerce_styles', array( 'woocommerce-inline' ) );
-	$wc_url  = plugins_url( '/', WC_PLUGIN_FILE );
+	$kept      = (array) apply_filters(
+		'ks_origin_kept_woocommerce_styles',
+		array(
+			'woocommerce-inline',
+			'woocommerce-add-to-cart-with-options-style',
+			'woocommerce-add-to-cart-with-options-grouped-product-item-style',
+			'woocommerce-add-to-cart-with-options-grouped-product-item-selector-style',
+			'woocommerce-add-to-cart-with-options-variation-selector-attribute-style',
+			'woocommerce-add-to-cart-with-options-variation-selector-attribute-name-style',
+		)
+	);
+	$wc_url    = plugins_url( '/', WC_PLUGIN_FILE );
 	$wp_styles = wp_styles();
 
 	foreach ( $wp_styles->queue as $handle ) {

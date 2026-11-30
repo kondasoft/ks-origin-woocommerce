@@ -125,25 +125,6 @@
 		} );
 	}
 
-	function scrollToCollectionResults( onlyIfBelow = false ) {
-		const collectionHeader = document.querySelector( '.ks-collection-header' );
-		const toolbar = document.querySelector( '.ks-collection-toolbar' );
-		const targetTop = collectionHeader
-			? Math.max( 0, collectionHeader.getBoundingClientRect().bottom + window.scrollY - stickyOffset )
-			: toolbar
-				? Math.max( 0, toolbar.getBoundingClientRect().top + window.scrollY - stickyOffset - 16 )
-				: 0;
-
-		if ( onlyIfBelow && window.scrollY <= targetTop ) {
-			return;
-		}
-
-		window.scrollTo( {
-			top: targetTop,
-			behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-		} );
-	}
-
 	function closeParentDialog( form ) {
 		const dialog = form.closest( 'dialog.ks-dialog' );
 		if ( ! dialog || ! dialog.open ) {
