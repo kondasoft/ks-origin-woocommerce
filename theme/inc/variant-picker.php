@@ -26,10 +26,10 @@ function ks_origin_register_variant_picker_block() {
 			'uses_context'    => array( 'postId' ),
 			'supports'        => array(
 				'html'    => false,
-				// The Dimensions panel: margin and padding from the theme's spacing presets.
+				// The Dimensions panel: top and bottom margin and padding from the theme's spacing presets.
 				'spacing' => array(
 					'margin'  => array( 'top', 'bottom' ),
-					'padding' => true,
+					'padding' => array( 'top', 'bottom' ),
 				),
 			),
 			'attributes'      => array(

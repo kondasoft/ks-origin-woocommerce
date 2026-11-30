@@ -18,7 +18,7 @@
 		category: 'theme',
 		icon: 'cart',
 		usesContext: [ 'postId' ],
-		supports: { html: false, spacing: { margin: [ 'top', 'bottom' ], padding: true } },
+		supports: { html: false, spacing: { margin: [ 'top', 'bottom' ], padding: [ 'top', 'bottom' ] } },
 		attributes: {
 			showQuantity: { type: 'boolean', default: true },
 			buttonStyle: { type: 'string', default: 'accent' },
