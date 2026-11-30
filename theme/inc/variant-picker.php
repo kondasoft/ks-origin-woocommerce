@@ -78,6 +78,64 @@ function ks_origin_get_product_form_id( $product ) {
 }
 
 /**
+ * A store-wide setting lets the gallery, price and buy form render the same initial variation,
+ * including when they appear before the picker in a customized template.
+ */
+function ks_origin_variation_selection_setting( $settings, $section ) {
+	if ( '' === $section ) {
+		foreach ( $settings as $index => $setting ) {
+			if ( 'sectionend' === $setting['type'] && 'catalog_options' === $setting['id'] ) {
+				array_splice( $settings, $index, 0, array(
+					array(
+						'title'   => __( 'Variant picker', 'ks-origin' ),
+						'desc'    => __( 'Preselect the first available variation when options are left open', 'ks-origin' ),
+						'id'      => 'ks_origin_preselect_variation',
+						'type'    => 'checkbox',
+						'default' => 'yes',
+					),
+				) );
+				break;
+			}
+		}
+	}
+	return $settings;
+}
+add_filter( 'woocommerce_get_settings_products', 'ks_origin_variation_selection_setting', 10, 2 );
+
+/**
+ * Complete an available variation's wildcard fields without landing on an earlier sold-out
+ * variation. WooCommerce and the picker both resolve overlapping variations in merchant order.
+ */
+function ks_origin_complete_variation_choices( $choices, $blocked, $selected = array() ) {
+	if ( ! $choices ) {
+		return $blocked ? null : $selected;
+	}
+
+	$field  = array_key_first( $choices );
+	$values = $choices[ $field ];
+	unset( $choices[ $field ] );
+	foreach ( $values as $value ) {
+		$remaining = array();
+		foreach ( $blocked as $attributes ) {
+			if ( isset( $attributes[ $field ] ) && $attributes[ $field ] !== $value ) {
+				continue;
+			}
+			unset( $attributes[ $field ] );
+			if ( ! $attributes ) {
+				continue 2;
+			}
+			$remaining[] = $attributes;
+		}
+		$selected[ $field ] = $value;
+		$result = ks_origin_complete_variation_choices( $choices, $remaining, $selected );
+		if ( null !== $result ) {
+			return $result;
+		}
+	}
+	return null;
+}
+
+/**
  * Returns the attribute selection a variable product starts with: `?attribute_…` URL values,
  * otherwise the product's default attributes, as WooCommerce's variation selector does.
  *
@@ -86,6 +144,7 @@ function ks_origin_get_product_form_id( $product ) {
  */
 function ks_origin_get_variation_initial_selection( $product ) {
 	$selected = array();
+	$choices  = array();
 
 	foreach ( $product->get_variation_attributes() as $attribute_name => $options ) {
 		$field = wc_variation_attribute_name( $attribute_name );
@@ -104,6 +163,29 @@ function ks_origin_get_variation_initial_selection( $product ) {
 		}
 
 		$selected[ $field ] = (string) $value;
+		$choices[ $field ]  = '' === (string) $value ? array_map( 'strval', $options ) : array( (string) $value );
+	}
+
+	if ( in_array( '', $selected, true ) && 'yes' === get_option( 'ks_origin_preselect_variation', 'yes' ) ) {
+		$blocked = array();
+		foreach ( ks_origin_get_variant_picker_variations( $product ) as $variation ) {
+			$constraints = array_filter( $variation['attributes'], 'strlen' );
+			if ( ! $variation['available'] ) {
+				$blocked[] = $constraints;
+				continue;
+			}
+			$candidate = $choices;
+			foreach ( $constraints as $field => $value ) {
+				if ( ! in_array( $value, $choices[ $field ] ?? array(), true ) ) {
+					continue 2;
+				}
+				$candidate[ $field ] = array( $value );
+			}
+			$result = ks_origin_complete_variation_choices( $candidate, $blocked );
+			if ( null !== $result ) {
+				return $result;
+			}
+		}
 	}
 
 	return $selected;
@@ -266,6 +348,12 @@ function ks_origin_get_term_swatch( $term_id ) {
  * @return array<int, array{id: int, attributes: array<string, string>, available: bool, sku: string, inventory: array{text: string, state: string}, priceHtml: string, minQuantity: int, maxQuantity: int|null}>
  */
 function ks_origin_get_variant_picker_variations( $product ) {
+	static $cache = array();
+	$id = $product->get_id();
+	if ( isset( $cache[ $id ] ) ) {
+		return $cache[ $id ];
+	}
+
 	$variations = array();
 
 	// Visible variations, without out-of-stock ones when the store hides them.
@@ -284,6 +372,7 @@ function ks_origin_get_variant_picker_variations( $product ) {
 		);
 	}
 
+	$cache[ $id ] = $variations;
 	return $variations;
 }
 
