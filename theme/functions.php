@@ -19,6 +19,7 @@ $ks_origin_includes = array(
 	'inc/collection-header.php',
 	'inc/product-filters.php',
 	'inc/product-gallery.php',
+	'inc/product-price.php',
 );
 
 foreach ( $ks_origin_includes as $ks_origin_file ) {
