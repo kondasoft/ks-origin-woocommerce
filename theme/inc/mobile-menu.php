@@ -145,7 +145,7 @@ function ks_origin_render_mobile_menu() {
 		return;
 	}
 	?>
-	<div class="ks-mobile-menu" data-ks-mobile-menu>
+	<ks-mobile-menu class="ks-mobile-menu" data-ks-mobile-menu>
 		<div class="ks-mobile-menu-backdrop" data-ks-mobile-menu-backdrop aria-hidden="true" hidden></div>
 		<nav id="ks-mobile-menu-panel" class="ks-mobile-menu-panel" data-ks-mobile-menu-panel aria-label="<?php esc_attr_e( 'Mobile navigation', 'ks-origin' ); ?>" hidden>
 			<div class="ks-mobile-menu-body">
@@ -154,7 +154,7 @@ function ks_origin_render_mobile_menu() {
 				</ul>
 			</div>
 		</nav>
-	</div>
+	</ks-mobile-menu>
 	<?php
 }
 add_action( 'wp_footer', 'ks_origin_render_mobile_menu' );

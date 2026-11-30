@@ -1,42 +1,154 @@
 /**
- * Mobile navigation drawer for KS Origin (< 1200px).
+ * `<ks-mobile-menu>`: the mobile navigation drawer for KS Origin (< 1200px), rendered in the footer
+ * by inc/mobile-menu.php and opened by the header's menu button (`[data-ks-mobile-menu-toggle]`).
  *
  * Mirrors Shopify KS Origin's MobileMenuDialog: opens a full-height panel directly below the
  * header, morphs the 3-line menu button into a close icon via `aria-expanded`, locks page scroll,
  * sets `inert` on background content and inactive drill-down layers, and handles multi-level
- * horizontal submenu navigation and Escape/resize cleanup.
+ * horizontal submenu navigation and Escape/resize cleanup. Removing the element closes the menu
+ * and restores the page.
  */
-( () => {
-	const root = document.querySelector( '[data-ks-mobile-menu]' );
-	const panel = root?.querySelector( '[data-ks-mobile-menu-panel]' );
-	const backdrop = root?.querySelector( '[data-ks-mobile-menu-backdrop]' );
-	const trigger = document.querySelector( '[data-ks-mobile-menu-toggle]' );
+class KsMobileMenu extends HTMLElement {
+	connectedCallback() {
+		this.panel = this.querySelector( '[data-ks-mobile-menu-panel]' );
+		this.backdrop = this.querySelector( '[data-ks-mobile-menu-backdrop]' );
+		this.trigger = this.panel?.id
+			? document.querySelector( `[data-ks-mobile-menu-toggle][aria-controls="${ CSS.escape( this.panel.id ) }"]` )
+			: null;
 
-	if ( ! root || ! panel || ! backdrop || ! trigger ) {
-		return;
+		if ( ! this.panel || ! this.backdrop || ! this.trigger ) {
+			return;
+		}
+
+		this.closeTimer = 0;
+		this.backgroundControls = [];
+		this.listenerController = new AbortController();
+
+		const { signal } = this.listenerController;
+
+		this.trigger.addEventListener( 'click', ( event ) => this.onTriggerClick( event ), { signal } );
+		this.backdrop.addEventListener( 'click', () => this.close( true ), { signal } );
+		this.panel.addEventListener( 'click', ( event ) => this.onPanelClick( event ), { signal } );
+		this.panel.addEventListener(
+			'transitionend',
+			( event ) => {
+				if ( 'transform' === event.propertyName && ! this.isOpen() ) {
+					this.hidePanel();
+				}
+			},
+			{ signal }
+		);
+		document.addEventListener( 'keydown', ( event ) => this.onKeydown( event ), { signal } );
+		window.matchMedia( '(min-width: 1200px)' ).addEventListener(
+			'change',
+			( event ) => {
+				if ( event.matches ) {
+					this.close( false, true );
+				}
+			},
+			{ signal }
+		);
 	}
 
-	const CLOSE_DURATION_MS = 200;
-	const SUBMENU_OPEN_DURATION_MS = 300;
-	const desktopQuery = window.matchMedia( '(min-width: 1200px)' );
-	let closeTimer = 0;
-	let backgroundControls = [];
+	disconnectedCallback() {
+		if ( this.isOpen() ) {
+			this.close( false, true );
+		}
 
-	const isOpen = () => 'true' === root.dataset.open;
+		this.listenerController?.abort();
+		window.clearTimeout( this.closeTimer );
+	}
 
-	const updatePanelTop = () => {
+	isOpen() {
+		return 'true' === this.dataset.open;
+	}
+
+	/*
+	 * Opening and closing
+	 */
+	onTriggerClick( event ) {
+		event.preventDefault();
+
+		if ( this.isOpen() ) {
+			this.close( true );
+		} else {
+			this.open();
+		}
+	}
+
+	open() {
+		if ( this.isOpen() ) {
+			return;
+		}
+
+		window.clearTimeout( this.closeTimer );
+		this.closeTimer = 0;
+		document.querySelector( '.wp-site-blocks > header' )?.classList.remove( 'ks-header-hidden' );
+		this.updatePanelTop();
+		this.panel.hidden = false;
+		this.backdrop.hidden = false;
+		this.setPageInteractive( false );
+		document.body.dataset.ksMobileMenuOpen = 'true';
+		document.body.style.overflow = 'hidden';
+		// Reading layout commits the hidden state, so the panel transitions in.
+		this.panel.getBoundingClientRect();
+		this.dataset.open = 'true';
+		this.trigger.setAttribute( 'aria-expanded', 'true' );
+	}
+
+	close( returnFocus = false, immediate = false ) {
+		if ( ! this.isOpen() && this.panel.hidden ) {
+			return;
+		}
+
+		delete this.dataset.open;
+		delete document.body.dataset.ksMobileMenuOpen;
+		document.body.style.overflow = '';
+		this.trigger.setAttribute( 'aria-expanded', 'false' );
+		this.resetSubmenus();
+		this.setPageInteractive( true );
+
+		if ( returnFocus ) {
+			this.trigger.focus();
+		}
+
+		if ( immediate || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+			this.hidePanel();
+			return;
+		}
+
+		window.clearTimeout( this.closeTimer );
+		this.closeTimer = window.setTimeout( () => this.hidePanel(), KsMobileMenu.closeDuration );
+	}
+
+	hidePanel() {
+		if ( this.isOpen() ) {
+			return;
+		}
+
+		window.clearTimeout( this.closeTimer );
+		this.closeTimer = 0;
+		this.panel.hidden = true;
+		this.backdrop.hidden = true;
+	}
+
+	// The panel opens directly below the header, wherever it currently ends.
+	updatePanelTop() {
 		const header = document.querySelector( '.wp-site-blocks > header' );
 		const bottom = Math.max( header?.getBoundingClientRect().bottom || 0, 0 );
-		root.style.setProperty( '--ks-mobile-menu-top', `${ bottom }px` );
-	};
 
-	const setPageInteractive = ( isInteractive ) => {
+		this.style.setProperty( '--ks-mobile-menu-top', `${ bottom }px` );
+	}
+
+	// While open, everything but the menu and its button is inert, including other header controls.
+	setPageInteractive( isInteractive ) {
 		const main = document.querySelector( '.wp-site-blocks > main' );
 		const footer = document.querySelector( '.wp-site-blocks > footer' );
 
 		if ( main ) {
 			main.inert = ! isInteractive;
 		}
+
 		if ( footer ) {
 			footer.inert = ! isInteractive;
 		}
@@ -46,27 +158,105 @@
 				'.wp-site-blocks > header a, .wp-site-blocks > header button, .wp-site-blocks > header input, ' +
 				'.wp-site-blocks > header select, .wp-site-blocks > header textarea, .wp-site-blocks > header [tabindex], .skip-link'
 			);
-			backgroundControls = Array.from( headerControls )
-				.filter( ( el ) => el !== trigger && ! panel.contains( el ) )
+
+			this.backgroundControls = Array.from( headerControls )
+				.filter( ( el ) => el !== this.trigger && ! this.panel.contains( el ) )
 				.map( ( el ) => ( { el, wasInert: el.inert } ) );
 
-			backgroundControls.forEach( ( { el } ) => {
+			this.backgroundControls.forEach( ( { el } ) => {
 				el.inert = true;
 			} );
 			return;
 		}
 
-		backgroundControls.forEach( ( { el, wasInert } ) => {
+		this.backgroundControls.forEach( ( { el, wasInert } ) => {
 			if ( el.isConnected ) {
 				el.inert = wasInert;
 			}
 		} );
-		backgroundControls = [];
-	};
+		this.backgroundControls = [];
+	}
 
-	const setLayerInteractive = ( toggle, isInteractive ) => {
+	/*
+	 * Submenus: each level slides over the one before it; the covered level is inert.
+	 */
+	onPanelClick( event ) {
+		const target = event.target instanceof Element ? event.target : null;
+
+		if ( ! target ) {
+			return;
+		}
+
+		const toggle = target.closest( '[data-ks-submenu-toggle]' );
+
+		if ( toggle && this.panel.contains( toggle ) ) {
+			this.toggleSubmenu( toggle, 0 === event.detail );
+			return;
+		}
+
+		const backButton = target.closest( '[data-ks-submenu-back]' );
+
+		if ( backButton && this.panel.contains( backButton ) ) {
+			this.closeSubmenu( backButton.closest( '.ks-mobile-menu-submenu' ) );
+		}
+	}
+
+	toggleSubmenu( toggle, fromKeyboard ) {
+		const submenu = document.getElementById( toggle.getAttribute( 'aria-controls' ) || '' );
+
+		if ( ! submenu ) {
+			return;
+		}
+
+		const expanded = 'true' === toggle.getAttribute( 'aria-expanded' );
+
+		if ( ! expanded ) {
+			const parentScroller = toggle.closest( '.ks-mobile-menu-submenu' ) || this.panel.querySelector( '.ks-mobile-menu-body' );
+
+			if ( parentScroller ) {
+				parentScroller.scrollTop = 0;
+			}
+		}
+
+		toggle.setAttribute( 'aria-expanded', String( ! expanded ) );
+		submenu.hidden = expanded;
+
+		if ( expanded ) {
+			this.setLayerInteractive( toggle, true );
+			return;
+		}
+
+		this.setLayerInteractive( toggle, false );
+
+		// Keyboard users land on the submenu's first link once it has slid in.
+		if ( fromKeyboard ) {
+			window.setTimeout( () => {
+				if ( ! submenu.hidden ) {
+					submenu.querySelector( 'a, button' )?.focus();
+				}
+			}, KsMobileMenu.submenuOpenDuration );
+		} else {
+			toggle.blur();
+		}
+	}
+
+	closeSubmenu( submenu ) {
+		const toggle = submenu?.previousElementSibling;
+
+		if ( ! toggle?.matches( '[data-ks-submenu-toggle]' ) ) {
+			return;
+		}
+
+		this.setLayerInteractive( toggle, true );
+		toggle.setAttribute( 'aria-expanded', 'false' );
+		submenu.hidden = true;
+		toggle.focus();
+	}
+
+	setLayerInteractive( toggle, isInteractive ) {
 		const item = toggle.closest( 'li' );
 		const list = item?.parentElement;
+
 		if ( ! item || ! list ) {
 			return;
 		}
@@ -84,169 +274,44 @@
 			toggle.setAttribute( 'aria-hidden', 'true' );
 			toggle.setAttribute( 'tabindex', '-1' );
 		}
-	};
+	}
 
-	const resetSubmenus = () => {
-		panel.querySelectorAll( '[data-ks-submenu-toggle]' ).forEach( ( toggle ) => {
+	resetSubmenus() {
+		this.panel.querySelectorAll( '[data-ks-submenu-toggle]' ).forEach( ( toggle ) => {
 			toggle.setAttribute( 'aria-expanded', 'false' );
 			toggle.removeAttribute( 'aria-hidden' );
 			toggle.removeAttribute( 'tabindex' );
 		} );
-		panel.querySelectorAll( '.ks-mobile-menu-submenu' ).forEach( ( submenu ) => {
+		this.panel.querySelectorAll( '.ks-mobile-menu-submenu' ).forEach( ( submenu ) => {
 			submenu.hidden = true;
 		} );
-		panel.querySelectorAll( '[inert]' ).forEach( ( el ) => {
+		this.panel.querySelectorAll( '[inert]' ).forEach( ( el ) => {
 			el.inert = false;
 		} );
-	};
+	}
 
-	const hidePanel = () => {
-		if ( isOpen() ) {
-			return;
-		}
-		window.clearTimeout( closeTimer );
-		closeTimer = 0;
-		panel.hidden = true;
-		backdrop.hidden = true;
-	};
-
-	const openMenu = () => {
-		if ( isOpen() ) {
-			return;
-		}
-
-		window.clearTimeout( closeTimer );
-		closeTimer = 0;
-		document.querySelector( '.wp-site-blocks > header' )?.classList.remove( 'ks-header-hidden' );
-		updatePanelTop();
-		panel.hidden = false;
-		backdrop.hidden = false;
-		setPageInteractive( false );
-		document.body.dataset.ksMobileMenuOpen = 'true';
-		document.body.style.overflow = 'hidden';
-		panel.getBoundingClientRect();
-		root.dataset.open = 'true';
-		trigger.setAttribute( 'aria-expanded', 'true' );
-	};
-
-	const closeMenu = ( returnFocus = false, immediate = false ) => {
-		if ( ! isOpen() && panel.hidden ) {
-			return;
-		}
-
-		delete root.dataset.open;
-		delete document.body.dataset.ksMobileMenuOpen;
-		document.body.style.overflow = '';
-		trigger.setAttribute( 'aria-expanded', 'false' );
-		resetSubmenus();
-		setPageInteractive( true );
-
-		if ( returnFocus ) {
-			trigger.focus();
-		}
-
-		if ( immediate || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
-			hidePanel();
-			return;
-		}
-
-		window.clearTimeout( closeTimer );
-		closeTimer = window.setTimeout( hidePanel, CLOSE_DURATION_MS );
-	};
-
-	const closeSubmenu = ( submenu ) => {
-		const toggle = submenu?.previousElementSibling;
-		if ( ! toggle?.matches( '[data-ks-submenu-toggle]' ) ) {
-			return;
-		}
-
-		setLayerInteractive( toggle, true );
-		toggle.setAttribute( 'aria-expanded', 'false' );
-		submenu.hidden = true;
-		toggle.focus();
-	};
-
-	trigger.addEventListener( 'click', ( event ) => {
-		event.preventDefault();
-		if ( isOpen() ) {
-			closeMenu( true );
-		} else {
-			openMenu();
-		}
-	} );
-
-	backdrop.addEventListener( 'click', () => closeMenu( true ) );
-
-	panel.addEventListener( 'transitionend', ( event ) => {
-		if ( 'transform' === event.propertyName && ! isOpen() ) {
-			hidePanel();
-		}
-	} );
-
-	panel.addEventListener( 'click', ( event ) => {
-		const target = event.target instanceof Element ? event.target : null;
-		if ( ! target ) {
-			return;
-		}
-
-		const toggle = target.closest( '[data-ks-submenu-toggle]' );
-		if ( toggle && panel.contains( toggle ) ) {
-			const submenu = document.getElementById( toggle.getAttribute( 'aria-controls' ) || '' );
-			if ( ! submenu ) {
-				return;
-			}
-
-			const expanded = 'true' === toggle.getAttribute( 'aria-expanded' );
-			if ( ! expanded ) {
-				const parentScroller = toggle.closest( '.ks-mobile-menu-submenu' ) || panel.querySelector( '.ks-mobile-menu-body' );
-				if ( parentScroller ) {
-					parentScroller.scrollTop = 0;
-				}
-			}
-			toggle.setAttribute( 'aria-expanded', String( ! expanded ) );
-			submenu.hidden = expanded;
-
-			if ( expanded ) {
-				setLayerInteractive( toggle, true );
-			} else {
-				setLayerInteractive( toggle, false );
-				if ( 0 === event.detail ) {
-					window.setTimeout( () => {
-						if ( ! submenu.hidden ) {
-							submenu.querySelector( 'a, button' )?.focus();
-						}
-					}, SUBMENU_OPEN_DURATION_MS );
-				} else {
-					toggle.blur();
-				}
-			}
-			return;
-		}
-
-		const backBtn = target.closest( '[data-ks-submenu-back]' );
-		if ( backBtn && panel.contains( backBtn ) ) {
-			closeSubmenu( backBtn.closest( '.ks-mobile-menu-submenu' ) );
-		}
-	} );
-
-	document.addEventListener( 'keydown', ( event ) => {
-		if ( 'Escape' !== event.key || ! isOpen() ) {
+	// Escape closes the open submenu first, then the menu.
+	onKeydown( event ) {
+		if ( 'Escape' !== event.key || ! this.isOpen() ) {
 			return;
 		}
 
 		const activeSubmenu = event.target instanceof Element ? event.target.closest( '.ks-mobile-menu-submenu' ) : null;
+
 		event.preventDefault();
+
 		if ( activeSubmenu ) {
 			event.stopPropagation();
-			closeSubmenu( activeSubmenu );
+			this.closeSubmenu( activeSubmenu );
 		} else {
-			closeMenu( true );
+			this.close( true );
 		}
-	} );
+	}
+}
 
-	desktopQuery.addEventListener( 'change', ( event ) => {
-		if ( event.matches ) {
-			closeMenu( false, true );
-		}
-	} );
-} )();
+KsMobileMenu.closeDuration = 200;
+KsMobileMenu.submenuOpenDuration = 300;
+
+if ( ! customElements.get( 'ks-mobile-menu' ) ) {
+	customElements.define( 'ks-mobile-menu', KsMobileMenu );
+}
