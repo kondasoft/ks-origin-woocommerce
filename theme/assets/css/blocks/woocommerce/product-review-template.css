@@ -1,0 +1,75 @@
+/*
+ * Review list styles owned by KS Origin, replacing WooCommerce's (removed in inc/styles.php): one
+ * review per row between dividers, with the author and stars on one line, then the date and text.
+ * Replies, such as the store's answer to a review, sit indented below the review they answer.
+ */
+
+.wp-block-woocommerce-product-review-template,
+.wp-block-woocommerce-product-review-template ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wp-block-woocommerce-product-review-template li {
+	padding-block: var(--wp--preset--spacing--30);
+	border-block-end: .0625rem var(--wp--custom--border--divider-style) color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+}
+
+.wp-block-woocommerce-product-review-template > li:first-child {
+	padding-block-start: 0;
+}
+
+.wp-block-woocommerce-product-review-template li > * {
+	margin-block: 0;
+}
+
+.wp-block-woocommerce-product-review-template li > * + * {
+	margin-block-start: .25rem;
+}
+
+/* Replies: indented, with a divider above each instead of below. */
+.wp-block-woocommerce-product-review-template li > ol {
+	margin-block-start: var(--wp--preset--spacing--20);
+	padding-inline-start: var(--wp--preset--spacing--30);
+}
+
+.wp-block-woocommerce-product-review-template li li {
+	padding-block-end: 0;
+	border-block-start: .0625rem var(--wp--custom--border--divider-style) color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-block-end: 0;
+}
+
+.ks-review-header {
+	align-items: center;
+	gap: .25rem 1rem;
+}
+
+.wp-block-woocommerce-product-review-author-name {
+	font-weight: 500;
+}
+
+.wp-block-woocommerce-product-review-date {
+	color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.wp-block-woocommerce-product-review-date a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.wp-block-woocommerce-product-review-date a:hover {
+	text-decoration: underline;
+}
+
+.wp-block-woocommerce-product-review-template li > .wp-block-woocommerce-product-review-content {
+	margin-block-start: .75rem;
+}
+
+.wp-block-woocommerce-product-review-content > * {
+	margin-block: 0;
+}
+
+.wp-block-woocommerce-product-review-content > * + * {
+	margin-block-start: .75em;
+}

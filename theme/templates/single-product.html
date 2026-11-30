@@ -101,6 +101,60 @@
 	</div>
 	<!-- /wp:columns -->
 
+	<!-- wp:woocommerce/product-reviews {
+		"style": {
+			"spacing": {
+				"margin": {
+					"top": "var:preset|spacing|60"
+				}
+			}
+		}
+	} -->
+	<div
+		class="wp-block-woocommerce-product-reviews"
+		style="
+			margin-top: var(--wp--preset--spacing--60);
+		">
+		<!-- wp:woocommerce/product-reviews-title {
+			"showProductTitle": false,
+			"showReviewsCount": false
+		} /-->
+
+		<!-- wp:woocommerce/product-review-template -->
+			<!-- wp:group {
+				"className": "ks-review-header",
+				"layout": {
+					"type": "flex",
+					"flexWrap": "wrap",
+					"justifyContent": "space-between"
+				}
+			} -->
+			<div class="wp-block-group ks-review-header">
+				<!-- wp:woocommerce/product-review-author-name /-->
+
+				<!-- wp:woocommerce/product-review-rating /-->
+			</div>
+			<!-- /wp:group -->
+
+			<!-- wp:woocommerce/product-review-date {
+				"fontSize": "small"
+			} /-->
+
+			<!-- wp:woocommerce/product-review-content /-->
+		<!-- /wp:woocommerce/product-review-template -->
+
+		<!-- wp:woocommerce/product-reviews-pagination -->
+			<!-- wp:woocommerce/product-reviews-pagination-previous /-->
+
+			<!-- wp:woocommerce/product-reviews-pagination-numbers /-->
+
+			<!-- wp:woocommerce/product-reviews-pagination-next /-->
+		<!-- /wp:woocommerce/product-reviews-pagination -->
+
+		<!-- wp:woocommerce/product-review-form /-->
+	</div>
+	<!-- /wp:woocommerce/product-reviews -->
+
 	<!-- wp:pattern {
 		"slug": "ks-origin/related-products"
 	} /-->

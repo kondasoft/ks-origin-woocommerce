@@ -1,0 +1,88 @@
+/*
+ * Review form styles owned by KS Origin, replacing WooCommerce's (removed in inc/styles.php):
+ * the heading, WooCommerce's star rating input (its script swaps the rating select for five star
+ * buttons), the review and contact fields, and the submit button. Fields, labels, and the checkbox
+ * take their look from forms.css, and the button from theme.json.
+ */
+
+.wp-block-woocommerce-product-review-form .comment-reply-title {
+	display: block;
+	font-size: var(--wp--preset--font-size--large);
+	font-weight: 500;
+}
+
+.wp-block-woocommerce-product-review-form .comment-form {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	margin-block-start: 1rem;
+}
+
+.wp-block-woocommerce-product-review-form .comment-form > * {
+	margin: 0;
+}
+
+.wp-block-woocommerce-product-review-form .comment-notes {
+	color: color-mix(in srgb, currentColor 70%, transparent);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+/* Star rating input: outlined stars that fill up to the hovered or chosen one. */
+.wp-block-woocommerce-product-review-form .comment-form-rating .stars-wrapper:not([hidden]) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .25rem 1rem;
+	margin: 0;
+}
+
+.wp-block-woocommerce-product-review-form .comment-form-rating .stars {
+	display: flex;
+}
+
+.wp-block-woocommerce-product-review-form .comment-form-rating button {
+	padding: .125rem;
+	border: 0;
+	border-radius: var(--wp--preset--border-radius--small);
+	background: none;
+	color: inherit;
+	line-height: 0;
+	cursor: pointer;
+	appearance: none;
+}
+
+.wp-block-woocommerce-product-review-form .comment-form-rating svg {
+	display: block;
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
+.wp-block-woocommerce-product-review-form .comment-form-rating button:is(.is-hovered, .is-selected) path {
+	fill: currentColor;
+}
+
+.wp-block-woocommerce-product-review-form .comment-form-rating button:focus-visible {
+	outline: .125rem solid currentColor;
+	outline-offset: 0;
+}
+
+.wp-block-woocommerce-product-review-form .rating-error {
+	color: var(--wp--custom--color--error);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+/* "Save my name…": the checkbox comes before its label instead of inside it. */
+.wp-block-woocommerce-product-review-form .comment-form-cookies-consent {
+	display: flex;
+	align-items: flex-start;
+	gap: .625rem;
+}
+
+.wp-block-woocommerce-product-review-form .comment-form-cookies-consent input {
+	flex: none;
+	margin-block-start: .125em;
+}
+
+.wp-block-woocommerce-product-review-form .form-submit {
+	align-self: flex-start;
+}

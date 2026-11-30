@@ -172,3 +172,50 @@ function ks_origin_add_rating_count( $block_content, $block, $instance ) {
 	return is_string( $updated ) ? $updated : $block_content;
 }
 add_filter( 'render_block_woocommerce/product-rating', 'ks_origin_add_rating_count', 10, 3 );
+
+/**
+ * Shortens the review link after the stars on the product page to "(12)", like product cards.
+ *
+ * WooCommerce prints "(12 customer reviews)" linked to the reviews section (`#reviews`, the Product
+ * Reviews title). Screen readers hear "12 reviews". When reviews are closed on the product, the
+ * reviews section doesn't render, so a link to it on the same page becomes plain text.
+ *
+ * @param string   $block_content Rendered Product Rating block markup.
+ * @param array    $block         Parsed block.
+ * @param WP_Block $instance      Block instance with the product in its context.
+ * @return string Block markup with the shorter review count.
+ */
+function ks_origin_shorten_review_link( $block_content, $block, $instance ) {
+	if ( isset( $instance->context['queryId'] ) || empty( $instance->context['postId'] ) || ! str_contains( $block_content, 'wc-block-components-product-rating__reviews_count' ) ) {
+		return $block_content;
+	}
+
+	$product = wc_get_product( $instance->context['postId'] );
+	$count   = $product ? $product->get_review_count() : 0;
+	if ( ! $count ) {
+		return $block_content;
+	}
+
+	$label = sprintf(
+		'<span aria-hidden="true">(%1$s)</span><span class="screen-reader-text">%2$s</span>',
+		esc_html( number_format_i18n( $count ) ),
+		/* translators: %s: number of reviews. */
+		esc_html( sprintf( _n( '%s review', '%s reviews', $count, 'ks-origin' ), number_format_i18n( $count ) ) )
+	);
+
+	$updated = preg_replace_callback(
+		'#<span class="wc-block-components-product-rating__reviews_count">(.*?)</span>#s',
+		static function ( $matches ) use ( $label, $product ) {
+			$href = preg_match( '#href="([^"]*)"#', $matches[1], $href_match ) ? html_entity_decode( $href_match[1] ) : '';
+			if ( '' !== $href && ( ! str_starts_with( $href, '#' ) || comments_open( $product->get_id() ) ) ) {
+				$label = sprintf( '<a class="woocommerce-review-link" href="%1$s">%2$s</a>', esc_url( $href ), $label );
+			}
+			return '<span class="wc-block-components-product-rating__reviews_count ks-rating-count">' . $label . '</span>';
+		},
+		$block_content,
+		1
+	);
+
+	return is_string( $updated ) ? $updated : $block_content;
+}
+add_filter( 'render_block_woocommerce/product-rating', 'ks_origin_shorten_review_link', 10, 3 );
