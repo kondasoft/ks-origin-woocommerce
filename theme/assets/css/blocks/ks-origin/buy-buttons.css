@@ -15,6 +15,15 @@ ks-buy-buttons {
 	gap: 0.75rem;
 }
 
+.ks-buy-now-row {
+	margin-block-start: .75rem;
+}
+
+.ks-buy-now-row .ks-buy-buttons-add {
+	width: 100%;
+	box-sizing: border-box;
+}
+
 .ks-buy-buttons-row .ks-buy-buttons-quantity {
 	flex: 0 0 auto;
 	width: 7.5rem;

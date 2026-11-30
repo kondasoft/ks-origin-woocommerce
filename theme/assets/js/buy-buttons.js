@@ -18,6 +18,7 @@ class KsBuyButtons extends HTMLElement {
 		this.form = this.querySelector( 'form' );
 		this.variationInput = this.querySelector( '[data-ks-variation-id]' );
 		this.button = this.querySelector( '[data-ks-add-to-cart]' );
+		this.buyNow = this.querySelector( '[name="ks_origin_buy_now"]' );
 		this.buttonText = this.querySelector( '[data-ks-add-to-cart-text]' );
 		this.quantity = this.querySelector( '[data-ks-quantity]' );
 		this.message = this.querySelector( '[data-ks-buy-message]' );
@@ -99,11 +100,17 @@ class KsBuyButtons extends HTMLElement {
 			}
 		}
 
-		this.setBusy( true );
+		const submitter = event.submitter || this.button;
+		this.setBusy( true, submitter );
 		this.showMessage( '' );
 
 		try {
 			await window.KsCart.addItem( item );
+
+			if ( submitter === this.buyNow ) {
+				window.location.assign( this.buyNow.dataset.checkoutUrl );
+				return;
+			}
 
 			if ( this.hasAttribute( 'data-redirect-to-cart' ) ) {
 				window.location.assign( this.dataset.cartUrl );
@@ -114,14 +121,14 @@ class KsBuyButtons extends HTMLElement {
 		} catch ( error ) {
 			this.showMessage( error.message, true );
 		} finally {
-			this.setBusy( false );
+			this.setBusy( false, submitter );
 		}
 	}
 
-	setBusy( isBusy ) {
+	setBusy( isBusy, submitter ) {
 		this.busy = isBusy;
-		this.button.classList.toggle( 'is-loading', isBusy );
-		this.button.setAttribute( 'aria-busy', String( isBusy ) );
+		submitter.classList.toggle( 'is-loading', isBusy );
+		submitter.setAttribute( 'aria-busy', String( isBusy ) );
 	}
 
 	/**
@@ -170,12 +177,15 @@ class KsBuyButtons extends HTMLElement {
 		// Until every option is chosen the button only looks unavailable: it stays focusable, and
 		// pressing it says what's missing. A sold-out or missing variation turns it off.
 		this.variationInput.value = variation?.available ? variation.id : '';
-		this.button.disabled = complete && ! variation?.available;
-
-		if ( complete ) {
-			this.button.removeAttribute( 'aria-disabled' );
-		} else {
-			this.button.setAttribute( 'aria-disabled', 'true' );
+		for ( const button of [ this.button, this.buyNow ] ) {
+			if ( button ) {
+				button.disabled = complete && ! variation?.available;
+				if ( complete ) {
+					button.removeAttribute( 'aria-disabled' );
+				} else {
+					button.setAttribute( 'aria-disabled', 'true' );
+				}
+			}
 		}
 		( this.buttonText || this.button ).textContent = text;
 		this.showMessage( '' );

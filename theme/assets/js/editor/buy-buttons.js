@@ -11,15 +11,46 @@
 
 	const SIZE_CLASSES = { sm: 'ks-button-sm ks-input-sm', md: '', lg: 'ks-button-lg ks-input-lg' };
 
+	function buttonSettings( attributes, setAttributes, styleKey, sizeKey ) {
+		return el( Fragment, null,
+			el( SelectControl, {
+				label: __( 'Style', 'ks-origin' ),
+				value: attributes[ styleKey ],
+				options: [
+					{ value: 'accent', label: __( 'Accent solid', 'ks-origin' ) },
+					{ value: 'accent-outline', label: __( 'Accent outline', 'ks-origin' ) },
+					{ value: 'text', label: __( 'Text solid', 'ks-origin' ) },
+					{ value: 'text-outline', label: __( 'Text outline', 'ks-origin' ) },
+				],
+				onChange: ( value ) => setAttributes( { [ styleKey ]: value } ),
+				__nextHasNoMarginBottom: true,
+			} ),
+			el( SelectControl, {
+				label: __( 'Size', 'ks-origin' ),
+				value: attributes[ sizeKey ],
+				options: [
+					{ value: 'sm', label: __( 'Small', 'ks-origin' ) },
+					{ value: 'md', label: __( 'Medium', 'ks-origin' ) },
+					{ value: 'lg', label: __( 'Large', 'ks-origin' ) },
+				],
+				onChange: ( value ) => setAttributes( { [ sizeKey ]: value } ),
+				__nextHasNoMarginBottom: true,
+			} )
+		);
+	}
+
 	wp.blocks.registerBlockType( 'ks-origin/buy-buttons', {
 		apiVersion: 3,
 		title: __( 'Buy Buttons (KS Origin)', 'ks-origin' ),
-		description: __( 'The quantity and the Add to cart button.', 'ks-origin' ),
+		description: __( 'Quantity, Add to cart, and an optional Buy it now button.', 'ks-origin' ),
 		category: 'theme',
 		icon: 'cart',
 		usesContext: [ 'postId' ],
 		supports: { html: false, spacing: { margin: [ 'top', 'bottom' ], padding: [ 'top', 'bottom' ] } },
 		attributes: {
+			showBuyNow: { type: 'boolean', default: false },
+			buyNowStyle: { type: 'string', default: 'text-outline' },
+			buyNowSize: { type: 'string', default: 'md' },
 			showQuantity: { type: 'boolean', default: true },
 			buttonStyle: { type: 'string', default: 'accent' },
 			buttonSize: { type: 'string', default: 'md' },
@@ -43,40 +74,25 @@
 				el(
 					PanelBody,
 					{ title: __( 'Add to cart button', 'ks-origin' ) },
-					el( SelectControl, {
-						label: __( 'Style', 'ks-origin' ),
-						value: attributes.buttonStyle,
-						options: [
-							{ value: 'accent', label: __( 'Accent solid', 'ks-origin' ) },
-							{ value: 'accent-outline', label: __( 'Accent outline', 'ks-origin' ) },
-							{ value: 'text', label: __( 'Text solid', 'ks-origin' ) },
-							{ value: 'text-outline', label: __( 'Text outline', 'ks-origin' ) },
-						],
-						onChange: ( buttonStyle ) => setAttributes( { buttonStyle } ),
-						__nextHasNoMarginBottom: true,
+					buttonSettings( attributes, setAttributes, 'buttonStyle', 'buttonSize' )
+				),
+				el(
+					PanelBody,
+					{ title: __( 'Buy it now', 'ks-origin' ) },
+					el( ToggleControl, {
+						label: __( 'Show Buy it now', 'ks-origin' ),
+						checked: attributes.showBuyNow,
+						onChange: ( showBuyNow ) => setAttributes( { showBuyNow } ),
 					} ),
-					el( SelectControl, {
-						label: __( 'Size', 'ks-origin' ),
-						value: attributes.buttonSize,
-						options: [
-							{ value: 'sm', label: __( 'Small', 'ks-origin' ) },
-							{ value: 'md', label: __( 'Medium', 'ks-origin' ) },
-							{ value: 'lg', label: __( 'Large', 'ks-origin' ) },
-						],
-						onChange: ( buttonSize ) => setAttributes( { buttonSize } ),
-						__nextHasNoMarginBottom: true,
-					} )
+					attributes.showBuyNow && buttonSettings( attributes, setAttributes, 'buyNowStyle', 'buyNowSize' )
 				)
 			),
 			el(
 				'div',
-				useBlockProps( {
-					className: SIZE_CLASSES[ attributes.buttonSize ] || '',
-					'data-button-style': attributes.buttonStyle,
-				} ),
+				useBlockProps(),
 				el(
 					'div',
-					{ className: 'ks-buy-buttons-row' },
+					{ className: 'ks-buy-buttons-row ' + SIZE_CLASSES[ attributes.buttonSize ], 'data-button-style': attributes.buttonStyle },
 					attributes.showQuantity && el(
 						'div',
 						{ className: 'ks-quantity-input ks-buy-buttons-quantity', style: { position: 'relative' } },
@@ -85,6 +101,11 @@
 						el( 'span', { className: 'ks-quantity-input-button ks-quantity-input-increase', 'aria-hidden': 'true' }, '+' )
 					),
 					el( 'span', { className: 'wp-element-button ks-buy-buttons-add' }, __( 'Add to cart', 'ks-origin' ) )
+				),
+				attributes.showBuyNow && el(
+					'div',
+					{ className: 'ks-buy-now-row', 'data-button-style': attributes.buyNowStyle },
+					el( 'span', { className: 'wp-element-button ks-buy-buttons-add ks-button-' + attributes.buyNowSize }, __( 'Buy it now', 'ks-origin' ) )
 				)
 			)
 		),

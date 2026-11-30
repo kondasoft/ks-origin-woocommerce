@@ -56,6 +56,20 @@ function ks_origin_register_buy_buttons_block() {
 					'enum'    => array( 'sm', 'md', 'lg' ),
 					'default' => 'md',
 				),
+				'showBuyNow'   => array(
+					'type'    => 'boolean',
+					'default' => false,
+				),
+				'buyNowStyle'  => array(
+					'type'    => 'string',
+					'enum'    => ks_origin_get_buy_buttons_styles(),
+					'default' => 'text-outline',
+				),
+				'buyNowSize'   => array(
+					'type'    => 'string',
+					'enum'    => array( 'sm', 'md', 'lg' ),
+					'default' => 'md',
+				),
 			),
 			'render_callback' => 'ks_origin_render_buy_buttons_block',
 		)
@@ -126,18 +140,16 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 		wp_enqueue_script( 'ks-origin-quantity-input' );
 	}
 
-	$wrapper_attributes = array_merge(
-		ks_origin_get_buy_buttons_wrapper_attributes( $attributes ),
-		array(
-			'data-product-id'       => $product->get_id(),
-			'data-add-to-cart-text' => $add_text,
-			'data-sold-out-text'    => $sold_out,
-			'data-unavailable-text' => $unavailable,
-			'data-incomplete-text'  => __( 'Choose your options before adding to cart.', 'ks-origin' ),
-			'data-added-text'       => __( 'Added to your cart.', 'ks-origin' ),
-			'data-view-cart-text'   => __( 'View cart', 'ks-origin' ),
-			'data-cart-url'         => wc_get_cart_url(),
-		)
+	$add_attributes     = ks_origin_get_buy_buttons_wrapper_attributes( $attributes );
+	$wrapper_attributes = array(
+		'data-product-id'       => $product->get_id(),
+		'data-add-to-cart-text' => $add_text,
+		'data-sold-out-text'    => $sold_out,
+		'data-unavailable-text' => $unavailable,
+		'data-incomplete-text'  => __( 'Choose your options before adding to cart.', 'ks-origin' ),
+		'data-added-text'       => __( 'Added to your cart.', 'ks-origin' ),
+		'data-view-cart-text'   => __( 'View cart', 'ks-origin' ),
+		'data-cart-url'         => wc_get_cart_url(),
 	);
 
 	// The store's "Redirect to the cart page after successful addition" setting.
@@ -161,7 +173,7 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 				<input type="hidden" name="variation_id" value="" data-ks-variation-id>
 			<?php endif; ?>
 
-			<div class="ks-buy-buttons-row">
+			<div class="ks-buy-buttons-row <?php echo esc_attr( $add_attributes['class'] ); ?>" data-button-style="<?php echo esc_attr( $add_attributes['data-button-style'] ); ?>">
 				<?php if ( ! $show_qty ) : ?>
 					<input type="hidden" name="quantity" value="<?php echo esc_attr( (string) $min_quantity ); ?>">
 				<?php else : ?>
@@ -218,6 +230,24 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 				</button>
 			</div>
 
+			<?php if ( ! empty( $attributes['showBuyNow'] ) && $product->is_type( array( 'simple', 'variable' ) ) ) : ?>
+				<div class="ks-buy-now-row" data-button-style="<?php echo esc_attr( $attributes['buyNowStyle'] ); ?>">
+					<button
+						type="submit"
+						name="ks_origin_buy_now"
+						value="1"
+						class="wp-element-button ks-buy-buttons-add ks-button-<?php echo esc_attr( $attributes['buyNowSize'] ); ?>"
+						data-checkout-url="<?php echo esc_url( wc_get_checkout_url() ); ?>"
+						<?php disabled( ! $in_stock ); ?>
+						<?php if ( $in_stock && $incomplete ) : ?>
+							aria-disabled="true"
+						<?php endif; ?>
+					>
+						<span class="ks-buy-buttons-add-text"><?php esc_html_e( 'Buy it now', 'ks-origin' ); ?></span>
+					</button>
+				</div>
+			<?php endif; ?>
+
 			<p class="ks-buy-buttons-message" role="status" data-ks-buy-message hidden></p>
 		</form>
 	</ks-buy-buttons>
@@ -242,3 +272,14 @@ function ks_origin_get_buy_buttons_wrapper_attributes( $attributes ) {
 		'data-button-style' => $style,
 	);
 }
+
+/**
+ * WooCommerce runs this filter after a successful plain-form addition.
+ */
+function ks_origin_buy_now_redirect( $url, $product ) {
+	if ( $product && isset( $_POST['ks_origin_buy_now'] ) && '1' === $_POST['ks_origin_buy_now'] ) {
+		return wc_get_checkout_url();
+	}
+	return $url;
+}
+add_filter( 'woocommerce_add_to_cart_redirect', 'ks_origin_buy_now_redirect', 10, 2 );
