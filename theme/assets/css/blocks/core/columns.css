@@ -1,6 +1,6 @@
 /*
  * Columns block foundation owned by KS Origin, replacing WordPress's core Columns styles (removed in
- * inc/block-styles.php). Columns stack below 600px (the theme breakpoint; core uses 782px) unless
+ * inc/styles.php). Columns stack below 600px (the theme breakpoint; core uses 782px) unless
  * "Stack on mobile" is off, share the row equally when no width is set, keep the widths set in
  * the block, and stretch to equal heights unless a column sets its own vertical alignment.
  * For a set of equal cards, prefer a Group with Grid layout, which needs no CSS.

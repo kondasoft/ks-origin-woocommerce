@@ -1,6 +1,6 @@
 /*
  * Search block styles owned by KS Origin, replacing WordPress's core Search styles (removed in
- * inc/block-styles.php). The field itself comes from forms.css and the button from the theme.json
+ * inc/styles.php). The field itself comes from forms.css and the button from the theme.json
  * button element; this file lays them out for each button position: outside the field (default),
  * inside it, none, or button only (the field expands when the button is clicked).
  */

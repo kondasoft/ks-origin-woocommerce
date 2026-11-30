@@ -1,6 +1,6 @@
 /*
  * Post Title block styles owned by KS Origin, replacing WordPress's core Post Title styles (removed
- * in inc/block-styles.php): long words wrap, and a linked title keeps the heading's type.
+ * in inc/styles.php): long words wrap, and a linked title keeps the heading's type.
  */
 
 .wp-block-post-title {

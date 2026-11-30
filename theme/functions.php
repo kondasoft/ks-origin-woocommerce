@@ -8,7 +8,8 @@
 
 $ks_origin_includes = array(
 	'inc/assets.php',
-	'inc/block-styles.php',
+	'inc/styles.php',
+	'inc/scripts.php',
 	'inc/patterns.php',
 	'inc/cover.php',
 	'inc/header-blocks.php',

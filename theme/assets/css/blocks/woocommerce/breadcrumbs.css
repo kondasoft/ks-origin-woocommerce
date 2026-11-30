@@ -1,6 +1,6 @@
 /*
  * Store Breadcrumbs block styles owned by KS Origin, replacing WooCommerce's styles (removed in
- * inc/woocommerce.php). Plain labels and separators use a muted text color.
+ * inc/styles.php). Plain labels and separators use a muted text color.
  * The block's font size setting applies to the wrapper.
  */
 

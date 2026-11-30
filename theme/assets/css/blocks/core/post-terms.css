@@ -1,6 +1,6 @@
 /*
  * Post Terms block styles owned by KS Origin, replacing WordPress's core Post Terms styles (removed
- * in inc/block-styles.php): the spaces around the separator are kept, as in "Bags, Shoes".
+ * in inc/styles.php): the spaces around the separator are kept, as in "Bags, Shoes".
  */
 
 .wp-block-post-terms__separator {

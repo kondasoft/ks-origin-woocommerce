@@ -1,6 +1,6 @@
 /*
  * Product Rating block styles owned by KS Origin, replacing WooCommerce's styles (removed in
- * inc/woocommerce.php). WooCommerce drew the stars with its icon font, which no longer loads, so
+ * inc/styles.php). WooCommerce drew the stars with its icon font, which no longer loads, so
  * the theme draws them with Shopify KS Origin's star icon as a CSS mask: five stars at 20% in the
  * text color, and a filled layer clipped to the rating, which WooCommerce sets as an inline width.
  */

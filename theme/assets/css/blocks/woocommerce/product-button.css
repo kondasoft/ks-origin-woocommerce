@@ -1,6 +1,6 @@
 /*
  * Product Button block (Add to cart in product cards) styles owned by KS Origin, replacing
- * WooCommerce's styles (removed in inc/woocommerce.php). The button look comes from theme.json;
+ * WooCommerce's styles (removed in inc/styles.php). The button look comes from theme.json;
  * this file adds the block's Width setting, alignment, the loading spinner while adding to cart,
  * the label animation when the cart count changes, and the "View cart" link shown after adding.
  */

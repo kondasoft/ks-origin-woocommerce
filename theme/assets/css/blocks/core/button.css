@@ -1,6 +1,6 @@
 /*
  * Button block styles owned by KS Origin, replacing WordPress's core Button styles (removed in
- * inc/block-styles.php). Colors, padding, radius, and the Outline style come from theme.json; this
+ * inc/styles.php). Colors, padding, radius, and the Outline style come from theme.json; this
  * file adds the link box and the block's Width setting (25, 50, 75, or 100% of the Buttons row).
  */
 

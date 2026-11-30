@@ -290,6 +290,17 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-catalog-sorting',
+		get_theme_file_uri( 'assets/js/catalog-sorting.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/catalog-sorting.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-product-price',
 		get_theme_file_uri( 'assets/js/product-price.js' ),
 		array(),
@@ -347,6 +358,19 @@ function ks_origin_enqueue_sticky_header( $block_content, $block ) {
 	return $block_content;
 }
 add_filter( 'render_block_core/group', 'ks_origin_enqueue_sticky_header', 10, 2 );
+
+/**
+ * Loads the sorting script on pages that render the Catalog Sorting block.
+ *
+ * @param string $block_content Rendered block markup.
+ * @return string Unchanged block markup.
+ */
+function ks_origin_enqueue_catalog_sorting( $block_content ) {
+	wp_enqueue_script( 'ks-origin-catalog-sorting' );
+
+	return $block_content;
+}
+add_filter( 'render_block_woocommerce/catalog-sorting', 'ks_origin_enqueue_catalog_sorting' );
 
 /**
  * Enqueues the theme's Site Editor scripts.
@@ -517,19 +541,3 @@ function ks_origin_find_font_face_url( $font_faces, $weight ) {
 
 	return '';
 }
-
-/**
- * Logs the active theme name and version in the browser console, matching Shopify KS Origin.
- */
-function ks_origin_print_theme_console_info() {
-	$theme         = wp_get_theme();
-	$theme_name    = $theme->get( 'Name' ) ? $theme->get( 'Name' ) : 'KS Origin';
-	$theme_version = $theme->get( 'Version' );
-	$version_part  = $theme_version ? ' v' . $theme_version : '';
-
-	printf(
-		'<script>console.info(%s,"background:#020617;color:#f9fafb;padding:2px 8px;border-radius:4px;font-weight:700;","font-weight:700;","","");</script>' . "\n",
-		wp_json_encode( '%c' . $theme_name . ' theme%c' . $version_part . ' %cby KondaSoft%c https://kondasoft.com' )
-	);
-}
-add_action( 'wp_footer', 'ks_origin_print_theme_console_info', 99 );

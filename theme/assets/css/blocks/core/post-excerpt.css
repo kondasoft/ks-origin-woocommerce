@@ -1,6 +1,6 @@
 /*
  * Post Excerpt block styles owned by KS Origin, replacing WordPress's core Post Excerpt styles
- * (removed in inc/block-styles.php): the excerpt paragraph takes the block's spacing, and the
+ * (removed in inc/styles.php): the excerpt paragraph takes the block's spacing, and the
  * "read more" link sits on its own line below.
  */
 

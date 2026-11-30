@@ -466,6 +466,18 @@
 		}
 	}, true );
 
+	// Sorting (catalog-sorting.js) updates the results in place too, keeping the active filters.
+	document.addEventListener( 'ks-origin:collection-navigate', ( event ) => {
+		const form = document.querySelector( '[data-ks-filters-form]' );
+		if ( ! form ) {
+			return;
+		}
+
+		event.preventDefault();
+		clearDebounce();
+		fetchAndUpdate( form, event.detail.url );
+	} );
+
 	document.addEventListener( 'submit', async ( event ) => {
 		const form = event.target.closest( '[data-ks-filters-form]' );
 		if ( ! form ) {

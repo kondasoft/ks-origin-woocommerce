@@ -1,6 +1,6 @@
 /*
  * Post Template block styles owned by KS Origin, replacing WordPress's core Post Template styles
- * (removed in inc/block-styles.php): the repeating list inside a Query Loop, used by the blog,
+ * (removed in inc/styles.php): the repeating list inside a Query Loop, used by the blog,
  * archive, and search results templates. Core's pre-6.3 flex "grid" (`is-flex-container`) is
  * left out; Query Loops now use the layout engine's grid.
  */

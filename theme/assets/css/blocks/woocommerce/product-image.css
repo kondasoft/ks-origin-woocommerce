@@ -1,6 +1,6 @@
 /*
  * Product Image block styles owned by KS Origin, replacing WooCommerce's styles (removed in
- * inc/woocommerce.php). The image fills its block with the theme radius, and an overlay
+ * inc/styles.php). The image fills its block with the theme radius, and an overlay
  * container holds the Sale badge in a corner, like Shopify KS Origin's product card badge.
  * An aspect ratio chosen in the block is applied inline by WooCommerce.
  */

@@ -1,6 +1,6 @@
 /*
  * Catalog Sorting block styles owned by KS Origin, replacing WooCommerce's styles (removed in
- * inc/woocommerce.php). The select's look comes from forms.css; this file sizes it to its content
+ * inc/styles.php). The select's look comes from forms.css; this file sizes it to its content
  * instead of filling the row, so the sorting stays beside the results count on mobile, and adds
  * an up/down sort icon inside it on the left.
  */

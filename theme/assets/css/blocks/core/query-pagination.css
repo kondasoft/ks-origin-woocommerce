@@ -1,6 +1,6 @@
 /*
  * Query Pagination block styles owned by KS Origin, replacing WordPress's core Query Pagination
- * styles (removed in inc/block-styles.php), used by blog, archive, search, and shop listings.
+ * styles (removed in inc/styles.php), used by blog, archive, search, and shop listings.
  * Page links are boxed like Shopify KS Origin's pagination, with the current page in an accent tint.
  */
 

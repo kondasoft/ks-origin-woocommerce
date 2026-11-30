@@ -35,7 +35,7 @@ Text Domain: ks-origin
 }
 
 /*
- * WordPress essentials. The theme removes core block styles on the front end (inc/block-styles.php),
+ * WordPress essentials. The theme removes core block styles on the front end (inc/styles.php),
  * so it rebuilds the few shared rules that WordPress and WooCommerce markup depends on.
  */
 

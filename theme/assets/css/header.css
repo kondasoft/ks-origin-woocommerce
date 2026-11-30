@@ -7,7 +7,7 @@
 
 /*
  * Navigation block foundation, replacing WordPress's core Navigation styles (removed in
- * inc/block-styles.php) for every Navigation block, header and footer alike. Only what is visible
+ * inc/styles.php) for every Navigation block, header and footer alike. Only what is visible
  * on first paint lives here: list resets, the menu row, links, submenu toggles, the hidden state
  * of dropdowns, and which of the menu button or inline menu shows. Open states and dropdown panel
  * styles are in header-lazy.css.

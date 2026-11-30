@@ -1,7 +1,7 @@
 /*
  * Product Template block styles owned by KS Origin: the product grid inside a Product Collection
  * and the card layout of each product, replacing WooCommerce's styles (removed in
- * inc/woocommerce.php). Modeled on Shopify KS Origin's featured collection grid and product card.
+ * inc/styles.php). Modeled on Shopify KS Origin's featured collection grid and product card.
  * Not the single product page: this block is the repeating card inside Product Collection, like
  * Post Template inside a Query Loop. The product page's blocks have their own files.
  */
