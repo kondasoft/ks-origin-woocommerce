@@ -110,3 +110,10 @@
 		animation: none;
 	}
 }
+
+/* WooCommerce's message when the product couldn't be added (assets/js/product-button.js). */
+.ks-product-button-error {
+	color: var(--wp--custom--color--error);
+	font-size: var(--wp--preset--font-size--small);
+	text-align: center;
+}

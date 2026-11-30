@@ -159,6 +159,17 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-product-button',
+		get_theme_file_uri( 'assets/js/product-button.js' ),
+		array( 'ks-origin-cart' ),
+		filemtime( get_theme_file_path( 'assets/js/product-button.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-quantity-input',
 		get_theme_file_uri( 'assets/js/quantity-input.js' ),
 		array(),
@@ -218,6 +229,23 @@ function ks_origin_enqueue_cart_script() {
 
 	wp_enqueue_script( 'ks-origin-cart' );
 }
+
+/**
+ * Loads the theme's card Add to cart script on pages with a Product Button that adds to the cart
+ * (simple products); other products' buttons are links.
+ *
+ * @param string $block_content Rendered Product Button block markup.
+ * @return string Unchanged block markup.
+ */
+function ks_origin_enqueue_product_button( $block_content ) {
+	if ( str_contains( $block_content, 'ajax_add_to_cart' ) ) {
+		ks_origin_enqueue_cart_script();
+		wp_enqueue_script( 'ks-origin-product-button' );
+	}
+
+	return $block_content;
+}
+add_filter( 'render_block_woocommerce/product-button', 'ks_origin_enqueue_product_button' );
 
 /**
  * Loads the header reveal script only on pages that render a group with "Hide on scroll down" on.
@@ -375,6 +403,9 @@ function ks_origin_get_removed_scripts() {
 	 *   product-filters.js does when the filters drawer is on the page.
 	 * - `@wordpress/block-library/navigation/view`: the Navigation block's script. The theme's header
 	 *   opens submenus on hover and focus in CSS, with megamenu.js and the `<ks-mobile-menu>` drawer.
+	 * - `woocommerce/product-button`: Add to cart on product cards, replaced by the theme's
+	 *   product-button.js. With it go the Interactivity API runtime and WooCommerce's stores, about
+	 *   23 KB gzip on every page with product cards.
 	 * - `woocommerce/product-elements`, on pages where the theme's Variant picker renders: it swaps in
 	 *   the chosen variation's price, SKU, and stock from WooCommerce's private store, which the picker
 	 *   doesn't fill; the picker swaps the price itself. Mostly a bundled HTML sanitizer, 11 KB gzip.
@@ -387,6 +418,7 @@ function ks_origin_get_removed_scripts() {
 		'wc-single-product',
 		'woocommerce/catalog-sorting',
 		'woocommerce/product-collection',
+		'woocommerce/product-button',
 		'@wordpress/block-library/navigation/view',
 	);
 
