@@ -285,6 +285,10 @@ function ks_origin_get_removed_scripts() {
 	 * - `woocommerce`: WooCommerce's classic script, with jQuery, blockUI, and js-cookie, on every
 	 *   page. On block pages it only submits the classic sort dropdown (the theme's
 	 *   catalog-sorting.js does that) and dismisses the demo store notice.
+	 * - `wc-add-to-cart`: WooCommerce's classic AJAX add to cart, with jQuery and blockUI, on every
+	 *   page when "Enable AJAX add to cart buttons" is on. The Product Button block drops it where
+	 *   it renders; elsewhere (blog, pages, search) nothing uses it, and classic shortcode buttons
+	 *   still add to the cart through a page load.
 	 * - `wc-single-product`: the classic product page's tabs, review stars, and gallery. The theme
 	 *   has its own gallery; the product details are next to be restyled.
 	 * - `woocommerce/catalog-sorting`: sorting through WooCommerce's router, replaced by the
@@ -300,6 +304,7 @@ function ks_origin_get_removed_scripts() {
 		'ks_origin_removed_scripts',
 		array(
 			'woocommerce',
+			'wc-add-to-cart',
 			'wc-single-product',
 			'woocommerce/catalog-sorting',
 			'woocommerce/product-collection',
