@@ -528,6 +528,10 @@ function ks_origin_enqueue_editor_assets() {
 			'path' => 'assets/js/editor/cart.js',
 			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
+		'ks-origin-editor-payment-icons'  => array(
+			'path' => 'assets/js/editor/payment-icons.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
 	);
 
 	foreach ( $scripts as $handle => $script ) {
@@ -546,6 +550,14 @@ function ks_origin_enqueue_editor_assets() {
 		'window.ksOrigin = window.ksOrigin || {}; window.ksOrigin.icons = ' . wp_json_encode( ks_origin_get_icons() ) . ';',
 		'before'
 	);
+
+	if ( function_exists( 'ks_origin_get_payment_icons' ) ) {
+		wp_add_inline_script(
+			'ks-origin-editor-payment-icons',
+			'window.ksOriginPaymentIcons = ' . wp_json_encode( ks_origin_get_payment_icons() ) . ';',
+			'before'
+		);
+	}
 }
 add_action( 'enqueue_block_editor_assets', 'ks_origin_enqueue_editor_assets' );
 

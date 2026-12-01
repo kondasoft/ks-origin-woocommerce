@@ -372,6 +372,8 @@ if ( '' === trim( (string) $ks_origin_tagline ) ) {
 			?>
 		</p>
 		<!-- /wp:paragraph -->
+
+		<!-- wp:ks-origin/payment-icons /-->
 	</div>
 	<!-- /wp:group -->
 </div>

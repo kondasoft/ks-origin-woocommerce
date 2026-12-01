@@ -171,6 +171,10 @@
 	opacity: 1;
 }
 
+.ks-footer-bottom .wp-block-ks-origin-payment-icons {
+	margin-top: 0.75rem;
+}
+
 .ks-footer-bottom .ks-footer-credit {
 	display: inline-flex;
 	flex-wrap: wrap;
