@@ -101,7 +101,7 @@
 	display: none;
 }
 
-/* A hidden block still counts as a previous sibling, so drop the block gap it would leave below it. */
-.wc-block-store-notices:not(:has(.wc-block-components-notice-banner)) + * {
+/* A hidden first-child notice block still counts as a previous sibling, so drop the block gap it would leave at the top. */
+.wc-block-store-notices:first-child:not(:has(.wc-block-components-notice-banner)) + * {
 	margin-block-start: 0;
 }
