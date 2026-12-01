@@ -1,0 +1,70 @@
+/*
+ * Post Comments Form block styles owned by KS Origin, replacing WordPress's core Post Comments
+ * Form styles (removed in inc/styles.php). Fields, labels, and checkboxes come from forms.css and
+ * the submit button from theme.json; this file lays out the form with a 2-column Name/Email row
+ * from 600px, matching Shopify KS Origin's comment form and the theme's Product Review Form.
+ */
+
+.wp-block-comment-template + .wp-block-post-comments-form,
+.wp-block-comments-pagination + .wp-block-post-comments-form {
+	margin-block-start: var(--wp--preset--spacing--40);
+}
+
+.wp-block-post-comments-form .comment-reply-title {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--x-large);
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.wp-block-post-comments-form #cancel-comment-reply-link {
+	margin-inline-start: 0.75rem;
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 400;
+}
+
+.wp-block-post-comments-form .comment-form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.25rem;
+	margin-block-start: 1.25rem;
+}
+
+@media (width >= 600px) {
+	.wp-block-post-comments-form .comment-form {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.wp-block-post-comments-form .comment-form > * {
+		grid-column: 1 / -1;
+	}
+
+	.wp-block-post-comments-form .comment-form > :is(.comment-form-author, .comment-form-email) {
+		grid-column: auto;
+	}
+}
+
+.wp-block-post-comments-form .comment-form > * {
+	margin: 0;
+}
+
+.wp-block-post-comments-form :is(.comment-notes, .logged-in-as) {
+	color: color-mix(in srgb, currentColor 70%, transparent);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+/* "Save my name…": WordPress renders the checkbox before its label instead of wrapping it. */
+.wp-block-post-comments-form .comment-form-cookies-consent {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.625rem;
+}
+
+.wp-block-post-comments-form .comment-form-cookies-consent input {
+	flex: none;
+	margin-block-start: 0.125em;
+}
+
+.wp-block-post-comments-form .form-submit {
+	justify-self: start;
+}

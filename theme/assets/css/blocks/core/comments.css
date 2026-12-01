@@ -1,0 +1,20 @@
+/*
+ * Comments block styles owned by KS Origin, replacing WordPress's core Comments styles (removed in
+ * inc/styles.php): separates the reader discussion from the article footer with a dotted divider
+ * and keeps anchor jumps to #comments clear of the sticky header.
+ */
+
+.wp-block-comments {
+	overflow-wrap: anywhere;
+}
+
+.ks-article-comments {
+	margin-block-start: var(--wp--preset--spacing--50);
+	padding-block-start: var(--wp--preset--spacing--40);
+	border-top: 1px var(--wp--custom--border--divider-style) color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+}
+
+.wp-block-comments-title {
+	margin-block: 0;
+	scroll-margin-block-start: var(--wp--preset--spacing--80);
+}

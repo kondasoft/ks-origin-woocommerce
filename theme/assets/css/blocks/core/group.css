@@ -1,0 +1,13 @@
+/*
+ * Group block styles owned by KS Origin, replacing WordPress's core Group styles (removed in
+ * inc/styles.php): keeps padded Group blocks within their container width and gives constrained
+ * groups a positioning context.
+ */
+
+.wp-block-group {
+	box-sizing: border-box;
+}
+
+:where(.wp-block-group.wp-block-group-is-layout-constrained) {
+	position: relative;
+}

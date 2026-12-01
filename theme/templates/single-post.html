@@ -10,7 +10,7 @@
 <main class="wp-block-group">
 	<!-- wp:post-featured-image {
 		"align": "wide",
-		"aspectRatio": "4/3",
+		"aspectRatio": "16/9",
 		"scale": "cover",
 		"style": {
 			"spacing": {
@@ -77,6 +77,74 @@
 	<!-- wp:pattern {
 		"slug": "ks-origin/article-footer"
 	} /-->
+
+	<!-- wp:comments {
+		"className": "ks-article-comments"
+	} -->
+	<div class="wp-block-comments ks-article-comments">
+		<!-- wp:comments-title {
+			"showPostTitle": false,
+			"level": 2
+		} /-->
+
+		<!-- wp:comment-template -->
+			<!-- wp:group {
+				"className": "ks-comment-header",
+				"layout": {
+					"type": "flex",
+					"flexWrap": "wrap",
+					"verticalAlignment": "center"
+				}
+			} -->
+			<div class="wp-block-group ks-comment-header">
+				<!-- wp:comment-author-name {
+					"fontSize": "small"
+				} /-->
+
+				<!-- wp:comment-date {
+					"fontSize": "small"
+				} /-->
+			</div>
+			<!-- /wp:group -->
+
+			<!-- wp:comment-content /-->
+
+			<!-- wp:group {
+				"className": "ks-comment-actions",
+				"style": {
+					"spacing": { "blockGap": "var:preset|spacing|20" }
+				},
+				"layout": {
+					"type": "flex",
+					"flexWrap": "wrap"
+				}
+			} -->
+			<div class="wp-block-group ks-comment-actions">
+				<!-- wp:comment-reply-link {
+					"fontSize": "small"
+				} /-->
+
+				<!-- wp:comment-edit-link {
+					"fontSize": "small"
+				} /-->
+			</div>
+			<!-- /wp:group -->
+		<!-- /wp:comment-template -->
+
+		<!-- wp:comments-pagination {
+			"layout": {
+				"type": "flex",
+				"justifyContent": "center"
+			}
+		} -->
+			<!-- wp:comments-pagination-previous /-->
+			<!-- wp:comments-pagination-numbers /-->
+			<!-- wp:comments-pagination-next /-->
+		<!-- /wp:comments-pagination -->
+
+		<!-- wp:post-comments-form /-->
+	</div>
+	<!-- /wp:comments -->
 </main>
 <!-- /wp:group -->
 

@@ -79,7 +79,7 @@
 		<!-- wp:post-title {
 			"level": 2,
 			"isLink": true,
-			"fontSize": "x-large"
+			"fontSize": "large"
 		} /-->
 
 		<!-- wp:group {

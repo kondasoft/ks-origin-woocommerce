@@ -24,7 +24,7 @@
 	display: none;
 }
 
-.ks-article-navigation > * {
+.ks-article-navigation.wp-block-group > * {
 	margin-block: 0;
 }
 

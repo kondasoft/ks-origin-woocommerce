@@ -1,11 +1,12 @@
 /*
  * Read More block styles owned by KS Origin, replacing WordPress's core Read More styles (removed
  * in inc/styles.php). Styled as a compact outline button in the surrounding text color, matching
- * Shopify KS Origin's article card "Read more" button; wrapped in :where() so block color, border,
- * and typography settings in the Site Editor override cleanly.
+ * Shopify KS Origin's article card "Read more" button. Uses `a.wp-block-read-more` (0,1,1) so it
+ * beats theme.json's global link rule (`:root :where(a:...)`, 0,1,0) printed later in head, while
+ * keeping `:where()` guards so Site Editor color and decoration settings override cleanly.
  */
 
-:where(.wp-block-read-more) {
+a.wp-block-read-more {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -15,29 +16,35 @@
 	border: 1px solid currentColor;
 	border-radius: var(--wp--preset--border-radius--medium);
 	background-color: transparent;
-	color: inherit;
 	font-size: var(--wp--preset--font-size--small);
 	font-weight: 500;
 	line-height: 1.3;
-	text-decoration: none;
 	transition: opacity 200ms ease-out;
 }
 
-:where(.wp-block-read-more):hover {
+a.wp-block-read-more:where(:not(.has-text-color)) {
+	color: inherit;
+}
+
+a.wp-block-read-more:where(:not([style*='text-decoration'])) {
+	text-decoration: none;
+}
+
+a.wp-block-read-more:hover {
 	opacity: 0.85;
 }
 
-:where(.wp-block-read-more):active {
+a.wp-block-read-more:active {
 	opacity: 0.7;
 }
 
-:where(.wp-block-read-more):focus-visible {
+a.wp-block-read-more:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:where(.wp-block-read-more) {
+	a.wp-block-read-more {
 		transition: none;
 	}
 }
