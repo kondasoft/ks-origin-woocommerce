@@ -26,3 +26,24 @@
 		top: calc(var(--wp-admin--admin-bar--height, 0px) + var(--ks-sticky-header-height, 0px) + 1rem);
 	}
 }
+
+/*
+ * When a product has no reviews yet, collapse the 60/40 split into a centered single-column stack
+ * so the title and "No reviews yet." sit cleanly above the review form instead of beside an empty column.
+ */
+body:not(.editor-styles-wrapper) .wp-block-woocommerce-product-reviews:not(:has(.wp-block-woocommerce-product-review-template)) > .wp-block-columns {
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--30);
+	max-width: var(--wp--style--global--content-size);
+	margin-inline: auto;
+}
+
+body:not(.editor-styles-wrapper) .wp-block-woocommerce-product-reviews:not(:has(.wp-block-woocommerce-product-review-template)) > .wp-block-columns > .wp-block-column {
+	position: static;
+	flex-basis: auto !important;
+	width: 100%;
+}
+
+body:not(.editor-styles-wrapper) .wp-block-woocommerce-product-reviews:not(:has(.wp-block-woocommerce-product-review-template)) > .wp-block-columns > .wp-block-column:first-child {
+	text-align: center;
+}
