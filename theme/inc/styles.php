@@ -41,6 +41,7 @@ function ks_origin_setup() {
 				'assets/css/notices.css',
 				'assets/css/header.css',
 				'assets/css/collection.css',
+				'assets/css/order-confirmation.css',
 				// The editor has no first paint to protect, so it loads the deferred overlay styles too.
 				'assets/css/header-lazy.css',
 				'assets/css/dialog-lazy.css',
@@ -106,6 +107,16 @@ function ks_origin_enqueue_styles() {
 			get_theme_file_uri( 'assets/css/account.css' ),
 			array( 'ks-origin', 'ks-origin-forms' ),
 			filemtime( get_theme_file_path( 'assets/css/account.css' ) )
+		);
+	}
+
+	// Order Confirmation receipt layout, tables, and address cards: only on the order-received endpoint.
+	if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
+		wp_enqueue_style(
+			'ks-origin-order-confirmation',
+			get_theme_file_uri( 'assets/css/order-confirmation.css' ),
+			array( 'ks-origin', 'ks-origin-forms' ),
+			filemtime( get_theme_file_path( 'assets/css/order-confirmation.css' ) )
 		);
 	}
 
@@ -446,6 +457,11 @@ function ks_origin_is_wc_block_cart_or_checkout() {
  */
 function ks_origin_keep_woocommerce_app_styles() {
 	if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+		// Order Confirmation renders server-side blocks that KS Origin styles in order-confirmation.css.
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
+			return false;
+		}
+
 		return true;
 	}
 
@@ -463,10 +479,6 @@ function ks_origin_keep_woocommerce_app_styles() {
  */
 function ks_origin_filter_woocommerce_classic_styles( $styles ) {
 	if ( ! ks_origin_keep_woocommerce_app_styles() || ks_origin_is_wc_block_cart_or_checkout() ) {
-		return array();
-	}
-
-	if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
 		return array();
 	}
 
