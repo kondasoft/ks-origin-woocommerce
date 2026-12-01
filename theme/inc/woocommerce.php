@@ -1,7 +1,7 @@
 <?php
 /**
- * WooCommerce integration: breadcrumb and catalog sorting markup. WooCommerce's stylesheets and
- * scripts are handled in inc/styles.php and inc/scripts.php.
+ * WooCommerce integration: breadcrumb, catalog sorting, and account order status markup.
+ * WooCommerce's stylesheets and scripts are handled in inc/styles.php and inc/scripts.php.
  */
 
 /**
@@ -41,3 +41,24 @@ function ks_origin_catalog_sorting_mobile_label( $block_content ) {
 	);
 }
 add_filter( 'render_block_woocommerce/catalog-sorting', 'ks_origin_catalog_sorting_mobile_label' );
+
+/**
+ * Wraps the order status text on My Account → Orders in a badge span so it can be styled per
+ * status without overriding WooCommerce's `myaccount/orders.php` template.
+ *
+ * @param WC_Order $order Order being rendered.
+ */
+function ks_origin_account_order_status_badge( $order ) {
+	if ( ! is_object( $order ) || ! method_exists( $order, 'get_status' ) || ! function_exists( 'wc_get_order_status_name' ) ) {
+		return;
+	}
+
+	$status = $order->get_status();
+
+	printf(
+		'<span class="ks-order-status ks-order-status--%s">%s</span>',
+		esc_attr( sanitize_html_class( $status ) ),
+		esc_html( wc_get_order_status_name( $status ) )
+	);
+}
+add_action( 'woocommerce_my_account_my_orders_column_order-status', 'ks_origin_account_order_status_badge' );

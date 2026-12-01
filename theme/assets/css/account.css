@@ -329,6 +329,58 @@
 	}
 }
 
+/* Order status badges (wrapped via ks_origin_account_order_status_badge in inc/woocommerce.php). */
+.ks-order-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.25rem 0.625rem;
+	border-radius: var(--wp--preset--border-radius--full);
+	background-color: var(--wp--preset--color--surface);
+	color: color-mix(in srgb, currentColor 75%, transparent);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 500;
+	line-height: 1.25;
+	white-space: nowrap;
+}
+
+.ks-order-status::before {
+	content: '';
+	flex: 0 0 auto;
+	width: 0.375rem;
+	height: 0.375rem;
+	border-radius: 50%;
+	background-color: currentColor;
+}
+
+.ks-order-status--completed {
+	--ks-status-color: var(--wp--custom--color--success);
+}
+
+.ks-order-status--processing {
+	--ks-status-color: var(--wp--preset--color--accent);
+}
+
+.ks-order-status--on-hold,
+.ks-order-status--pending {
+	--ks-status-color: var(--wp--custom--color--warning);
+}
+
+.ks-order-status--failed {
+	--ks-status-color: var(--wp--custom--color--error);
+}
+
+.ks-order-status:is(
+	.ks-order-status--completed,
+	.ks-order-status--processing,
+	.ks-order-status--on-hold,
+	.ks-order-status--pending,
+	.ks-order-status--failed
+) {
+	background-color: color-mix(in srgb, var(--ks-status-color) 10%, transparent);
+	color: var(--ks-status-color);
+}
+
 .woocommerce-account .shop_table .button {
 	display: inline-flex;
 	align-items: center;
