@@ -7,6 +7,11 @@
  * and focus rings onto KS Origin's `theme.json` tokens.
  */
 
+/* Focused checkout width (1200px) so header, form, summary, and footer share clean rails. */
+body.woocommerce-checkout {
+	--wp--style--global--wide-size: 75rem;
+}
+
 /* Map WooCommerce's Checkout separator token to KS Origin's border opacity. */
 .wp-block-woocommerce-checkout {
 	--wc-separator-color: color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
