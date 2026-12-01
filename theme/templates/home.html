@@ -8,33 +8,13 @@
 	"layout": { "type": "constrained" }
 } -->
 <main class="wp-block-group">
-	<!-- wp:query {
-		"query": {
-			"inherit": true
-		}
-	} -->
-	<div class="wp-block-query">
-		<!-- wp:post-template -->
-			<!-- wp:post-title {
-				"isLink": true
-			} /-->
-			<!-- wp:post-date /-->
-			<!-- wp:post-excerpt /-->
-		<!-- /wp:post-template -->
+	<!-- wp:pattern {
+		"slug": "ks-origin/blog-header"
+	} /-->
 
-		<!-- wp:query-pagination -->
-			<!-- wp:query-pagination-previous /-->
-			<!-- wp:query-pagination-numbers /-->
-			<!-- wp:query-pagination-next /-->
-		<!-- /wp:query-pagination -->
-
-		<!-- wp:query-no-results -->
-			<!-- wp:pattern {
-				"slug": "ks-origin/archive-no-results"
-			} /-->
-		<!-- /wp:query-no-results -->
-	</div>
-	<!-- /wp:query -->
+	<!-- wp:pattern {
+		"slug": "ks-origin/blog-query"
+	} /-->
 </main>
 <!-- /wp:group -->
 

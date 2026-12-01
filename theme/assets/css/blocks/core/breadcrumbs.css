@@ -1,0 +1,51 @@
+/*
+ * Breadcrumbs block styles owned by KS Origin, replacing WordPress's core Breadcrumbs styles
+ * (removed in inc/styles.php). Matches Store Breadcrumbs and Shopify KS Origin's breadcrumb trail:
+ * linked ancestors inherit text color without underline, while separators and the current item
+ * use muted text.
+ */
+
+.wp-block-breadcrumbs {
+	box-sizing: border-box;
+}
+
+.wp-block-breadcrumbs ol {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.is-content-justification-center > .wp-block-breadcrumbs ol,
+.has-text-align-center .wp-block-breadcrumbs ol {
+	justify-content: center;
+}
+
+.is-content-justification-right > .wp-block-breadcrumbs ol,
+.has-text-align-right .wp-block-breadcrumbs ol {
+	justify-content: flex-end;
+}
+
+.wp-block-breadcrumbs li {
+	display: flex;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+}
+
+.wp-block-breadcrumbs a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.wp-block-breadcrumbs li:not(:last-child)::after {
+	content: var(--separator, '/') / '';
+	margin-inline: 0.5rem;
+	color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.wp-block-breadcrumbs [aria-current='page'] {
+	color: color-mix(in srgb, currentColor 65%, transparent);
+}

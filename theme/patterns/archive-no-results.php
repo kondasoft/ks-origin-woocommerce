@@ -5,6 +5,23 @@
  * Inserter: no
  */
 ?>
-<!-- wp:paragraph -->
-<p><?php esc_html_e( 'No posts found.', 'ks-origin' ); ?></p>
+<!-- wp:paragraph {
+	"align": "center",
+	"style": {
+		"spacing": {
+			"padding": {
+				"top": "var:preset|spacing|60",
+				"bottom": "var:preset|spacing|60"
+			}
+		}
+	}
+} -->
+<p
+	class="has-text-align-center"
+	style="
+		padding-top: var(--wp--preset--spacing--60);
+		padding-bottom: var(--wp--preset--spacing--60);
+	">
+	<?php esc_html_e( 'No posts found.', 'ks-origin' ); ?>
+</p>
 <!-- /wp:paragraph -->

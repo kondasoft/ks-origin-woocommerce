@@ -15,6 +15,9 @@ changes to templates, patterns, or settings.
   loading, preselected card swatches, live variation switching, and Cart drawer integration.
 - **Button style** selector in the Site Editor for `woocommerce/product-button` alongside Button
   size.
+- Blog index and archive templates (`home.html`, `archive.html`) with a centered surface header
+  banner, breadcrumbs, post count and category filter toolbar, 1/2/3-column article card grid, and
+  per-block core stylesheets.
 
 ### Fixed
 

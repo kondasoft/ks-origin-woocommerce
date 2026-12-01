@@ -1,0 +1,13 @@
+/*
+ * Post Author Name block styles owned by KS Origin, replacing WordPress's core Post Author Name
+ * styles (removed in inc/styles.php): linked author names inherit the surrounding text color.
+ */
+
+.wp-block-post-author-name a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.wp-block-post-author-name a:hover {
+	text-decoration: underline;
+}

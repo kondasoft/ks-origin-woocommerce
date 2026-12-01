@@ -1,8 +1,14 @@
 /*
  * Term Description block styles owned by KS Origin, replacing WordPress's core Term Description
- * styles (removed in inc/styles.php): the description's paragraphs take the block's spacing.
+ * styles (removed in inc/styles.php): the description's paragraphs take the block's spacing, and
+ * centered archive descriptions stay within the readable content width.
  */
 
 .wp-block-term-description p {
 	margin-block: 0;
+}
+
+.wp-block-term-description.has-text-align-center {
+	max-width: var(--wp--style--global--content-size);
+	margin-inline: auto;
 }

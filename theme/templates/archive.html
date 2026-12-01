@@ -8,38 +8,65 @@
 	"layout": { "type": "constrained" }
 } -->
 <main class="wp-block-group">
-	<!-- wp:query-title {
-		"type": "archive"
-	} /-->
-	<!-- wp:term-description /-->
-
-	<!-- wp:query {
-		"query": {
-			"inherit": true
-		}
+	<!-- wp:group {
+		"tagName": "header",
+		"align": "full",
+		"className": "ks-blog-header",
+		"backgroundColor": "surface",
+		"style": {
+			"spacing": {
+				"padding": {
+					"top": "var:preset|spacing|50",
+					"bottom": "var:preset|spacing|50"
+				}
+			}
+		},
+		"layout": { "type": "constrained" }
 	} -->
-	<div class="wp-block-query">
-		<!-- wp:post-template -->
-			<!-- wp:post-title {
-				"isLink": true
+	<header
+		class="wp-block-group alignfull ks-blog-header has-surface-background-color has-background"
+		style="
+			padding-top: var(--wp--preset--spacing--50);
+			padding-bottom: var(--wp--preset--spacing--50);
+		">
+		<!-- wp:group {
+			"align": "wide",
+			"style": {
+				"spacing": { "blockGap": "var:preset|spacing|10" }
+			},
+			"layout": {
+				"type": "flex",
+				"orientation": "vertical",
+				"justifyContent": "center"
+			}
+		} -->
+		<div class="wp-block-group alignwide">
+			<!-- wp:breadcrumbs {
+				"fontSize": "small"
 			} /-->
-			<!-- wp:post-date /-->
-			<!-- wp:post-excerpt /-->
-		<!-- /wp:post-template -->
 
-		<!-- wp:query-pagination -->
-			<!-- wp:query-pagination-previous /-->
-			<!-- wp:query-pagination-numbers /-->
-			<!-- wp:query-pagination-next /-->
-		<!-- /wp:query-pagination -->
-
-		<!-- wp:query-no-results -->
-			<!-- wp:pattern {
-				"slug": "ks-origin/archive-no-results"
+			<!-- wp:query-title {
+				"type": "archive",
+				"showPrefix": false,
+				"textAlign": "center"
 			} /-->
-		<!-- /wp:query-no-results -->
-	</div>
-	<!-- /wp:query -->
+
+			<!-- wp:term-description {
+				"textAlign": "center",
+				"style": {
+					"spacing": {
+						"margin": { "top": "var:preset|spacing|10" }
+					}
+				}
+			} /-->
+		</div>
+		<!-- /wp:group -->
+	</header>
+	<!-- /wp:group -->
+
+	<!-- wp:pattern {
+		"slug": "ks-origin/blog-query"
+	} /-->
 </main>
 <!-- /wp:group -->
 

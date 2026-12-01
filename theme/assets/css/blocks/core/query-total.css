@@ -1,0 +1,9 @@
+/*
+ * Query Total block styles owned by KS Origin, replacing WordPress's core Query Total styles
+ * (removed in inc/styles.php): compact post count beside the blog filter, matching Product
+ * Results Count. A font size set on the block still applies.
+ */
+
+:where(.wp-block-query-total) {
+	font-size: var(--wp--preset--font-size--small);
+}

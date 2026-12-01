@@ -1,8 +1,8 @@
 /*
  * Post Template block styles owned by KS Origin, replacing WordPress's core Post Template styles
- * (removed in inc/styles.php): the repeating list inside a Query Loop, used by the blog,
- * archive, and search results templates. Core's pre-6.3 flex "grid" (`is-flex-container`) is
- * left out; Query Loops now use the layout engine's grid.
+ * (removed in inc/styles.php): the repeating list or grid inside a Query Loop, used by the blog,
+ * archive, and search results templates. Grid layouts follow Shopify KS Origin's article grid
+ * (1 column on mobile, 2 on tablet, block column count on desktop) and stretched-link cards.
  */
 
 .wp-block-post-template {
@@ -13,15 +13,144 @@
 	list-style: none;
 }
 
+.wp-block-post-template-is-layout-grid {
+	gap: 2rem 1rem;
+}
+
 /*
  * A grid with a fixed column count keeps that count at every width, so collapse it to one column
- * on small screens, as core does. Grids with a minimum column width wrap on their own, which
- * WordPress marks with `has-native-responsive-grid`.
+ * on mobile and two columns on tablet for 3+ column grids, matching Shopify KS Origin. Grids with
+ * a minimum column width wrap on their own, which WordPress marks with `has-native-responsive-grid`.
  */
 @media (width < 600px) {
 	.wp-block-post-template-is-layout-grid[class*='columns-']:not(.has-native-responsive-grid) {
 		grid-template-columns: 1fr;
 	}
+}
+
+@media (600px <= width < 1200px) {
+	.wp-block-post-template-is-layout-grid:is(.columns-3, .columns-4, .columns-5, .columns-6):not(.has-native-responsive-grid) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (width >= 1200px) {
+	.wp-block-post-template-is-layout-grid {
+		gap: 2.5rem 1.5rem;
+	}
+}
+
+/*
+ * Article cards inside a grid: stack blocks with an even gap and pin the Read More button to the
+ * bottom so buttons line up across a row even when titles or excerpts wrap to different heights.
+ */
+.wp-block-post-template-is-layout-grid > .wp-block-post {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	min-width: 0;
+	margin: 0;
+}
+
+.wp-block-post-template-is-layout-grid > .wp-block-post > * {
+	margin-block: 0;
+}
+
+.wp-block-post-template-is-layout-grid > .wp-block-post > .wp-block-post-excerpt {
+	margin-block-end: 0.25rem;
+}
+
+.wp-block-post-template-is-layout-grid > .wp-block-post > .wp-block-read-more {
+	position: relative;
+	z-index: 1;
+	margin-top: auto;
+}
+
+/*
+ * Card media and category badges: when a post has a featured image, overlay category badges in
+ * its top-right corner like Shopify KS Origin's article card; without a featured image, the
+ * badges stay in normal flow above the title.
+ */
+.ks-article-card-media {
+	position: relative;
+}
+
+.ks-article-card-media:empty {
+	display: none;
+}
+
+.ks-article-card-media > * {
+	margin-block: 0;
+}
+
+.ks-article-card-media .wp-block-post-terms {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.ks-article-card-media:has(.wp-block-post-featured-image) .wp-block-post-terms {
+	position: absolute;
+	top: 0.75rem;
+	right: 0.75rem;
+	z-index: 1;
+	justify-content: flex-end;
+	max-width: calc(100% - 1.5rem);
+}
+
+.ks-article-card-media .wp-block-post-terms__separator {
+	display: none;
+}
+
+.ks-article-card-media .wp-block-post-terms a {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+	padding: 0.375rem 0.75rem;
+	overflow: hidden;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: var(--wp--preset--color--accent);
+	color: var(--wp--preset--color--background);
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.05em;
+	line-height: 1;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/*
+ * Stretched-link card on the storefront (skipped in the Site Editor so individual blocks inside
+ * the card remain selectable). The title link covers the card; category badges and Read More stay
+ * interactive above it.
+ */
+body:not(.editor-styles-wrapper) .wp-block-post-template-is-layout-grid > .wp-block-post .wp-block-post-title a::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: var(--wp--preset--border-radius--medium);
+}
+
+body:not(.editor-styles-wrapper) .wp-block-post-template-is-layout-grid > .wp-block-post .wp-block-post-title a:focus-visible {
+	outline-color: transparent;
+}
+
+body:not(.editor-styles-wrapper) .wp-block-post-template-is-layout-grid > .wp-block-post .wp-block-post-title a:focus-visible::after {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+/* Hovering or pressing the card dims its featured image, like Shopify KS Origin. */
+@media (hover: hover) {
+	.wp-block-post-template-is-layout-grid > .wp-block-post:has(:is(.wp-block-post-title a, .wp-block-read-more):hover) .wp-block-post-featured-image img {
+		opacity: 0.85;
+	}
+}
+
+.wp-block-post-template-is-layout-grid > .wp-block-post:has(:is(.wp-block-post-title a, .wp-block-read-more):active) .wp-block-post-featured-image img {
+	opacity: 0.7;
 }
 
 /* Left, right, and center alignment for blocks inside each post (such as a featured image). */
