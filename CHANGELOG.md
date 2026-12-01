@@ -7,6 +7,21 @@ changes to templates, patterns, or settings.
 
 ## [Unreleased]
 
+### Added
+
+- Interactive **Product Swatches** block (`ks-origin/product-swatches`) on variable product cards,
+  swapping card images and forwarding the chosen attribute to the product page and Quick View.
+- **Quick View** modal (`<ks-quick-view>`) for variable product cards with on-demand PDP asset
+  loading, preselected card swatches, live variation switching, and Cart drawer integration.
+- **Button style** selector in the Site Editor for `woocommerce/product-button` alongside Button
+  size.
+
+### Fixed
+
+- Ensure `woocommerce/product-image` uses `object-fit: cover` when an aspect ratio is set.
+- Allow `<ks-product-gallery>` navigation clicks when rendered inside a parent `<dialog>` (such as
+  Quick View).
+
 ## [0.1.0] - 2026-12-01
 
 First public pre-release, in the last rounds of work before 1.0.0.

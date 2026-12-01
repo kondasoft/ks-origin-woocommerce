@@ -244,6 +244,17 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-quick-view',
+		get_theme_file_uri( 'assets/js/quick-view.js' ),
+		array( 'ks-origin-dialog', 'ks-origin-cart' ),
+		filemtime( get_theme_file_path( 'assets/js/quick-view.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-quantity-input',
 		get_theme_file_uri( 'assets/js/quantity-input.js' ),
 		array(),

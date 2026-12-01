@@ -1,8 +1,8 @@
 /**
- * Site Editor Size setting for `woocommerce/product-button` (Add to cart in product cards), like
- * Shopify KS Origin's card button size: Small (the default, no class) or Medium (`ks-button-md`).
- * The choice is stored as a class, so the storefront needs no PHP; product-button.css sets the size.
- * A setting rather than a block style, because the block's Styles panel already holds Fill and Outline.
+ * Site Editor Size and Style settings for `woocommerce/product-button` (Add to cart / Select
+ * options in product cards), matching Shopify KS Origin's card button controls. Choices are stored
+ * as classes (`ks-button-md` and the shared `.ks-button-*` classes in `style.css`), so the
+ * storefront needs no PHP.
  */
 ( ( wp ) => {
 	const { createElement: el, Fragment } = wp.element;
@@ -11,8 +11,14 @@
 	const { __ } = wp.i18n;
 
 	const SIZE_CLASSES = [ 'ks-button-md' ];
+	const STYLE_CLASSES = [
+		'ks-button-accent-outline',
+		'ks-button-text',
+		'ks-button-text-outline',
+		'ks-button-surface',
+	];
 
-	const withProductButtonSize = wp.compose.createHigherOrderComponent(
+	const withProductButtonControls = wp.compose.createHigherOrderComponent(
 		( BlockEdit ) => ( props ) => {
 			if ( 'woocommerce/product-button' !== props.name ) {
 				return el( BlockEdit, props );
@@ -20,11 +26,12 @@
 
 			const classes = ( props.attributes.className || '' ).split( /\s+/ ).filter( Boolean );
 			const currentSize = SIZE_CLASSES.find( ( className ) => classes.includes( className ) ) || '';
+			const currentStyle = STYLE_CLASSES.find( ( className ) => classes.includes( className ) ) || '';
 
-			const setSize = ( nextSize ) => {
-				const nextClasses = classes.filter( ( className ) => ! SIZE_CLASSES.includes( className ) );
-				if ( nextSize ) {
-					nextClasses.push( nextSize );
+			const updateGroupClass = ( group, nextValue ) => {
+				const nextClasses = classes.filter( ( className ) => ! group.includes( className ) );
+				if ( nextValue ) {
+					nextClasses.push( nextValue );
 				}
 
 				props.setAttributes( { className: nextClasses.length ? nextClasses.join( ' ' ) : undefined } );
@@ -39,7 +46,21 @@
 					null,
 					el(
 						PanelBody,
-						{ title: __( 'Size', 'ks-origin' ) },
+						{ title: __( 'Button appearance', 'ks-origin' ) },
+						el( SelectControl, {
+							__nextHasNoMarginBottom: true,
+							__next40pxDefaultSize: true,
+							label: __( 'Button style', 'ks-origin' ),
+							value: currentStyle,
+							options: [
+								{ label: __( 'Accent solid', 'ks-origin' ), value: '' },
+								{ label: __( 'Accent outline', 'ks-origin' ), value: 'ks-button-accent-outline' },
+								{ label: __( 'Text solid', 'ks-origin' ), value: 'ks-button-text' },
+								{ label: __( 'Text outline', 'ks-origin' ), value: 'ks-button-text-outline' },
+								{ label: __( 'Surface', 'ks-origin' ), value: 'ks-button-surface' },
+							],
+							onChange: ( value ) => updateGroupClass( STYLE_CLASSES, value ),
+						} ),
 						el( SelectControl, {
 							__nextHasNoMarginBottom: true,
 							__next40pxDefaultSize: true,
@@ -49,14 +70,14 @@
 								{ label: __( 'Small', 'ks-origin' ), value: '' },
 								{ label: __( 'Medium', 'ks-origin' ), value: 'ks-button-md' },
 							],
-							onChange: setSize,
+							onChange: ( value ) => updateGroupClass( SIZE_CLASSES, value ),
 						} )
 					)
 				)
 			);
 		},
-		'withProductButtonSize'
+		'withProductButtonControls'
 	);
 
-	wp.hooks.addFilter( 'editor.BlockEdit', 'ks-origin/product-button-size', withProductButtonSize );
+	wp.hooks.addFilter( 'editor.BlockEdit', 'ks-origin/product-button-controls', withProductButtonControls );
 } )( window.wp );

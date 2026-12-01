@@ -73,6 +73,7 @@ function ks_origin_in_product_card( $change = null ) {
 function ks_origin_start_product_card( $pre_render, $parsed_block ) {
 	if ( null === $pre_render && 'woocommerce/product-template' === ( $parsed_block['blockName'] ?? '' ) ) {
 		ks_origin_in_product_card( 1 );
+		do_action( 'ks_origin_render_product_cards' );
 	}
 
 	return $pre_render;

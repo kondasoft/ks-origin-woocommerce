@@ -28,6 +28,11 @@
 	transition: opacity 200ms ease-out;
 }
 
+.wc-block-components-product-image img[style*='aspect-ratio'] {
+	height: 100%;
+	object-fit: cover;
+}
+
 /* Overlay for blocks placed on the image, such as the Sale badge. */
 .wc-block-components-product-image__inner-container {
 	position: absolute;

@@ -199,8 +199,10 @@ class KsProductGallery extends HTMLElement {
 	}
 
 	onClick( event ) {
-		// The viewer's dialog sits inside the gallery; it handles its own clicks.
-		if ( event.target.closest( 'dialog' ) ) {
+		// The viewer's dialog sits inside the gallery; it handles its own clicks. Check
+		// `this.contains( dialog )` so a parent dialog (such as Quick View) does not block clicks.
+		const dialog = event.target.closest( 'dialog' );
+		if ( dialog && this.contains( dialog ) ) {
 			return;
 		}
 
