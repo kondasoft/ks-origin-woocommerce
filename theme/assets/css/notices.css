@@ -13,6 +13,7 @@
 	gap: 0.75rem;
 	box-sizing: border-box;
 	min-width: 0;
+	margin-bottom: var(--wp--preset--spacing--30);
 	padding: 0.75rem 1rem;
 	border: 1px solid var(--ks-notice-color);
 	border-radius: var(--wp--preset--border-radius--medium);
@@ -60,10 +61,20 @@
 	padding-inline-start: 1.25rem;
 }
 
-/* The notice's action ("View cart") reads as a link in the notice color, not a full button. */
+/* The notice's action ("View cart", "Confirm email address") sits cleanly on the right edge. */
+.wc-block-components-notice-banner__content:has(> .wc-forward) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+
 .wc-block-components-notice-banner .wc-forward {
+	flex: 0 0 auto;
+	order: 1;
 	min-width: 0;
-	margin-inline-start: 0.5rem;
+	margin-inline-start: auto;
 	padding: 0;
 	border: 0;
 	background: none;
@@ -94,6 +105,10 @@
 :is(.woocommerce-notices-wrapper, .wc-block-components-notices) {
 	display: grid;
 	gap: 0.5rem;
+}
+
+:is(.woocommerce-notices-wrapper, .wc-block-components-notices) > .wc-block-components-notice-banner {
+	margin-bottom: 0;
 }
 
 /* The Store Notices block renders an empty wrapper when there are no notices; keep it out of the layout. */
