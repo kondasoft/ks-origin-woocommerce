@@ -519,7 +519,7 @@ function ks_origin_render_cart_block( $attributes = array(), $content = '', $blo
 	$is_empty = ! WC()->cart || WC()->cart->is_empty();
 
 	ks_origin_enqueue_cart_render_script();
-	wp_enqueue_script( 'ks-origin-quantity-input' );
+	wp_enqueue_script( 'ks-origin-cart-view' );
 
 	$wrapper_attributes = get_block_wrapper_attributes(
 		array(

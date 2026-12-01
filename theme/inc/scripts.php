@@ -189,9 +189,20 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-cart-view',
+		get_theme_file_uri( 'assets/js/cart-view.js' ),
+		array( 'ks-origin-cart', 'ks-origin-cart-render', 'ks-origin-quantity-input' ),
+		filemtime( get_theme_file_path( 'assets/js/cart-view.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-cart-drawer',
 		get_theme_file_uri( 'assets/js/cart-drawer.js' ),
-		array( 'ks-origin-dialog', 'ks-origin-cart', 'ks-origin-cart-render', 'ks-origin-quantity-input' ),
+		array( 'ks-origin-dialog', 'ks-origin-cart-view' ),
 		filemtime( get_theme_file_path( 'assets/js/cart-drawer.js' ) ),
 		array(
 			'in_footer' => true,
@@ -345,6 +356,7 @@ function ks_origin_enqueue_cart_render_script() {
 						'taxesAndShippingLinkAtCheckout' => __( 'Taxes and %s calculated at checkout.', 'ks-origin' ),
 						'shippingLinkWord'               => __( 'Shipping', 'ks-origin' ),
 						'shippingLinkWordLower'          => __( 'shipping', 'ks-origin' ),
+						'dismiss'                        => __( 'Dismiss notice', 'ks-origin' ),
 					),
 				)
 			) . ';',

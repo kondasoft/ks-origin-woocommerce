@@ -371,6 +371,7 @@ class KsCartRenderer {
 		const input = document.createElement( 'input' );
 		input.id = `ks-cart-qty-${ context }-${ safeKey }`;
 		input.type = 'number';
+		input.defaultValue = String( item.quantity );
 		input.value = String( item.quantity );
 		input.min = String( min );
 		if ( max > 0 ) {
