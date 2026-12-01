@@ -31,10 +31,10 @@ KS Origin is KondaSoft’s free WordPress block theme for WooCommerce. It must w
 
 ## Local workflow and checks
 
-- Follow `README.md` to run the local site with `npm run dev` on port `8083`. Use `npm run watch:css` for the optional CSS live preview on port `3000`. The ignored `wp/` install links to `theme/`. Keep local WordPress files, database content, and credentials out of theme changes and packages.
+- Follow `README.md` to run the local site with `npm run dev` on port `8083`. The ignored `wp/` install links to `theme/`. Keep local WordPress files, database content, and credentials out of theme changes and packages.
 - Run targeted checks for the files and behavior changed. Use `php -l` on edited PHP files, `node --check` on edited JS files, and validate edited JSON. Do not run automated browser testing unless explicitly requested or strictly necessary to diagnose an issue.
 
 ## Changelog and packaging
 
-- Record changes that affect merchants, shoppers, or developers building on the theme under `## [Unreleased]` in `CHANGELOG.md` once release tracking is in place. Group entries under Added, Changed, Fixed, or Removed. Keep internal instructions and formatting-only changes out of release notes.
-- When preparing a release, keep its version in sync with the `Version` header in `theme/style.css`. Build the installable ZIP from `theme/` with `ks-origin/style.css` at the expected path. Verify the archive contents and test installing and activating the ZIP on a clean WordPress site with WooCommerce.
+- Record changes that affect merchants, shoppers, or developers building on the theme under `## [Unreleased]` in `CHANGELOG.md`. Group entries under Added, Changed, Fixed, or Removed. Keep internal instructions and formatting-only changes out of release notes.
+- When preparing a release, keep its version in sync with the `Version` header in `theme/style.css`. Build the installable ZIP from `theme/` with `ks-origin/style.css` at the expected path (see `README.md`), named `ks-origin.zip` and attached to the GitHub release so the README's latest-release link works. Until 1.0.0, versions stay at 0.x. Verify the archive contents and test installing and activating the ZIP on a clean WordPress site with WooCommerce.

@@ -1,5 +1,6 @@
 /wp/
 /node_modules/
+/build/
 /.agents.local.md
 /.dev-server.log
 .DS_Store

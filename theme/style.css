@@ -1,10 +1,17 @@
 /*
 Theme Name: KS Origin
+Theme URI: https://github.com/kondasoft/ks-origin-woocommerce
 Description: A fast, minimal WordPress block theme built for WooCommerce storefronts, with clean typography, native Site Editor controls, and lightweight storefront essentials.
-Version: 1.0.0
+Version: 0.1.0
+Requires at least: 7.1
+Tested up to: 7.1
+Requires PHP: 8.0
 Author: KondaSoft
 Author URI: https://kondasoft.com
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: ks-origin
+Tags: e-commerce, block-patterns, full-site-editing, wide-blocks, custom-colors, editor-style
 */
 
 /* Base page shell styles that theme.json does not cover. Component styles live in assets/css/. */
