@@ -1,14 +1,24 @@
 /*
- * `KsCart`: the theme's cart actions, shared by its scripts (the Buy buttons now, product cards and a
- * cart drawer later). It adds items through WooCommerce's Store API (`cart/add-item`), keeps the
- * header's cart count (`[data-ks-cart-count]`, inc/header-blocks.php) in step, and fires
- * `ks-origin:cart-updated` on the document with the Store API's cart.
+ * `KsCart`: the theme's shared Store API cart client (used by Buy buttons, product cards, the Cart
+ * page, and the Cart drawer). It reads and updates the cart through WooCommerce's Store API
+ * (`wc/store/v1/cart*`), keeps the header's cart count (`[data-ks-cart-count]`,
+ * inc/header-blocks.php) in step, caches the latest cart on `KsCart.cart`, and fires
+ * `ks-origin:cart-updated` on the document with `{ cart, action }`.
  *
  * Settings come from inc/scripts.php as `ksOriginCart`: the Store API URL and the nonce it requires
  * for changes. Each response carries a fresh nonce, which later requests use.
  */
 
 class KsCart {
+	/**
+	 * Fetches the current cart from the Store API.
+	 *
+	 * @return {Promise<Object>} The cart, as the Store API returns it.
+	 */
+	static async getCart() {
+		return KsCart.request( 'cart', null, { method: 'GET', action: 'get' } );
+	}
+
 	/**
 	 * Adds an item to the cart.
 	 *
@@ -20,20 +30,78 @@ class KsCart {
 	 * @throws {Error} With WooCommerce's message, such as an out-of-stock notice.
 	 */
 	static async addItem( item ) {
-		return KsCart.request( 'cart/add-item', item );
+		return KsCart.request( 'cart/add-item', item, { action: 'add' } );
 	}
 
-	static async request( path, body ) {
+	/**
+	 * Updates the quantity of an existing cart line item.
+	 *
+	 * @param {string} key      Cart item key.
+	 * @param {number} quantity New quantity (0 removes the item).
+	 * @return {Promise<Object>} The cart, as the Store API returns it.
+	 */
+	static async updateItem( key, quantity ) {
+		return KsCart.request( 'cart/update-item', { key, quantity }, { action: 'update' } );
+	}
+
+	/**
+	 * Removes a line item from the cart.
+	 *
+	 * @param {string} key Cart item key.
+	 * @return {Promise<Object>} The cart, as the Store API returns it.
+	 */
+	static async removeItem( key ) {
+		return KsCart.request( 'cart/remove-item', { key }, { action: 'remove' } );
+	}
+
+	/**
+	 * Applies a coupon code to the cart.
+	 *
+	 * @param {string} code Coupon code.
+	 * @return {Promise<Object>} The cart, as the Store API returns it.
+	 */
+	static async applyCoupon( code ) {
+		return KsCart.request( 'cart/apply-coupon', { code: String( code ?? '' ).trim() }, { action: 'apply-coupon' } );
+	}
+
+	/**
+	 * Removes an applied coupon code from the cart.
+	 *
+	 * @param {string} code Coupon code.
+	 * @return {Promise<Object>} The cart, as the Store API returns it.
+	 */
+	static async removeCoupon( code ) {
+		return KsCart.request( 'cart/remove-coupon', { code: String( code ?? '' ).trim() }, { action: 'remove-coupon' } );
+	}
+
+	/**
+	 * Sends a Store API request, refreshes the nonce, syncs the header count, and announces the
+	 * updated cart.
+	 *
+	 * @param {string}      path            Endpoint path relative to `storeApiUrl`.
+	 * @param {Object|null} body            JSON payload for write requests, or null for GET.
+	 * @param {Object}      options         Request options.
+	 * @param {string}      options.method  HTTP method (`GET` or `POST`).
+	 * @param {string}      options.action  Action name attached to `ks-origin:cart-updated`.
+	 * @return {Promise<Object>} Parsed Store API cart response.
+	 */
+	static async request( path, body = null, { method = 'POST', action = '' } = {} ) {
 		const settings = window.ksOriginCart || {};
-		const response = await fetch( `${ settings.storeApiUrl }${ path }`, {
-			method: 'POST',
+		const headers = {};
+		const options = {
+			method,
 			credentials: 'same-origin',
-			headers: {
-				'Content-Type': 'application/json',
-				Nonce: settings.nonce || '',
-			},
-			body: JSON.stringify( body ),
-		} );
+			cache: 'no-store',
+			headers,
+		};
+
+		if ( 'GET' !== method ) {
+			headers[ 'Content-Type' ] = 'application/json';
+			headers.Nonce = settings.nonce || '';
+			options.body = JSON.stringify( body ?? {} );
+		}
+
+		const response = await fetch( `${ settings.storeApiUrl }${ path }`, options );
 
 		const nonce = response.headers.get( 'Nonce' );
 
@@ -47,15 +115,72 @@ class KsCart {
 			throw new Error( KsCart.decode( data?.message ) || settings.errorText || 'Error' );
 		}
 
+		KsCart.cart = data;
 		KsCart.updateCount( data.items_count );
-		document.dispatchEvent( new CustomEvent( 'ks-origin:cart-updated', { detail: { cart: data } } ) );
+		document.dispatchEvent( new CustomEvent( 'ks-origin:cart-updated', { detail: { cart: data, action } } ) );
 
 		return data;
 	}
 
-	// Store API messages are HTML-escaped text, such as `You cannot add &quot;Bag&quot; …`.
-	static decode( html ) {
-		return html ? new DOMParser().parseFromString( html, 'text/html' ).body.textContent.trim() : '';
+	/**
+	 * Formats a Store API minor-unit monetary amount using the currency metadata attached to Store
+	 * API `totals` or `prices` objects.
+	 *
+	 * @param {string|number} amount   Integer amount in the currency's smallest unit (e.g. `"2499"`).
+	 * @param {Object}        currency Store API object holding `currency_*` fields.
+	 * @return {string} Formatted price string (e.g. `"$24.99"` or `"-€5,00"`).
+	 */
+	static formatMoney( amount, currency = {} ) {
+		if ( null === amount || undefined === amount || '' === amount ) {
+			return '';
+		}
+
+		const numeric = Number( amount );
+
+		if ( ! Number.isFinite( numeric ) ) {
+			return '';
+		}
+
+		const minorUnit = Number.isInteger( currency?.currency_minor_unit ) ? currency.currency_minor_unit : 2;
+		const decimalSeparator = currency?.currency_decimal_separator ?? '.';
+		const thousandSeparator = currency?.currency_thousand_separator ?? ',';
+		const prefix = KsCart.decode( currency?.currency_prefix ?? '', { trim: false } );
+		const suffix = KsCart.decode( currency?.currency_suffix ?? '', { trim: false } );
+
+		const isNegative = numeric < 0;
+		const abs = Math.round( Math.abs( numeric ) );
+
+		let whole;
+		let fraction = '';
+
+		if ( minorUnit > 0 ) {
+			const digits = String( abs ).padStart( minorUnit + 1, '0' );
+			whole = digits.slice( 0, -minorUnit );
+			fraction = digits.slice( -minorUnit );
+		} else {
+			whole = String( abs );
+		}
+
+		const groupedWhole = thousandSeparator
+			? whole.replace( /\B(?=(\d{3})+(?!\d))/g, thousandSeparator )
+			: whole;
+
+		const numberText = fraction ? `${ groupedWhole }${ decimalSeparator }${ fraction }` : groupedWhole;
+
+		return `${ isNegative ? '-' : '' }${ prefix }${ numberText }${ suffix }`;
+	}
+
+	// Store API messages and currency affixes can carry HTML entities (e.g. `&quot;`, `&euro;`).
+	static decode( html, { trim = true } = {} ) {
+		if ( ! html ) {
+			return '';
+		}
+
+		const text = /[&<]/.test( html )
+			? new DOMParser().parseFromString( html, 'text/html' ).body.textContent
+			: String( html );
+
+		return trim ? text.trim() : text;
 	}
 
 	static updateCount( count ) {
@@ -80,4 +205,5 @@ class KsCart {
 	}
 }
 
+KsCart.cart = null;
 window.KsCart = KsCart;

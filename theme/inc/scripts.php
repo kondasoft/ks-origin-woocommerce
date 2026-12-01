@@ -250,7 +250,7 @@ function ks_origin_enqueue_cart_script() {
 				array(
 					'storeApiUrl' => rest_url( 'wc/store/v1/' ),
 					'nonce'       => wp_create_nonce( 'wc_store_api' ),
-					'errorText'   => __( 'The product couldn’t be added to your cart. Please try again.', 'ks-origin' ),
+					'errorText'   => __( 'Something went wrong updating your cart. Please try again.', 'ks-origin' ),
 				)
 			) . ';',
 			'before'
