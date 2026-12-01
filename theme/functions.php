@@ -29,6 +29,7 @@ $ks_origin_includes = array(
 	'inc/product-share.php',
 	'inc/product-reviews.php',
 	'inc/trust-badges.php',
+	'inc/cart.php',
 );
 
 foreach ( $ks_origin_includes as $ks_origin_file ) {
