@@ -1,0 +1,64 @@
+/*
+ * Deferred Cart drawer layout rules (`ks-origin-cart-drawer-lazy`), paired with `dialog-lazy.css`
+ * and the shared Cart stylesheet (`assets/css/blocks/ks-origin/cart.css` loaded deferred as
+ * `ks-origin-cart-lazy`).
+ */
+
+ks-cart-drawer {
+	display: contents;
+}
+
+.ks-cart-drawer .ks-dialog-body {
+	display: flex;
+	flex-direction: column;
+}
+
+.ks-cart-drawer .ks-cart-alert {
+	margin: 1rem 1rem 0;
+}
+
+.ks-cart-drawer .ks-cart-empty {
+	box-sizing: border-box;
+	min-height: 100%;
+	padding: 2rem 0;
+}
+
+.ks-cart-drawer .ks-cart-summary-subtotal {
+	font-size: var(--wp--preset--font-size--medium);
+}
+
+.ks-cart-drawer .ks-cart-summary-tax-note {
+	margin-bottom: 1rem;
+}
+
+/* Keep the empty-state spinner subtle while `getCart()` fetches on first open. */
+.ks-cart-drawer .ks-cart-items[aria-busy='true']:empty {
+	position: relative;
+	min-height: 8rem;
+}
+
+.ks-cart-drawer .ks-cart-items[aria-busy='true']:empty::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: -0.75rem 0 0 -0.75rem;
+	border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-top-color: currentColor;
+	border-radius: 50%;
+	animation: ks-cart-drawer-spin 700ms linear infinite;
+}
+
+@keyframes ks-cart-drawer-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-cart-drawer .ks-cart-items[aria-busy='true']:empty::after {
+		animation: none;
+	}
+}

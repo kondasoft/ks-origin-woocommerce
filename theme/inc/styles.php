@@ -130,6 +130,21 @@ function ks_origin_register_lazy_styles() {
 		array( 'ks-origin-dialog-lazy' ),
 		filemtime( get_theme_file_path( 'assets/css/product-gallery-lazy.css' ) )
 	);
+
+	// Reuses the shared Cart block stylesheet deferred on non-cart pages for the Cart drawer.
+	wp_register_style(
+		'ks-origin-cart-lazy',
+		get_theme_file_uri( 'assets/css/blocks/ks-origin/cart.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/blocks/ks-origin/cart.css' ) )
+	);
+
+	wp_register_style(
+		'ks-origin-cart-drawer-lazy',
+		get_theme_file_uri( 'assets/css/cart-drawer-lazy.css' ),
+		array( 'ks-origin-dialog-lazy', 'ks-origin-cart-lazy' ),
+		filemtime( get_theme_file_path( 'assets/css/cart-drawer-lazy.css' ) )
+	);
 }
 add_action( 'init', 'ks_origin_register_lazy_styles' );
 

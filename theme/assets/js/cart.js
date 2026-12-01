@@ -22,15 +22,17 @@ class KsCart {
 	/**
 	 * Adds an item to the cart.
 	 *
-	 * @param {Object}                                    item           Item.
-	 * @param {number}                                    item.id        Product or variation ID.
-	 * @param {number}                                    item.quantity  Quantity.
-	 * @param {Array<{attribute: string, value: string}>} item.variation Chosen options (`attribute_pa_color`).
+	 * @param {Object}                                    item               Item.
+	 * @param {number}                                    item.id            Product or variation ID.
+	 * @param {number}                                    item.quantity      Quantity.
+	 * @param {Array<{attribute: string, value: string}>} item.variation     Chosen options (`attribute_pa_color`).
+	 * @param {Object}                                    options            Options.
+	 * @param {boolean}                                   options.openDrawer Whether the Cart drawer should open.
 	 * @return {Promise<Object>} The cart, as the Store API returns it.
 	 * @throws {Error} With WooCommerce's message, such as an out-of-stock notice.
 	 */
-	static async addItem( item ) {
-		return KsCart.request( 'cart/add-item', item, { action: 'add' } );
+	static async addItem( item, { openDrawer = true } = {} ) {
+		return KsCart.request( 'cart/add-item', item, { action: 'add', openDrawer } );
 	}
 
 	/**
@@ -85,7 +87,7 @@ class KsCart {
 	 * @param {string}      options.action  Action name attached to `ks-origin:cart-updated`.
 	 * @return {Promise<Object>} Parsed Store API cart response.
 	 */
-	static async request( path, body = null, { method = 'POST', action = '' } = {} ) {
+	static async request( path, body = null, { method = 'POST', action = '', openDrawer = false } = {} ) {
 		const settings = window.ksOriginCart || {};
 		const headers = {};
 		const options = {
@@ -117,7 +119,9 @@ class KsCart {
 
 		KsCart.cart = data;
 		KsCart.updateCount( data.items_count );
-		document.dispatchEvent( new CustomEvent( 'ks-origin:cart-updated', { detail: { cart: data, action } } ) );
+		document.dispatchEvent(
+			new CustomEvent( 'ks-origin:cart-updated', { detail: { cart: data, action, openDrawer } } )
+		);
 
 		return data;
 	}

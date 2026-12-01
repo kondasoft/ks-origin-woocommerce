@@ -105,7 +105,8 @@ class KsBuyButtons extends HTMLElement {
 		this.showMessage( '' );
 
 		try {
-			await window.KsCart.addItem( item );
+			const openDrawer = submitter !== this.buyNow && ! this.hasAttribute( 'data-redirect-to-cart' );
+			await window.KsCart.addItem( item, { openDrawer } );
 
 			if ( submitter === this.buyNow ) {
 				window.location.assign( this.buyNow.dataset.checkoutUrl );

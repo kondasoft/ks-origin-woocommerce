@@ -178,6 +178,28 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-cart-render',
+		get_theme_file_uri( 'assets/js/cart-render.js' ),
+		array( 'ks-origin-cart' ),
+		filemtime( get_theme_file_path( 'assets/js/cart-render.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
+		'ks-origin-cart-drawer',
+		get_theme_file_uri( 'assets/js/cart-drawer.js' ),
+		array( 'ks-origin-dialog', 'ks-origin-cart', 'ks-origin-cart-render', 'ks-origin-quantity-input' ),
+		filemtime( get_theme_file_path( 'assets/js/cart-drawer.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-product-button',
 		get_theme_file_uri( 'assets/js/product-button.js' ),
 		array( 'ks-origin-cart' ),
@@ -258,6 +280,79 @@ function ks_origin_enqueue_cart_script() {
 	}
 
 	wp_enqueue_script( 'ks-origin-cart' );
+}
+
+/**
+ * Loads the shared Cart DOM renderer (`KsCartRenderer`) with its URLs, tax/shipping flags, and
+ * translated strings. Used by both the Cart page (`ks-origin/cart`) and the Cart drawer.
+ */
+function ks_origin_enqueue_cart_render_script() {
+	static $added = false;
+
+	ks_origin_enqueue_cart_script();
+
+	if ( ! $added && function_exists( 'WC' ) ) {
+		$added = true;
+
+		$shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+		if ( ! $shop_url ) {
+			$shop_url = home_url( '/' );
+		}
+
+		wp_add_inline_script(
+			'ks-origin-cart-render',
+			'var ksOriginCartConfig = ' . wp_json_encode(
+				array(
+					'shopUrl'                   => $shop_url,
+					'cartUrl'                   => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ),
+					'checkoutUrl'               => function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' ),
+					'shippingPolicyUrl'         => function_exists( 'ks_origin_get_shipping_policy_url' ) ? ks_origin_get_shipping_policy_url() : '',
+					'taxesEnabled'              => function_exists( 'wc_tax_enabled' ) && wc_tax_enabled(),
+					'displayPricesIncludingTax' => 'incl' === get_option( 'woocommerce_tax_display_cart' ),
+					'shippingEnabled'           => function_exists( 'wc_shipping_enabled' ) && wc_shipping_enabled(),
+					'i18n'                      => array(
+						'empty'                          => __( 'Your cart is currently empty.', 'ks-origin' ),
+						'continueShopping'               => __( 'Continue shopping', 'ks-origin' ),
+						'cartItems'                      => __( 'Cart items', 'ks-origin' ),
+						/* translators: %s: product title. */
+						'removeItem'                     => __( 'Remove %s from cart', 'ks-origin' ),
+						'backorder'                      => __( 'Available on backorder', 'ks-origin' ),
+						/* translators: %s: product title. */
+						'qtyLabel'                       => __( 'Quantity for %s', 'ks-origin' ),
+						/* translators: %s: product title. */
+						'qtyDecrease'                    => __( 'Decrease quantity for %s', 'ks-origin' ),
+						/* translators: %s: product title. */
+						'qtyIncrease'                    => __( 'Increase quantity for %s', 'ks-origin' ),
+						/* translators: %s: item quantity. */
+						'qtyStatic'                      => __( 'Qty: %s', 'ks-origin' ),
+						'salePrice'                      => __( 'Sale price', 'ks-origin' ),
+						'regularPrice'                   => __( 'Regular price', 'ks-origin' ),
+						'price'                          => __( 'Price', 'ks-origin' ),
+						'appliedCoupons'                 => __( 'Applied coupons', 'ks-origin' ),
+						'fees'                           => __( 'Fees', 'ks-origin' ),
+						'subtotal'                       => __( 'Subtotal', 'ks-origin' ),
+						'discountedSubtotal'             => __( 'Discounted subtotal', 'ks-origin' ),
+						'originalSubtotal'               => __( 'Original subtotal', 'ks-origin' ),
+						'checkout'                       => __( 'Proceed to checkout', 'ks-origin' ),
+						'viewCart'                       => __( 'View cart', 'ks-origin' ),
+						'taxesIncluded'                  => __( 'Taxes included.', 'ks-origin' ),
+						'taxesAtCheckout'                => __( 'Taxes calculated at checkout.', 'ks-origin' ),
+						'shippingAtCheckout'             => __( 'Shipping calculated at checkout.', 'ks-origin' ),
+						/* translators: %s: "Shipping" link. */
+						'shippingLinkAtCheckout'         => __( '%s calculated at checkout.', 'ks-origin' ),
+						'taxesAndShippingAtCheckout'     => __( 'Taxes and shipping calculated at checkout.', 'ks-origin' ),
+						/* translators: %s: "shipping" link. */
+						'taxesAndShippingLinkAtCheckout' => __( 'Taxes and %s calculated at checkout.', 'ks-origin' ),
+						'shippingLinkWord'               => __( 'Shipping', 'ks-origin' ),
+						'shippingLinkWordLower'          => __( 'shipping', 'ks-origin' ),
+					),
+				)
+			) . ';',
+			'before'
+		);
+	}
+
+	wp_enqueue_script( 'ks-origin-cart-render' );
 }
 
 /**

@@ -518,7 +518,7 @@ function ks_origin_render_cart_block( $attributes = array(), $content = '', $blo
 
 	$is_empty = ! WC()->cart || WC()->cart->is_empty();
 
-	ks_origin_enqueue_cart_script();
+	ks_origin_enqueue_cart_render_script();
 	wp_enqueue_script( 'ks-origin-quantity-input' );
 
 	$wrapper_attributes = get_block_wrapper_attributes(
@@ -586,3 +586,106 @@ function ks_origin_render_cart_block( $attributes = array(), $content = '', $blo
 	<?php
 	return ob_get_clean();
 }
+
+/**
+ * Whether the current request should output the storefront Cart drawer.
+ *
+ * Skipped in wp-admin and on Cart/Checkout screens (where the header cart button links directly to
+ * `/cart/` rather than opening a drawer).
+ *
+ * @return bool
+ */
+function ks_origin_should_render_cart_drawer() {
+	if ( is_admin() || ! function_exists( 'WC' ) ) {
+		return false;
+	}
+
+	if ( ( function_exists( 'is_cart' ) && is_cart() ) || ( function_exists( 'is_checkout' ) && is_checkout() ) ) {
+		return false;
+	}
+
+	return true;
+}
+
+/**
+ * Enqueues the Cart drawer's deferred stylesheets and scripts on storefront pages.
+ */
+function ks_origin_enqueue_cart_drawer_assets() {
+	if ( ! ks_origin_should_render_cart_drawer() ) {
+		return;
+	}
+
+	wp_enqueue_style( 'ks-origin-cart-drawer-lazy' );
+	ks_origin_enqueue_cart_render_script();
+	wp_enqueue_script( 'ks-origin-cart-drawer' );
+}
+add_action( 'wp_enqueue_scripts', 'ks_origin_enqueue_cart_drawer_assets' );
+
+/**
+ * Outputs the page-cache-safe `<ks-cart-drawer>` shell in `wp_footer`.
+ *
+ * Items and summary stay empty in the HTML so cached storefront pages never leak or freeze a
+ * shopper's cart; `<ks-cart-drawer>` populates them from Store API when opened or after an
+ * add-to-cart action.
+ */
+function ks_origin_render_cart_drawer() {
+	if ( ! ks_origin_should_render_cart_drawer() ) {
+		return;
+	}
+
+	$close_svg = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+	?>
+	<ks-cart-drawer class="ks-cart ks-cart-drawer-host" data-context="drawer">
+		<dialog
+			id="ks-cart-drawer"
+			class="ks-dialog ks-drawer ks-drawer-right ks-cart-drawer"
+			aria-labelledby="ks-cart-drawer-title"
+		>
+			<div class="ks-dialog-header">
+				<h2 id="ks-cart-drawer-title" class="ks-dialog-title">
+					<?php esc_html_e( 'Cart', 'ks-origin' ); ?>
+				</h2>
+				<button
+					type="button"
+					class="ks-dialog-close"
+					data-ks-dialog-close
+					aria-label="<?php esc_attr_e( 'Close', 'ks-origin' ); ?>"
+				>
+					<?php echo $close_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed theme SVG. ?>
+				</button>
+			</div>
+
+			<div class="ks-cart-alert" role="alert" data-ks-cart-alert hidden></div>
+
+			<div class="ks-dialog-body ks-cart-drawer-body">
+				<?php
+				/** This action is documented in inc/cart.php. */
+				do_action( 'ks_origin_cart_before_items', 'drawer' );
+				?>
+
+				<div class="ks-cart-items" data-ks-cart-items></div>
+
+				<?php
+				/** This action is documented in inc/cart.php. */
+				do_action( 'ks_origin_cart_after_items', 'drawer' );
+				?>
+			</div>
+
+			<div class="ks-dialog-footer ks-cart-drawer-footer" data-ks-cart-summary hidden>
+				<?php
+				/** This action is documented in inc/cart.php. */
+				do_action( 'ks_origin_cart_before_summary', 'drawer' );
+				?>
+
+				<div class="ks-cart-summary-body" data-ks-cart-summary-body></div>
+
+				<?php
+				/** This action is documented in inc/cart.php. */
+				do_action( 'ks_origin_cart_after_summary', 'drawer' );
+				?>
+			</div>
+		</dialog>
+	</ks-cart-drawer>
+	<?php
+}
+add_action( 'wp_footer', 'ks_origin_render_cart_drawer' );
