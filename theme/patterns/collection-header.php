@@ -14,16 +14,16 @@
 	"style": {
 		"spacing": {
 			"padding": {
-				"top": "var:preset|spacing|40",
-				"bottom": "var:preset|spacing|40"
+				"top": "var:preset|spacing|50",
+				"bottom": "var:preset|spacing|50"
 			}
 		}
 	},
 	"layout": { "type": "constrained" }
 } -->
 <header class="wp-block-group alignfull ks-collection-header has-surface-background-color has-background" style="
-	padding-top: var(--wp--preset--spacing--40);
-	padding-bottom: var(--wp--preset--spacing--40);
+	padding-top: var(--wp--preset--spacing--50);
+	padding-bottom: var(--wp--preset--spacing--50);
 ">
 	<!-- wp:group {
 		"align": "wide",

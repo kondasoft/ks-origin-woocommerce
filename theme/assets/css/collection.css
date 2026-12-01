@@ -7,6 +7,10 @@
 	max-width: var(--wp--style--global--content-size);
 }
 
+.ks-search-header .wp-block-search {
+	max-width: var(--wp--style--global--content-size);
+}
+
 .ks-collection-toolbar + .wp-block-ks-origin-active-filters {
 	margin-block-start: var(--wp--preset--spacing--20);
 }
