@@ -1,0 +1,22 @@
+/*
+ * Code block styles owned by KS Origin, replacing WordPress's core Code styles (removed in
+ * inc/styles.php): horizontally scrollable surface container with theme border tokens.
+ */
+
+.wp-block-code {
+	box-sizing: border-box;
+	padding: 1rem 1.25rem;
+	overflow-x: auto;
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: var(--wp--preset--color--surface);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.5;
+}
+
+.wp-block-code code {
+	display: block;
+	font-family: inherit;
+	white-space: pre;
+}

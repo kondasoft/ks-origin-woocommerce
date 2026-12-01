@@ -1,8 +1,54 @@
 /*
  * Post Terms block styles owned by KS Origin, replacing WordPress's core Post Terms styles (removed
- * in inc/styles.php): the spaces around the separator are kept, as in "Bags, Shoes".
+ * in inc/styles.php): keeps spaces around separators ("Bags, Shoes") and styles single-article tag
+ * lists (`.ks-article-tags`) with a dotted top divider and accent-tinted pills like Shopify KS Origin.
  */
 
 .wp-block-post-terms__separator {
 	white-space: pre-wrap;
+}
+
+.ks-article-tags {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin-block-start: var(--wp--preset--spacing--40);
+	padding-block-start: var(--wp--preset--spacing--30);
+	border-top: 1px var(--wp--custom--border--divider-style) color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+}
+
+.ks-article-tags .wp-block-post-terms__prefix {
+	flex-basis: 100%;
+	font-weight: 500;
+}
+
+.ks-article-tags .wp-block-post-terms__separator {
+	display: none;
+}
+
+.ks-article-tags a {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.375rem 0.75rem;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: color-mix(in srgb, var(--wp--preset--color--accent) 10%, transparent);
+	color: var(--wp--preset--color--accent);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 500;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: background-color 200ms ease-out;
+}
+
+.ks-article-tags a:hover,
+.ks-article-tags a:focus-visible {
+	background-color: color-mix(in srgb, var(--wp--preset--color--accent) 15%, transparent);
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-article-tags a {
+		transition: none;
+	}
 }

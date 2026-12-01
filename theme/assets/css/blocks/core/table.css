@@ -1,0 +1,20 @@
+/*
+ * Table block styles owned by KS Origin, replacing WordPress's core Table styles (removed in
+ * inc/styles.php). Base table borders and header tint come from style.css; this file adds
+ * horizontal scrolling on small screens, the Stripes style, and caption styling.
+ */
+
+.wp-block-table {
+	overflow-x: auto;
+}
+
+.wp-block-table.is-style-stripes tbody tr:nth-child(odd) {
+	background-color: var(--wp--preset--color--surface);
+}
+
+.wp-block-table figcaption {
+	margin-top: 0.5rem;
+	color: color-mix(in srgb, currentColor 65%, transparent);
+	font-size: var(--wp--preset--font-size--small);
+	text-align: center;
+}

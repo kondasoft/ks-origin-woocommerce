@@ -1,0 +1,24 @@
+/*
+ * Quote block styles owned by KS Origin, replacing WordPress's core Quote styles (removed in
+ * inc/styles.php). Surface background and accent border come from style.css; this file keeps inner
+ * paragraph margins tight and gives the citation room below.
+ */
+
+.wp-block-quote > p:first-child {
+	margin-top: 0;
+}
+
+.wp-block-quote > p:last-of-type {
+	margin-bottom: 0;
+}
+
+.wp-block-quote cite {
+	margin-top: 0.75rem;
+}
+
+.wp-block-quote.is-style-plain {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background-color: transparent;
+}

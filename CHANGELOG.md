@@ -18,6 +18,10 @@ changes to templates, patterns, or settings.
 - Blog index and archive templates (`home.html`, `archive.html`) with a centered surface header
   banner, breadcrumbs, post count and category filter toolbar, 1/2/3-column article card grid, and
   per-block core stylesheets.
+- Single post template (`single-post.html`) with a wide landscape featured image, narrow reading
+  column, breadcrumbs, date and author meta, dotted-divider tag pills, share bar (generalizing
+  `ks-origin/product-share` for non-product posts), Previous/Next navigation cards, and core
+  editorial block styles (`image`, `quote`, `code`, `table`, `post-navigation-link`).
 
 ### Fixed
 

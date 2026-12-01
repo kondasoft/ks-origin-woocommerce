@@ -1,4 +1,4 @@
-/* Share the product permalink with only the chosen variation's attributes. */
+/* Share the post or product permalink (with only the chosen variation's attributes on products). */
 class KsProductShare extends HTMLElement {
 	connectedCallback() {
 		this.listeners = new AbortController();
@@ -16,12 +16,14 @@ class KsProductShare extends HTMLElement {
 
 	async share() {
 		const url = new URL( this.input.defaultValue );
-		const picker = document.querySelector( `ks-variant-picker[data-product-id="${ this.dataset.productId }"][data-update-url]` );
-		const selection = picker?.lastChange;
-		const query = new URLSearchParams( location.search );
-		if ( selection?.variation && Object.keys( selection.selected ).some( ( field ) => query.has( field ) ) ) {
-			for ( const [ field, value ] of Object.entries( selection.selected ) ) {
-				url.searchParams.set( field, value );
+		if ( this.dataset.productId ) {
+			const picker = document.querySelector( `ks-variant-picker[data-product-id="${ this.dataset.productId }"][data-update-url]` );
+			const selection = picker?.lastChange;
+			const query = new URLSearchParams( location.search );
+			if ( selection?.variation && Object.keys( selection.selected ).some( ( field ) => query.has( field ) ) ) {
+				for ( const [ field, value ] of Object.entries( selection.selected ) ) {
+					url.searchParams.set( field, value );
+				}
 			}
 		}
 
