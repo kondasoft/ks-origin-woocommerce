@@ -44,9 +44,88 @@ class KsCartRenderer {
 			if ( isEmpty ) {
 				summaryBody.replaceChildren();
 			} else {
-				summaryBody.replaceChildren( KsCartRenderer.buildSummary( cart, context ) );
+				summaryBody.replaceChildren( KsCartRenderer.buildSummary( cart ) );
 			}
 		}
+
+		KsCartRenderer.renderCoupons( host, cart, isEmpty );
+	}
+
+	/**
+	 * Syncs the persistent coupon disclosure wrapper and its applied-coupon chips without replacing
+	 * the `<details>` element (so its open state and input stay intact across updates).
+	 *
+	 * @param {HTMLElement} host    Cart host (`<ks-cart>` or `<ks-cart-drawer>`).
+	 * @param {Object}      cart    Store API cart response.
+	 * @param {boolean}     isEmpty Whether the cart has no items.
+	 */
+	static renderCoupons( host, cart, isEmpty ) {
+		const wrap = host.querySelector( '[data-ks-cart-coupon-wrap]' );
+		if ( ! wrap ) {
+			return;
+		}
+
+		wrap.hidden = isEmpty;
+
+		const list = wrap.querySelector( '[data-ks-cart-coupons]' );
+		const details = wrap.querySelector( '[data-ks-cart-coupon]' );
+		const coupons = Array.isArray( cart.coupons ) ? cart.coupons : [];
+
+		if ( list ) {
+			list.hidden = 0 === coupons.length;
+			list.replaceChildren( ...coupons.map( ( coupon ) => KsCartRenderer.buildCouponChip( coupon ) ) );
+		}
+
+		// Auto-open once when the drawer first loads with a coupon already applied.
+		if ( details && ! details.dataset.ksCouponInitialized ) {
+			details.dataset.ksCouponInitialized = 'true';
+			if ( coupons.length > 0 ) {
+				details.open = true;
+			}
+		}
+	}
+
+	static buildCouponChip( coupon ) {
+		const rawCode = String( coupon.code || '' );
+		const displayCode = rawCode.toUpperCase();
+
+		const li = document.createElement( 'li' );
+		li.className = 'ks-cart-coupon-chip';
+		li.dataset.couponCode = rawCode;
+
+		const label = document.createElement( 'span' );
+		label.textContent = displayCode;
+
+		const remove = document.createElement( 'button' );
+		remove.type = 'button';
+		remove.className = 'ks-cart-coupon-remove';
+		remove.dataset.ksCartCouponRemove = '';
+		remove.dataset.couponCode = rawCode;
+		remove.dataset.ksCartFocus = `coupon-remove-${ rawCode }`;
+		remove.setAttribute(
+			'aria-label',
+			KsCartRenderer.formatLabel( 'removeCoupon', displayCode, `Remove coupon ${ displayCode }` )
+		);
+		remove.append(
+			KsCartRenderer.createSvg( '0 0 24 24', 14, 14, '', [
+				[
+					'path',
+					{
+						d: 'M18 6 6 18M6 6l12 12',
+						stroke: 'currentColor',
+						'stroke-width': '1.75',
+						'stroke-linecap': 'round',
+						'stroke-linejoin': 'round',
+					},
+				],
+			] )
+		);
+
+		const tagIcon = KsCartRenderer.buildTagIcon();
+		tagIcon.setAttribute( 'class', 'ks-icon ks-cart-coupon-chip-icon' );
+
+		li.append( tagIcon, label, remove );
+		return li;
 	}
 
 	static getConfig() {
@@ -105,35 +184,6 @@ class KsCartRenderer {
 		] );
 	}
 
-	static buildLockIcon() {
-		return KsCartRenderer.createSvg( '0 0 24 24', null, null, 'ks-icon ks-cart-checkout-icon', [
-			[
-				'rect',
-				{
-					x: '3',
-					y: '11',
-					width: '18',
-					height: '11',
-					rx: '2',
-					stroke: 'currentColor',
-					'stroke-width': '1.5',
-					'stroke-linecap': 'round',
-					'stroke-linejoin': 'round',
-				},
-			],
-			[
-				'path',
-				{
-					d: 'M7 11V7a5 5 0 0 1 10 0v4',
-					stroke: 'currentColor',
-					'stroke-width': '1.5',
-					'stroke-linecap': 'round',
-					'stroke-linejoin': 'round',
-				},
-			],
-		] );
-	}
-
 	static buildTagIcon() {
 		return KsCartRenderer.createSvg( '0 0 24 24', null, null, 'ks-icon ks-cart-summary-discount-icon', [
 			[
@@ -169,7 +219,7 @@ class KsCartRenderer {
 		text.textContent = KsCartRenderer.t( 'empty', 'Your cart is currently empty.' );
 
 		const link = document.createElement( 'a' );
-		link.className = 'wp-element-button ks-cart-button-outline ks-cart-continue';
+		link.className = 'wp-element-button ks-button-text-outline ks-cart-continue';
 		link.href = config.shopUrl || '/';
 		link.dataset.ksCartFocus = 'empty';
 		link.textContent = KsCartRenderer.t( 'continueShopping', 'Continue shopping' );
@@ -449,7 +499,7 @@ class KsCartRenderer {
 		return wrap;
 	}
 
-	static buildSummary( cart, context ) {
+	static buildSummary( cart ) {
 		const config = KsCartRenderer.getConfig();
 		const inclTax = Boolean( config.displayPricesIncludingTax );
 		const totals = cart.totals || {};
@@ -559,23 +609,6 @@ class KsCartRenderer {
 		const taxNote = KsCartRenderer.buildTaxNote( cart );
 		if ( taxNote ) {
 			fragment.append( taxNote );
-		}
-
-		// Checkout button
-		const checkout = document.createElement( 'a' );
-		checkout.className = 'wp-element-button ks-cart-checkout';
-		checkout.href = config.checkoutUrl || '/checkout/';
-		const checkoutText = document.createElement( 'span' );
-		checkoutText.textContent = KsCartRenderer.t( 'checkout', 'Proceed to checkout' );
-		checkout.append( KsCartRenderer.buildLockIcon(), checkoutText );
-		fragment.append( checkout );
-
-		if ( 'drawer' === context ) {
-			const viewCart = document.createElement( 'a' );
-			viewCart.className = 'wp-element-button ks-cart-button-outline ks-button-sm ks-cart-view-cart';
-			viewCart.href = config.cartUrl || '/cart/';
-			viewCart.textContent = KsCartRenderer.t( 'viewCart', 'View cart' );
-			fragment.append( viewCart );
 		}
 
 		return fragment;

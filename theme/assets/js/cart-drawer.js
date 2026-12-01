@@ -93,6 +93,7 @@ class KsCartDrawer extends window.KsCartElement {
 	onDialogClose() {
 		this.setExpanded( false );
 		this.clearAlert();
+		this.clearCouponError();
 
 		if ( this.lastTrigger && document.contains( this.lastTrigger ) ) {
 			this.lastTrigger.focus();

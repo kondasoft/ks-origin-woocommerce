@@ -191,7 +191,7 @@ function ks_origin_register_scripts() {
 	wp_register_script(
 		'ks-origin-cart-view',
 		get_theme_file_uri( 'assets/js/cart-view.js' ),
-		array( 'ks-origin-cart', 'ks-origin-cart-render', 'ks-origin-quantity-input' ),
+		array( 'ks-origin-cart', 'ks-origin-cart-render', 'ks-origin-quantity-input', 'ks-origin-collapse' ),
 		filemtime( get_theme_file_path( 'assets/js/cart-view.js' ) ),
 		array(
 			'in_footer' => true,
@@ -357,6 +357,9 @@ function ks_origin_enqueue_cart_render_script() {
 						'shippingLinkWord'               => __( 'Shipping', 'ks-origin' ),
 						'shippingLinkWordLower'          => __( 'shipping', 'ks-origin' ),
 						'dismiss'                        => __( 'Dismiss notice', 'ks-origin' ),
+						/* translators: %s: coupon code. */
+						'removeCoupon'                   => __( 'Remove coupon %s', 'ks-origin' ),
+						'couponRequired'                 => __( 'Please enter a coupon code.', 'ks-origin' ),
 					),
 				)
 			) . ';',

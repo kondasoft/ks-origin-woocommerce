@@ -185,7 +185,7 @@ function ks_origin_render_cart_empty() {
 	<div class="ks-cart-empty">
 		<?php echo ks_origin_get_cart_empty_icon(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed theme SVG. ?>
 		<p class="ks-cart-empty-text"><?php esc_html_e( 'Your cart is currently empty.', 'ks-origin' ); ?></p>
-		<a class="wp-element-button ks-cart-button-outline ks-cart-continue" href="<?php echo esc_url( $shop_url ); ?>" data-ks-cart-focus="empty">
+		<a class="wp-element-button ks-button-text-outline ks-cart-continue" href="<?php echo esc_url( $shop_url ); ?>" data-ks-cart-focus="empty">
 			<?php esc_html_e( 'Continue shopping', 'ks-origin' ); ?>
 		</a>
 	</div>
@@ -483,17 +483,125 @@ function ks_origin_render_cart_summary( $context = 'page' ) {
 	<?php if ( '' !== $tax_note ) : ?>
 		<p class="ks-cart-summary-tax-note"><?php echo $tax_note; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in ks_origin_get_cart_tax_note(). ?></p>
 	<?php endif; ?>
+	<?php
+	return ob_get_clean();
+}
 
-	<a class="wp-element-button ks-cart-checkout" href="<?php echo esc_url( wc_get_checkout_url() ); ?>">
-		<?php echo ks_origin_get_icon( 'lock', 'ks-cart-checkout-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed theme SVG. ?>
-		<span><?php esc_html_e( 'Proceed to checkout', 'ks-origin' ); ?></span>
-	</a>
+/**
+ * Renders the static checkout (and drawer "View cart") action links so re-rendering totals never
+ * disturbs the coupon collapse or button nodes.
+ *
+ * @param string $context Render context: `'page'` or `'drawer'`.
+ * @return string Action links HTML.
+ */
+function ks_origin_render_cart_summary_actions( $context = 'page' ) {
+	$shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+	if ( ! $shop_url ) {
+		$shop_url = home_url( '/' );
+	}
 
-	<?php if ( 'drawer' === $context ) : ?>
-		<a class="wp-element-button ks-cart-button-outline ks-button-sm ks-cart-view-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>">
-			<?php esc_html_e( 'View cart', 'ks-origin' ); ?>
+	ob_start();
+	?>
+	<div class="ks-cart-summary-actions">
+		<a class="wp-element-button ks-cart-checkout" href="<?php echo esc_url( wc_get_checkout_url() ); ?>">
+			<?php echo ks_origin_get_icon( 'lock', 'ks-cart-checkout-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed theme SVG. ?>
+			<span><?php esc_html_e( 'Proceed to checkout', 'ks-origin' ); ?></span>
 		</a>
-	<?php endif; ?>
+
+		<?php if ( 'drawer' === $context ) : ?>
+			<a class="wp-element-button ks-button-surface ks-button-sm ks-cart-secondary-action" href="<?php echo esc_url( wc_get_cart_url() ); ?>">
+				<?php esc_html_e( 'View cart', 'ks-origin' ); ?>
+			</a>
+		<?php else : ?>
+			<a class="wp-element-button ks-button-surface ks-button-sm ks-cart-secondary-action" href="<?php echo esc_url( $shop_url ); ?>">
+				<?php esc_html_e( 'Continue shopping', 'ks-origin' ); ?>
+			</a>
+		<?php endif; ?>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+/**
+ * Renders the collapsible coupon code form and removable applied-coupon chips, shared by the Cart
+ * page (inside the summary box) and the Cart drawer (at the bottom of the drawer body).
+ *
+ * Only rendered when WooCommerce coupons are enabled (`wc_coupons_enabled()`). Uses the theme's
+ * `<details data-ks-collapse>` controller (assets/js/collapse.js) for smooth height animation.
+ *
+ * @param string $context  Render context: `'page'` or `'drawer'`.
+ * @param bool   $is_empty Whether the cart is initially empty (always true for the cached drawer shell).
+ * @return string Coupon disclosure HTML, or an empty string when coupons are disabled.
+ */
+function ks_origin_render_cart_coupon( $context = 'page', $is_empty = false ) {
+	if ( ! function_exists( 'wc_coupons_enabled' ) || ! wc_coupons_enabled() ) {
+		return '';
+	}
+
+	$coupons   = ( 'page' === $context && WC()->cart ) ? array_keys( WC()->cart->get_coupons() ) : array();
+	$input_id  = 'ks-cart-coupon-' . $context;
+	$close_svg = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+	ob_start();
+	?>
+	<div class="ks-cart-coupon-wrap" data-ks-cart-coupon-wrap<?php echo $is_empty ? ' hidden' : ''; ?>>
+		<details class="ks-cart-coupon" data-ks-collapse data-ks-cart-coupon<?php echo ! empty( $coupons ) ? ' open' : ''; ?>>
+			<summary class="ks-cart-coupon-summary">
+				<?php echo ks_origin_get_icon( 'tag', 'ks-cart-coupon-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed theme SVG. ?>
+				<span><?php esc_html_e( 'Coupon code', 'ks-origin' ); ?></span>
+			</summary>
+
+			<div class="ks-cart-coupon-body">
+				<form class="ks-cart-coupon-form" data-ks-cart-coupon-form novalidate>
+					<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>">
+						<?php esc_html_e( 'Coupon code', 'ks-origin' ); ?>
+					</label>
+					<input
+						id="<?php echo esc_attr( $input_id ); ?>"
+						class="ks-input-sm ks-cart-coupon-input"
+						type="text"
+						name="coupon_code"
+						placeholder="<?php esc_attr_e( 'Enter coupon code', 'ks-origin' ); ?>"
+						autocapitalize="off"
+						autocomplete="off"
+						spellcheck="false"
+						data-ks-cart-coupon-input
+						data-ks-cart-focus="coupon-input"
+					>
+					<button type="submit" class="wp-element-button ks-button-text-outline ks-button-sm ks-cart-coupon-apply" data-ks-cart-coupon-submit>
+						<?php esc_html_e( 'Apply', 'ks-origin' ); ?>
+					</button>
+				</form>
+
+				<p class="ks-cart-coupon-error" role="alert" data-ks-cart-coupon-error hidden></p>
+
+				<ul
+					class="ks-cart-coupon-codes"
+					aria-label="<?php esc_attr_e( 'Applied coupons', 'ks-origin' ); ?>"
+					data-ks-cart-coupons
+					<?php echo empty( $coupons ) ? 'hidden' : ''; ?>
+				>
+					<?php foreach ( $coupons as $code ) : ?>
+						<?php $display_code = strtoupper( (string) $code ); ?>
+						<li class="ks-cart-coupon-chip" data-coupon-code="<?php echo esc_attr( (string) $code ); ?>">
+							<?php echo ks_origin_get_icon( 'tag', 'ks-cart-coupon-chip-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed theme SVG. ?>
+							<span><?php echo esc_html( $display_code ); ?></span>
+							<button
+								type="button"
+								class="ks-cart-coupon-remove"
+								data-ks-cart-coupon-remove
+								data-coupon-code="<?php echo esc_attr( (string) $code ); ?>"
+								data-ks-cart-focus="coupon-remove-<?php echo esc_attr( (string) $code ); ?>"
+								aria-label="<?php /* translators: %s: coupon code. */ echo esc_attr( sprintf( __( 'Remove coupon %s', 'ks-origin' ), $display_code ) ); ?>"
+							>
+								<?php echo $close_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed theme SVG. ?>
+							</button>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+		</details>
+	</div>
 	<?php
 	return ob_get_clean();
 }
@@ -571,6 +679,10 @@ function ks_origin_render_cart_block( $attributes = array(), $content = '', $blo
 				<div class="ks-cart-summary-body" data-ks-cart-summary-body>
 					<?php echo ks_origin_render_cart_summary( 'page' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
+
+				<?php echo ks_origin_render_cart_coupon( 'page', $is_empty ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+
+				<?php echo ks_origin_render_cart_summary_actions( 'page' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
 				<?php
 				/**
@@ -665,6 +777,8 @@ function ks_origin_render_cart_drawer() {
 
 				<div class="ks-cart-items" data-ks-cart-items></div>
 
+				<?php echo ks_origin_render_cart_coupon( 'drawer', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+
 				<?php
 				/** This action is documented in inc/cart.php. */
 				do_action( 'ks_origin_cart_after_items', 'drawer' );
@@ -678,6 +792,8 @@ function ks_origin_render_cart_drawer() {
 				?>
 
 				<div class="ks-cart-summary-body" data-ks-cart-summary-body></div>
+
+				<?php echo ks_origin_render_cart_summary_actions( 'drawer' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
 				<?php
 				/** This action is documented in inc/cart.php. */

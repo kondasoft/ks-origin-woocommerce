@@ -19,6 +19,7 @@ class KsCartElement extends HTMLElement {
 		this.addEventListener( 'click', ( event ) => this.onClick( event ), { signal } );
 		this.addEventListener( 'change', ( event ) => this.onChange( event ), { signal } );
 		this.addEventListener( 'keydown', ( event ) => this.onKeydown( event ), { signal } );
+		this.addEventListener( 'submit', ( event ) => this.onSubmit( event ), { signal } );
 		document.addEventListener( 'ks-origin:cart-updated', ( event ) => this.onCartUpdated( event ), { signal } );
 	}
 
@@ -48,10 +49,26 @@ class KsCartElement extends HTMLElement {
 			return;
 		}
 
+		const removeCouponBtn = event.target.closest( '[data-ks-cart-coupon-remove]' );
+		if ( removeCouponBtn ) {
+			await this.handleRemoveCoupon( removeCouponBtn );
+			return;
+		}
+
 		const removeBtn = event.target.closest( '[data-ks-cart-remove]' );
 		if ( removeBtn ) {
 			await this.handleRemove( removeBtn );
 		}
+	}
+
+	async onSubmit( event ) {
+		const couponForm = event.target instanceof Element ? event.target.closest( '[data-ks-cart-coupon-form]' ) : null;
+		if ( ! couponForm ) {
+			return;
+		}
+
+		event.preventDefault();
+		await this.handleApplyCoupon( couponForm );
 	}
 
 	async onChange( event ) {
@@ -138,6 +155,103 @@ class KsCartElement extends HTMLElement {
 		}
 	}
 
+	async handleApplyCoupon( form ) {
+		if ( ! window.KsCart || this.couponBusy ) {
+			return;
+		}
+
+		const input = form.querySelector( '[data-ks-cart-coupon-input]' );
+		const code = ( input?.value || '' ).trim();
+
+		if ( ! code ) {
+			this.showCouponError( window.ksOriginCartConfig?.i18n?.couponRequired || 'Please enter a coupon code.' );
+			input?.focus();
+			return;
+		}
+
+		const details = form.closest( '[data-ks-cart-coupon]' );
+		const submitBtn = form.querySelector( '[data-ks-cart-coupon-submit]' );
+
+		this.couponBusy = true;
+		this.pendingFocus = { focusId: 'coupon-input' };
+		this.clearCouponError();
+		this.setCouponBusy( details, submitBtn, true );
+
+		try {
+			await window.KsCart.applyCoupon( code );
+			if ( input ) {
+				input.value = '';
+			}
+		} catch ( error ) {
+			this.pendingFocus = null;
+			this.showCouponError( error.message );
+			input?.focus();
+		} finally {
+			this.couponBusy = false;
+			this.setCouponBusy( details, submitBtn, false );
+		}
+	}
+
+	async handleRemoveCoupon( button ) {
+		if ( ! window.KsCart || this.couponBusy ) {
+			return;
+		}
+
+		const code = button.dataset.couponCode || '';
+		if ( ! code ) {
+			return;
+		}
+
+		const chip = button.closest( '.ks-cart-coupon-chip' );
+		const sibling = chip?.nextElementSibling || chip?.previousElementSibling;
+		const siblingCode = sibling?.dataset?.couponCode;
+		const details = button.closest( '[data-ks-cart-coupon]' );
+		const submitBtn = details?.querySelector( '[data-ks-cart-coupon-submit]' );
+
+		this.couponBusy = true;
+		this.pendingFocus = { focusId: siblingCode ? `coupon-remove-${ siblingCode }` : 'coupon-input' };
+		this.clearCouponError();
+		this.setCouponBusy( details, submitBtn, true );
+
+		try {
+			await window.KsCart.removeCoupon( code );
+		} catch ( error ) {
+			this.pendingFocus = null;
+			this.showCouponError( error.message );
+		} finally {
+			this.couponBusy = false;
+			this.setCouponBusy( details, submitBtn, false );
+		}
+	}
+
+	setCouponBusy( details, submitBtn, busy ) {
+		if ( details ) {
+			if ( busy ) {
+				details.setAttribute( 'aria-busy', 'true' );
+			} else {
+				details.removeAttribute( 'aria-busy' );
+			}
+		}
+
+		if ( submitBtn ) {
+			submitBtn.disabled = busy;
+		}
+	}
+
+	showCouponError( message ) {
+		const errorEl = this.querySelector( '[data-ks-cart-coupon-error]' );
+		if ( ! errorEl ) {
+			return;
+		}
+
+		errorEl.textContent = message || '';
+		errorEl.hidden = ! message;
+	}
+
+	clearCouponError() {
+		this.showCouponError( '' );
+	}
+
 	onCartUpdated( event ) {
 		const cart = event.detail?.cart;
 		if ( ! cart || ! window.KsCartRenderer ) {
@@ -145,6 +259,7 @@ class KsCartElement extends HTMLElement {
 		}
 
 		this.clearAlert();
+		this.clearCouponError();
 		window.KsCartRenderer.render( this, cart );
 
 		const errors = Array.isArray( cart.errors ) ? cart.errors : [];

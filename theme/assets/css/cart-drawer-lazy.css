@@ -23,12 +23,12 @@ ks-cart-drawer {
 	padding: 2rem 0;
 }
 
-.ks-cart-drawer .ks-cart-summary-subtotal {
-	font-size: var(--wp--preset--font-size--medium);
-}
-
 .ks-cart-drawer .ks-cart-summary-tax-note {
 	margin-bottom: 1rem;
+}
+
+.ks-cart-drawer .ks-cart-coupon-wrap {
+	margin-top: 1rem;
 }
 
 /* Keep the empty-state spinner subtle while `getCart()` fetches on first open. */
