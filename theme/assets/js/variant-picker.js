@@ -110,7 +110,7 @@ class KsVariantPicker extends HTMLElement {
 
 		this.updateLegends();
 		this.updateAvailability( selected );
-		this.updateIndicators();
+		this.updateIndicators( fromShopper );
 		this.updatePrice( variation );
 		this.updateSku( variation );
 
@@ -147,12 +147,13 @@ class KsVariantPicker extends HTMLElement {
 	}
 
 	// Moves each button group's filled block (CSS `::before`) onto its chosen button.
-	updateIndicators() {
+	// Only slides when `animate` is true (a shopper change), never on initial load, font load, or resize.
+	updateIndicators( animate = false ) {
 		this.querySelectorAll( '[data-ks-button-group]' ).forEach( ( group ) => {
 			const chosen = group.querySelector( '.ks-variant-picker-choice:has(input:checked)' );
 
 			// Slide only from an existing selection. The first choice has no starting position.
-			group.toggleAttribute( 'data-ks-indicator-ready', !! chosen && group.hasAttribute( 'data-ks-active-indicator' ) );
+			group.toggleAttribute( 'data-ks-indicator-ready', animate && !! chosen && group.hasAttribute( 'data-ks-active-indicator' ) );
 			if ( ! chosen ) {
 				delete group.dataset.ksActiveIndicator;
 				return;

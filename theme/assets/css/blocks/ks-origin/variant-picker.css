@@ -125,6 +125,10 @@ ks-variant-picker {
 	background-color: transparent;
 }
 
+.ks-variant-picker-choices[data-ks-button-group]:not([data-ks-indicator-ready]) .ks-variant-picker-choice:has(.ks-variant-picker-input:checked) {
+	transition: none;
+}
+
 .ks-variant-picker-choice:has(.is-unavailable) {
 	overflow: hidden;
 	opacity: 0.6;
