@@ -99,6 +99,16 @@ function ks_origin_enqueue_styles() {
 		);
 	}
 
+	// My Account layout, navigation, auth forms, orders, and addresses: only on My Account endpoints.
+	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
+		wp_enqueue_style(
+			'ks-origin-account',
+			get_theme_file_uri( 'assets/css/account.css' ),
+			array( 'ks-origin', 'ks-origin-forms' ),
+			filemtime( get_theme_file_path( 'assets/css/account.css' ) )
+		);
+	}
+
 	wp_enqueue_style(
 		'ks-origin-header-lazy',
 		get_theme_file_uri( 'assets/css/header-lazy.css' ),
