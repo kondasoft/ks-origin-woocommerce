@@ -626,6 +626,13 @@ function ks_origin_render_cart_block( $attributes = array(), $content = '', $blo
 
 	$is_empty = ! WC()->cart || WC()->cart->is_empty();
 
+	/**
+	 * Signals that KS Origin's own Cart block rendered on this request so inc/scripts.php and
+	 * inc/styles.php can drop WooCommerce's classic cart scripts while keeping fallbacks intact
+	 * when a merchant uses WooCommerce's Cart block instead.
+	 */
+	do_action( 'ks_origin_render_cart' );
+
 	ks_origin_enqueue_cart_render_script();
 	wp_enqueue_script( 'ks-origin-cart-view' );
 

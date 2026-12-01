@@ -405,9 +405,33 @@ function ks_origin_is_core_block_style( $handle ) {
 }
 
 /**
- * Removes WooCommerce's classic stylesheets (woocommerce.css, -layout, -smallscreen).
+ * Whether the current request renders WooCommerce's own Checkout app or Cart block/shortcode
+ * fallback (as opposed to KS Origin's `ks-origin/cart` block).
+ *
+ * On those screens, WooCommerce's stylesheets stay loaded so Checkout and the Cart fallback remain
+ * properly styled out of the box.
+ *
+ * @return bool
  */
-add_filter( 'woocommerce_enqueue_styles', '__return_empty_array' );
+function ks_origin_keep_woocommerce_app_styles() {
+	if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+		return true;
+	}
+
+	return function_exists( 'is_cart' ) && is_cart() && ! did_action( 'ks_origin_render_cart' );
+}
+
+/**
+ * Removes WooCommerce's classic stylesheets (woocommerce.css, -layout, -smallscreen) on storefront
+ * pages while keeping them when Checkout or the WooCommerce Cart fallback is active.
+ *
+ * @param array $styles Classic WooCommerce stylesheets.
+ * @return array
+ */
+function ks_origin_filter_woocommerce_classic_styles( $styles ) {
+	return ks_origin_keep_woocommerce_app_styles() ? $styles : array();
+}
+add_filter( 'woocommerce_enqueue_styles', 'ks_origin_filter_woocommerce_classic_styles' );
 
 /**
  * Dequeues the remaining WooCommerce front-end stylesheets before they print.
@@ -417,7 +441,7 @@ add_filter( 'woocommerce_enqueue_styles', '__return_empty_array' );
  * `wp_print_styles`; the `wp_footer` pass catches any late block styles.
  */
 function ks_origin_dequeue_woocommerce_styles() {
-	if ( is_admin() || ! defined( 'WC_PLUGIN_FILE' ) ) {
+	if ( is_admin() || ! defined( 'WC_PLUGIN_FILE' ) || ks_origin_keep_woocommerce_app_styles() ) {
 		return;
 	}
 

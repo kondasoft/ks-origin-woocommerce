@@ -586,6 +586,9 @@ function ks_origin_get_removed_scripts() {
 	 *   doesn't fill; the picker swaps the price itself. Mostly a bundled HTML sanitizer, 11 KB gzip.
 	 * - `woocommerce/product-reviews`: review pagination in place through WooCommerce's router. The
 	 *   theme makes the page links plain links to the reviews title (inc/product-reviews.php).
+	 * - `wc-cart`, `wc-country-select`, `wc-address-i18n`, `selectWoo`, on pages where the theme's
+	 *   Cart block (`ks-origin/cart`) renders: classic Cart shortcode scripts WooCommerce enqueues
+	 *   automatically whenever `is_cart()` is true (WooCommerce's own Cart block dequeues them too).
 	 *
 	 * @param string[] $removed Script handles and script module IDs to remove.
 	 */
@@ -604,6 +607,10 @@ function ks_origin_get_removed_scripts() {
 		$removed[] = 'woocommerce/product-elements';
 	}
 
+	if ( did_action( 'ks_origin_render_cart' ) ) {
+		array_push( $removed, 'wc-cart', 'wc-country-select', 'wc-address-i18n', 'selectWoo' );
+	}
+
 	return (array) apply_filters( 'ks_origin_removed_scripts', $removed );
 }
 
@@ -619,7 +626,8 @@ function ks_origin_dequeue_removed_scripts() {
 		return;
 	}
 
-	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
+	$is_wc_cart = function_exists( 'is_cart' ) && is_cart() && ! did_action( 'ks_origin_render_cart' );
+	if ( $is_wc_cart || ( function_exists( 'is_checkout' ) && is_checkout() ) || ( function_exists( 'is_account_page' ) && is_account_page() ) ) {
 		return;
 	}
 

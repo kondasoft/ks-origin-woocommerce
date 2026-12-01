@@ -147,8 +147,6 @@ function ks_origin_render_buy_buttons_block( $attributes, $content, $block ) {
 		'data-sold-out-text'    => $sold_out,
 		'data-unavailable-text' => $unavailable,
 		'data-incomplete-text'  => __( 'Choose your options before adding to cart.', 'ks-origin' ),
-		'data-added-text'       => __( 'Added to your cart.', 'ks-origin' ),
-		'data-view-cart-text'   => __( 'View cart', 'ks-origin' ),
 		'data-cart-url'         => wc_get_cart_url(),
 	);
 

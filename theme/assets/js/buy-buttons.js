@@ -2,10 +2,10 @@
  * `<ks-buy-buttons>`: the add-to-cart form of the `ks-origin/buy-buttons` block
  * (inc/buy-buttons.php), adapted from Shopify KS Origin's buy buttons.
  *
- * Submitting adds the product through `KsCart` (assets/js/cart.js) without leaving the page, then
- * says so below the button with a link to the cart, or goes to the cart when the store's "Redirect
- * to the cart page after successful addition" setting is on. WooCommerce's messages, such as not
- * enough stock, show in the same place.
+ * Submitting adds the product through `KsCart` (assets/js/cart.js) without leaving the page,
+ * opening `<ks-cart-drawer>`, or navigating straight to Checkout ("Buy it now") / Cart when the
+ * store's "Redirect to the cart page after successful addition" setting is on. Validation and
+ * WooCommerce error messages (missing options, insufficient stock) appear below the button.
  *
  * On variable products it follows the Variant picker (`ks-origin:variant-change`,
  * assets/js/variant-picker.js): it sets the form's `variation_id`, the quantity limits, and the
@@ -117,8 +117,6 @@ class KsBuyButtons extends HTMLElement {
 				window.location.assign( this.dataset.cartUrl );
 				return;
 			}
-
-			this.showMessage( this.dataset.addedText, false, true );
 		} catch ( error ) {
 			this.showMessage( error.message, true );
 		} finally {
@@ -133,34 +131,19 @@ class KsBuyButtons extends HTMLElement {
 	}
 
 	/**
-	 * Shows a status line below the button, or hides it when the text is empty.
+	 * Shows a message below the button, or hides it when the text is empty.
 	 *
-	 * @param {string}  text         Message.
-	 * @param {boolean} isError      Whether it reports a problem.
-	 * @param {boolean} withCartLink Whether to add the "View cart" link.
+	 * @param {string}  text    Message.
+	 * @param {boolean} isError Whether it reports a problem.
 	 */
-	showMessage( text, isError = false, withCartLink = false ) {
+	showMessage( text, isError = false ) {
 		if ( ! this.message ) {
 			return;
 		}
 
-		this.message.replaceChildren();
+		this.message.textContent = text;
 		this.message.hidden = ! text;
 		this.message.classList.toggle( 'is-error', isError );
-
-		if ( ! text ) {
-			return;
-		}
-
-		this.message.append( text );
-
-		if ( withCartLink ) {
-			const link = document.createElement( 'a' );
-
-			link.href = this.dataset.cartUrl;
-			link.textContent = this.dataset.viewCartText;
-			this.message.append( ' ', link );
-		}
 	}
 
 	/*

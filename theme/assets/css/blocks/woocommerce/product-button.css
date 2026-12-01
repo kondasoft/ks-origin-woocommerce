@@ -2,7 +2,7 @@
  * Product Button block (Add to cart in product cards) styles owned by KS Origin, replacing
  * WooCommerce's styles (removed in inc/styles.php). The button look comes from theme.json;
  * this file adds the block's Width setting, alignment, the loading spinner while adding to cart,
- * the label animation when the cart count changes, and the "View cart" link shown after adding.
+ * and the error line shown when a product cannot be added.
  */
 
 .wc-block-components-product-button {
@@ -78,31 +78,8 @@
 	}
 }
 
-/* WooCommerce swaps the label ("1 in cart") with a short slide. */
-.wc-block-components-product-button .wc-block-slide-out {
-	animation: ks-product-button-slide-out 100ms linear forwards;
-}
-
-.wc-block-components-product-button .wc-block-slide-in {
-	animation: ks-product-button-slide-in 100ms linear;
-}
-
-@keyframes ks-product-button-slide-out {
-	to {
-		transform: translateY(-100%);
-	}
-}
-
-@keyframes ks-product-button-slide-in {
-	from {
-		opacity: 0;
-		transform: translateY(90%);
-	}
-}
-
 @media (prefers-reduced-motion: reduce) {
-	.wc-block-components-product-button .wp-block-button__link.loading::after,
-	.wc-block-components-product-button :is(.wc-block-slide-out, .wc-block-slide-in) {
+	.wc-block-components-product-button .wp-block-button__link.loading::after {
 		animation: none;
 	}
 }

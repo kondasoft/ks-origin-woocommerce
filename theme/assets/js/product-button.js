@@ -3,47 +3,20 @@
  * blocks/woocommerce/product-button.css), in place of WooCommerce's script, which inc/scripts.php
  * removes with the Interactivity API it needs.
  *
- * Clicking adds the product through `KsCart` (assets/js/cart.js). The label then says how many are in
- * the cart ("2 in cart", WooCommerce's text from the block's context) with the block's slide, and
- * the block's "View cart" link appears. Labels also follow cart changes made elsewhere on the page,
- * such as the product page's Buy buttons. Variable products show a link to the product, which needs
- * no script.
+ * Clicking adds the product through `KsCart` (assets/js/cart.js), which updates the header count
+ * and opens `<ks-cart-drawer>`. Any WooCommerce error (such as out of stock) displays below the
+ * button. Variable products render a link to the product, which needs no script.
  */
 
 ( function () {
 	const BUTTON = '.wc-block-components-product-button__button.ajax_add_to_cart[data-product_id]';
 
-	// The block's settings: `quantityToAdd` and `inTheCartText` ("### in cart").
 	function getContext( button ) {
 		try {
 			return JSON.parse( button.closest( '[data-wp-context]' )?.dataset.wpContext || '{}' );
 		} catch {
 			return {};
 		}
-	}
-
-	function setLabel( button, text ) {
-		const label = button.querySelector( 'span' ) || button;
-
-		if ( label.textContent.trim() === text ) {
-			return;
-		}
-
-		if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
-			label.textContent = text;
-			return;
-		}
-
-		label.classList.add( 'wc-block-slide-out' );
-		label.addEventListener(
-			'animationend',
-			() => {
-				label.textContent = text;
-				label.classList.replace( 'wc-block-slide-out', 'wc-block-slide-in' );
-				label.addEventListener( 'animationend', () => label.classList.remove( 'wc-block-slide-in' ), { once: true } );
-			},
-			{ once: true }
-		);
 	}
 
 	function showError( button, message ) {
@@ -63,34 +36,6 @@
 
 		error.textContent = message;
 		error.hidden = ! message;
-	}
-
-	// "2 in cart" on every card button for a product in the cart, and the "View cart" links.
-	function syncWithCart( cart ) {
-		const quantities = new Map();
-
-		for ( const item of cart?.items || [] ) {
-			const id = String( item.id );
-
-			quantities.set( id, ( quantities.get( id ) || 0 ) + item.quantity );
-		}
-
-		document.querySelectorAll( BUTTON ).forEach( ( button ) => {
-			const quantity = quantities.get( button.dataset.product_id ) || 0;
-			const context = getContext( button );
-
-			if ( quantity > 0 && context.inTheCartText ) {
-				setLabel( button, context.inTheCartText.replace( '###', String( quantity ) ) );
-			} else if ( context.addToCartText ) {
-				setLabel( button, context.addToCartText );
-			}
-
-			const viewCart = button.parentElement.querySelector( '.added_to_cart' )?.parentElement;
-
-			if ( viewCart ) {
-				viewCart.hidden = 0 === quantity;
-			}
-		} );
 	}
 
 	document.addEventListener( 'click', async ( event ) => {
@@ -120,6 +65,4 @@
 			button.setAttribute( 'aria-busy', 'false' );
 		}
 	} );
-
-	document.addEventListener( 'ks-origin:cart-updated', ( event ) => syncWithCart( event.detail?.cart ) );
 } )();
