@@ -169,6 +169,13 @@ function ks_origin_register_lazy_styles() {
 		array( 'ks-origin-dialog-lazy', 'ks-origin-cart-lazy' ),
 		filemtime( get_theme_file_path( 'assets/css/cart-drawer-lazy.css' ) )
 	);
+
+	wp_register_style(
+		'ks-origin-search-drawer-lazy',
+		get_theme_file_uri( 'assets/css/search-drawer-lazy.css' ),
+		array( 'ks-origin-dialog-lazy' ),
+		filemtime( get_theme_file_path( 'assets/css/search-drawer-lazy.css' ) )
+	);
 }
 add_action( 'init', 'ks_origin_register_lazy_styles' );
 

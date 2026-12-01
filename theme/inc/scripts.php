@@ -211,6 +211,17 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-search-drawer',
+		get_theme_file_uri( 'assets/js/search-drawer.js' ),
+		array( 'ks-origin-dialog' ),
+		filemtime( get_theme_file_path( 'assets/js/search-drawer.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-product-button',
 		get_theme_file_uri( 'assets/js/product-button.js' ),
 		array( 'ks-origin-cart' ),

@@ -1,0 +1,298 @@
+/*
+ * Deferred Search drawer and predictive search result styles (`ks-origin-search-drawer-lazy`),
+ * paired with `dialog-lazy.css` and adapted from Shopify KS Origin's `lazy-styles.css`.
+ */
+
+ks-search-drawer {
+	display: contents;
+}
+
+.ks-search-input-wrap {
+	position: relative;
+}
+
+.ks-search-input {
+	padding-inline-end: 5rem;
+}
+
+.ks-search-input::-webkit-search-cancel-button {
+	display: none;
+}
+
+.ks-search-icon-button {
+	position: absolute;
+	top: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	transform: translateY(-50%);
+}
+
+.ks-search-icon-button:hover {
+	opacity: 0.75;
+}
+
+.ks-search-icon-button:focus-visible {
+	outline-offset: 0;
+}
+
+.ks-search-icon-button[hidden] {
+	display: none;
+}
+
+.ks-search-reset {
+	inset-inline-end: 2.5rem;
+}
+
+.ks-search-submit {
+	inset-inline-end: 0;
+}
+
+.ks-search-spinner-wrap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ks-search-spinner-wrap[hidden] {
+	display: none;
+}
+
+.ks-search-spinner {
+	display: block;
+	box-sizing: border-box;
+	width: 1.125rem;
+	height: 1.125rem;
+	border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-top-color: currentColor;
+	border-radius: 50%;
+	animation: ks-search-spin 700ms linear infinite;
+}
+
+.ks-search-loading {
+	display: flex;
+	flex-direction: column;
+	margin: 1.5rem -1rem 0;
+}
+
+.ks-search-loading[hidden] {
+	display: none;
+}
+
+.ks-search-loading-item {
+	display: grid;
+	grid-template-columns: 4rem minmax(0, 1fr);
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.5rem 1rem;
+}
+
+.ks-search-loading-media {
+	width: 4rem;
+	height: 4rem;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: var(--wp--preset--color--surface);
+}
+
+.ks-search-loading-content {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.ks-search-loading-line {
+	width: 75%;
+	height: 1em;
+	border-radius: var(--wp--preset--border-radius--small);
+	background-color: var(--wp--preset--color--surface);
+}
+
+.ks-search-loading-line-short {
+	width: 40%;
+}
+
+.ks-search-results {
+	margin: 1.5rem -1rem 0;
+}
+
+.ks-search-results[hidden] {
+	display: none;
+}
+
+.ks-search-content {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+}
+
+.ks-search-group {
+	min-width: 0;
+}
+
+.ks-search-heading {
+	margin: 0 1rem 0.5rem;
+	color: color-mix(in srgb, currentColor 60%, transparent);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 500;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.ks-search-list,
+.ks-search-product-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ks-search-product-list {
+	display: flex;
+	flex-direction: column;
+}
+
+.ks-search-option {
+	transition: background-color 150ms ease-out;
+}
+
+.ks-search-option[aria-selected='true'],
+.ks-search-option:has(a:focus-visible) {
+	background-color: var(--wp--preset--color--surface);
+}
+
+@media (hover: hover) {
+	.ks-search-option:hover {
+		background-color: var(--wp--preset--color--surface);
+	}
+}
+
+.ks-search-link {
+	display: block;
+	padding: 0.5rem 1rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+.ks-search-link:hover {
+	opacity: 1;
+}
+
+.ks-search-link:focus-visible {
+	outline: none;
+}
+
+.ks-search-product-card {
+	position: relative;
+	display: grid;
+	grid-template-columns: 4rem minmax(0, 1fr);
+	gap: 0.75rem;
+	align-items: center;
+	padding: 0.5rem 1rem;
+}
+
+.ks-search-product-media {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 4rem;
+	height: 4rem;
+	overflow: hidden;
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: var(--wp--preset--color--surface);
+	color: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.ks-search-product-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: opacity 200ms ease-out;
+}
+
+.ks-search-product-content {
+	min-width: 0;
+}
+
+.ks-search-product-title {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--medium);
+	font-weight: 500;
+}
+
+.ks-search-product-title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.ks-search-product-title a:hover {
+	opacity: 1;
+}
+
+.ks-search-product-title a::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+
+.ks-search-product-title a:focus-visible {
+	outline: none;
+}
+
+.ks-search-product-price {
+	margin: 0.125rem 0 0;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.ks-search-product-price s {
+	margin-inline-start: 0.375rem;
+	color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.ks-search-empty {
+	margin: 2rem 1rem;
+	color: color-mix(in srgb, currentColor 70%, transparent);
+	text-align: center;
+}
+
+.ks-search-footer[hidden] {
+	display: none;
+}
+
+.ks-search-view-all {
+	width: 100%;
+	min-width: 0;
+}
+
+@keyframes ks-search-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (hover: hover) {
+	.ks-search-product-option:hover .ks-search-product-image {
+		opacity: 0.85;
+	}
+}
+
+.ks-search-product-option:active .ks-search-product-image {
+	opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-search-option,
+	.ks-search-product-image {
+		transition: none;
+	}
+
+	.ks-search-spinner {
+		animation: none;
+	}
+}

@@ -83,6 +83,8 @@ add_filter( 'hooked_block_types', 'ks_origin_unhook_wc_header_blocks', 20 );
  * @return string Rendered block markup.
  */
 function ks_origin_render_search_button() {
+	do_action( 'ks_origin_render_search_button' );
+
 	$search_url = function_exists( 'WC' )
 		? add_query_arg(
 			array(
