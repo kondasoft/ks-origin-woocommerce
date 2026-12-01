@@ -167,6 +167,17 @@ button.wp-block-navigation-item__content {
 	display: none;
 }
 
+/* Footer navigation stays flat: hidden dropdowns at `top: 100%` would otherwise extend scrollable space below the footer. */
+footer .wp-block-navigation__submenu-container,
+footer .wp-block-navigation-submenu__toggle {
+	display: none;
+}
+
+/* Checkout header divider border (parts/checkout-header.html). */
+.ks-checkout-header {
+	border-bottom: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+}
+
 /*
  * Menu button or inline menu: core shows the menu button below 600px (or always, with Overlay
  * Menu > Always) and the inline menu above. The header swaps the button for its own drawer

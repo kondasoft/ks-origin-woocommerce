@@ -369,8 +369,18 @@
 			"area": "header"
 		},
 		{
+			"name": "checkout-header",
+			"title": "Checkout Header",
+			"area": "header"
+		},
+		{
 			"name": "footer",
 			"title": "Footer",
+			"area": "footer"
+		},
+		{
+			"name": "checkout-footer",
+			"title": "Checkout Footer",
 			"area": "footer"
 		}
 	]

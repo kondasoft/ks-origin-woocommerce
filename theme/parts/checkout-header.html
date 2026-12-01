@@ -1,0 +1,57 @@
+<!-- wp:group {
+	"align": "full",
+	"className": "ks-checkout-header",
+	"style": {
+		"spacing": {
+			"margin": {
+				"top": "0"
+			},
+			"padding": {
+				"top": "var:preset|spacing|10",
+				"bottom": "var:preset|spacing|10"
+			}
+		}
+	},
+	"backgroundColor": "background",
+	"layout": { "type": "constrained" }
+} -->
+<div
+	class="wp-block-group alignfull ks-checkout-header has-background-background-color has-background"
+	style="
+		margin-top: 0;
+		padding-top: var(--wp--preset--spacing--10);
+		padding-bottom: var(--wp--preset--spacing--10);
+	">
+	<!-- wp:group {
+		"align": "wide",
+		"layout": {
+			"type": "flex",
+			"flexWrap": "nowrap",
+			"justifyContent": "space-between",
+			"verticalAlignment": "center"
+		}
+	} -->
+	<div class="wp-block-group alignwide">
+		<!-- wp:group {
+			"className": "ks-site-branding",
+			"layout": {
+				"type": "flex",
+				"flexWrap": "nowrap",
+				"verticalAlignment": "center"
+			}
+		} -->
+		<div class="wp-block-group ks-site-branding">
+			<!-- wp:site-logo {
+				"width": 85
+			} /-->
+			<!-- wp:site-title {
+				"level": 0
+			} /-->
+		</div>
+		<!-- /wp:group -->
+
+		<!-- wp:ks-origin/cart-button /-->
+	</div>
+	<!-- /wp:group -->
+</div>
+<!-- /wp:group -->
