@@ -1,0 +1,166 @@
+/*
+ * Light KS Origin visual polish for WooCommerce's Checkout block (`woocommerce/checkout`).
+ *
+ * WooCommerce's own Checkout stylesheets stay loaded (inc/styles.php) so payment gateways,
+ * express checkout buttons, shipping selectors, and third-party checkout extensions remain fully
+ * compatible. This file only maps Checkout's surfaces, borders, radii, inputs, Order Summary card,
+ * and focus rings onto KS Origin's `theme.json` tokens.
+ */
+
+/* Map WooCommerce's Checkout separator token to KS Origin's border opacity. */
+.wp-block-woocommerce-checkout {
+	--wc-separator-color: color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+}
+
+/* Checkout step headings: WooCommerce uses `medium` (our 1rem body size); bump to `large`. */
+.wp-block-woocommerce-checkout .wc-block-components-title.wc-block-components-title {
+	font-size: var(--wp--preset--font-size--large);
+	font-weight: 600;
+}
+
+/* Inputs, selects, and textareas: match KS Origin's border opacity, radius, and palette. */
+.wp-block-woocommerce-checkout .wc-block-components-form .wc-block-components-text-input input:is(
+	[type='text'],
+	[type='email'],
+	[type='tel'],
+	[type='number'],
+	[type='password'],
+	[type='url'],
+	[type='date']
+),
+.wp-block-woocommerce-checkout .wc-block-components-text-input input:is(
+	[type='text'],
+	[type='email'],
+	[type='tel'],
+	[type='number'],
+	[type='password'],
+	[type='url'],
+	[type='date']
+),
+.wp-block-woocommerce-checkout .wc-blocks-components-select .wc-blocks-components-select__select,
+.wp-block-woocommerce-checkout .wc-block-components-textarea {
+	border-color: color-mix(in srgb, currentColor calc(var(--wp--custom--border--opacity) * 2), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: var(--wp--preset--color--background);
+	color: var(--wp--preset--color--foreground);
+	transition: border-color 200ms ease-out;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-form .wc-block-components-text-input input:focus,
+.wp-block-woocommerce-checkout .wc-block-components-text-input input:focus,
+.wp-block-woocommerce-checkout .wc-blocks-components-select .wc-blocks-components-select__select:focus,
+.wp-block-woocommerce-checkout .wc-block-components-textarea:focus {
+	border-color: var(--wp--preset--color--foreground);
+	background-color: var(--wp--preset--color--background);
+	color: var(--wp--preset--color--foreground);
+}
+
+/* Checkboxes and radios: align radii and accent check/focus states with KS Origin. */
+.wp-block-woocommerce-checkout .wc-block-components-checkbox .wc-block-components-checkbox__input[type='checkbox'] {
+	border-color: color-mix(in srgb, currentColor calc(var(--wp--custom--border--opacity) * 2), transparent);
+	border-radius: var(--wp--preset--border-radius--small);
+	background-color: var(--wp--preset--color--background);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkbox .wc-block-components-checkbox__input[type='checkbox']:checked {
+	border-color: var(--wp--preset--color--accent);
+	background-color: var(--wp--preset--color--accent);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkbox .wc-block-components-checkbox__mark {
+	fill: var(--wp--preset--color--background);
+}
+
+@supports (color: lch(from red l c h)) {
+	.wp-block-woocommerce-checkout .wc-block-components-checkbox .wc-block-components-checkbox__mark {
+		fill: lch(from var(--wp--preset--color--accent) calc((49.44 - l) * infinity) 0 0);
+	}
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkbox .wc-block-components-checkbox__input[type='checkbox']:focus-visible,
+.wp-block-woocommerce-checkout .wc-block-components-radio-control .wc-block-components-radio-control__input:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent);
+	outline-offset: 2px;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-radio-control .wc-block-components-radio-control__input {
+	border-color: color-mix(in srgb, currentColor calc(var(--wp--custom--border--opacity) * 2), transparent);
+	background-color: var(--wp--preset--color--background);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-radio-control .wc-block-components-radio-control__input:checked {
+	border-color: var(--wp--preset--color--accent);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-radio-control .wc-block-components-radio-control__input:checked::before {
+	background-color: var(--wp--preset--color--accent);
+}
+
+/* Radio option cards (shipping methods, payment methods): use KS Origin border radius and opacity. */
+.wp-block-woocommerce-checkout .wc-block-components-radio-control-accordion-option:first-child::after,
+.wp-block-woocommerce-checkout .wc-block-components-radio-control__option:first-child::after {
+	border-top-left-radius: var(--wp--preset--border-radius--medium);
+	border-top-right-radius: var(--wp--preset--border-radius--medium);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-radio-control-accordion-option:last-child::after,
+.wp-block-woocommerce-checkout .wc-block-components-radio-control__option:last-child::after {
+	border-bottom-left-radius: var(--wp--preset--border-radius--medium);
+	border-bottom-right-radius: var(--wp--preset--border-radius--medium);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-radio-control-accordion-option::after,
+.wp-block-woocommerce-checkout .wc-block-components-radio-control__option::after {
+	border-color: color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+}
+
+/* Order Summary card: reuse WooCommerce's own card border with KS Origin's radius and thumbnails. */
+.wp-block-woocommerce-checkout .wp-block-woocommerce-checkout-order-summary-block,
+.wp-block-woocommerce-checkout .wp-block-woocommerce-checkout-order-summary-block .checkout-order-summary-block-fill {
+	border-radius: var(--wp--preset--border-radius--medium);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-order-summary .wc-block-components-order-summary-item__image img {
+	border-radius: var(--wp--preset--border-radius--medium);
+	background-color: var(--wp--preset--color--surface);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-order-summary .wc-block-components-order-summary-item__quantity {
+	background-color: var(--wp--preset--color--foreground);
+	color: var(--wp--preset--color--background);
+	border-color: var(--wp--preset--color--background);
+	box-shadow: none;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-totals-wrapper {
+	border-top-style: var(--wp--custom--border--divider-style);
+	border-top-color: color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+}
+
+/* Primary & outline Checkout buttons: replace WooCommerce's hardcoded blue focus ring with KS Origin's accent. */
+.wp-block-woocommerce-checkout .wc-block-components-button:not(.is-link):focus,
+.wp-block-woocommerce-checkout .wc-block-components-button:not(.is-link):focus-visible {
+	box-shadow: none;
+	outline: 2px solid var(--wp--preset--color--accent);
+	outline-offset: 2px;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button {
+	padding: 0.75rem 1.5rem;
+	border-radius: var(--wp--preset--border-radius--medium);
+	font-weight: 500;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-return-to-cart-button {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-woocommerce-checkout .wc-block-components-text-input input,
+	.wp-block-woocommerce-checkout .wc-blocks-components-select .wc-blocks-components-select__select,
+	.wp-block-woocommerce-checkout .wc-block-components-textarea {
+		transition: none;
+	}
+}

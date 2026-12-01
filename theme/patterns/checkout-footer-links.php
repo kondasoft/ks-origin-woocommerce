@@ -65,7 +65,10 @@ if ( empty( $ks_origin_legal_links ) ) {
 <!-- wp:group {
 	"style": {
 		"spacing": {
-			"blockGap": "var:preset|spacing|20"
+			"blockGap": {
+				"top": "var:preset|spacing|10",
+				"left": "var:preset|spacing|20"
+			}
 		},
 		"elements": {
 			"link": {
