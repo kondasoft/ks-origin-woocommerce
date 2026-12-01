@@ -1,0 +1,81 @@
+/*
+ * Social Links block styles owned by KS Origin, replacing WordPress's core Social Links styles
+ * (removed in inc/styles.php). Uses `currentColor` by default so icons automatically adapt to
+ * light (`background`/`surface`) and dark (`foreground`) sections like the site footer.
+ */
+
+.wp-block-social-links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wp-social-link {
+	display: flex;
+	margin: 0;
+	padding: 0;
+	border-radius: var(--wp--preset--border-radius--full);
+	transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+
+.wp-social-link-anchor {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.375rem;
+	padding: 0.375rem;
+	color: currentColor;
+	text-decoration: none;
+}
+
+.wp-social-link-anchor:hover {
+	opacity: 0.75;
+}
+
+.wp-social-link svg {
+	display: block;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+
+.wp-block-social-links.has-small-icon-size .wp-social-link svg {
+	width: 1rem;
+	height: 1rem;
+}
+
+.wp-block-social-links.has-large-icon-size .wp-social-link svg {
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
+.wp-block-social-links.has-huge-icon-size .wp-social-link svg {
+	width: 2.25rem;
+	height: 2.25rem;
+}
+
+.wp-block-social-links.is-style-logos-only .wp-social-link {
+	background: transparent;
+}
+
+.wp-block-social-links.is-style-logos-only .wp-social-link-anchor {
+	padding: 0.125rem;
+}
+
+.wp-block-social-links.is-style-pill-shape .wp-social-link-anchor {
+	padding: 0.375rem 0.75rem;
+}
+
+.wp-block-social-links .wp-block-social-link-label:not(.screen-reader-text) {
+	font-size: var(--wp--preset--font-size--small);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-social-link {
+		transition: none;
+	}
+}

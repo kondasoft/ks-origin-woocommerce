@@ -40,6 +40,7 @@ function ks_origin_setup() {
 				'assets/css/forms.css',
 				'assets/css/notices.css',
 				'assets/css/header.css',
+				'assets/css/footer.css',
 				'assets/css/collection.css',
 				'assets/css/order-confirmation.css',
 				// The editor has no first paint to protect, so it loads the deferred overlay styles too.
@@ -88,6 +89,13 @@ function ks_origin_enqueue_styles() {
 		get_theme_file_uri( 'assets/css/header.css' ),
 		array( 'ks-origin' ),
 		filemtime( get_theme_file_path( 'assets/css/header.css' ) )
+	);
+
+	wp_enqueue_style(
+		'ks-origin-footer',
+		get_theme_file_uri( 'assets/css/footer.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/footer.css' ) )
 	);
 
 	// Collection header and toolbar layout: only on WooCommerce product archives and product search.

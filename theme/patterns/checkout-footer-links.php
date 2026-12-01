@@ -63,6 +63,7 @@ if ( empty( $ks_origin_legal_links ) ) {
 }
 ?>
 <!-- wp:group {
+	"className": "ks-footer-policy-links",
 	"style": {
 		"spacing": {
 			"blockGap": {
@@ -83,7 +84,7 @@ if ( empty( $ks_origin_legal_links ) ) {
 		"flexWrap": "wrap"
 	}
 } -->
-<div class="wp-block-group has-link-color">
+<div class="wp-block-group ks-footer-policy-links has-link-color">
 	<?php foreach ( $ks_origin_legal_links as $ks_origin_link ) : ?>
 		<!-- wp:paragraph {
 			"fontSize": "small"

@@ -26,6 +26,7 @@ function ks_origin_register_collapse_block() {
 					'enum'    => array( 'custom', 'description', 'additional-information' ),
 				),
 				'openByDefault' => array( 'type' => 'boolean', 'default' => false ),
+				'mobileOnly'    => array( 'type' => 'boolean', 'default' => false ),
 			),
 			'render_callback' => 'ks_origin_render_collapse_block',
 		)
@@ -68,10 +69,14 @@ function ks_origin_render_collapse_block( $attributes, $content, $block ) {
 	}
 
 	wp_enqueue_script( 'ks-origin-collapse' );
+	$is_mobile_only = ! empty( $attributes['mobileOnly'] );
+	$is_open        = $is_mobile_only || ! empty( $attributes['openByDefault'] );
+
 	return sprintf(
-		'<details %1$s data-ks-collapse%2$s><summary class="ks-collapse-heading">%3$s%4$s</summary><div class="ks-collapse-content">%5$s</div></details>',
+		'<details %1$s data-ks-collapse%2$s%3$s><summary class="ks-collapse-heading">%4$s%5$s</summary><div class="ks-collapse-content">%6$s</div></details>',
 		get_block_wrapper_attributes(),
-		$attributes['openByDefault'] ? ' open' : '',
+		$is_mobile_only ? ' data-ks-collapse-mobile' : '',
+		$is_open ? ' open' : '',
 		ks_origin_render_icon( $attributes['icon'], $attributes['imageId'] ?? 0 ),
 		esc_html( trim( $attributes['heading'] ?? '' ) ?: $heading ),
 		$content

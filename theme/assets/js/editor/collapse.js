@@ -16,7 +16,7 @@
 		category: 'design',
 		icon: 'arrow-down-alt2',
 		edit( { attributes, setAttributes } ) {
-			const { source = 'custom', heading = '', icon = 'none', imageId, openByDefault } = attributes;
+			const { source = 'custom', heading = '', icon = 'none', imageId, openByDefault, mobileOnly } = attributes;
 			const headings = {
 				custom: __( 'Details', 'ks-origin' ),
 				description: __( 'Product details', 'ks-origin' ),
@@ -37,6 +37,10 @@
 						el( ToggleControl, {
 							label: __( 'Open by default', 'ks-origin' ), checked: !! openByDefault,
 							onChange: ( value ) => setAttributes( { openByDefault: value } ),
+						} ),
+						el( ToggleControl, {
+							label: __( 'Collapse on mobile and tablet only', 'ks-origin' ), checked: !! mobileOnly,
+							onChange: ( value ) => setAttributes( { mobileOnly: value } ),
 						} )
 					)
 				),

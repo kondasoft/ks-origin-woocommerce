@@ -8,6 +8,31 @@
 	const prefersReducedMotion = () =>
 		window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
+	const desktopQuery = window.matchMedia( '(min-width: 1200px)' );
+
+	const syncMobileCollapses = () => {
+		const isDesktop = desktopQuery.matches;
+		document.querySelectorAll( 'details[data-ks-collapse-mobile]' ).forEach( ( details ) => {
+			details.open = isDesktop;
+			details.classList.remove( 'is-closing' );
+			details.style.height = '';
+			details.style.overflow = '';
+			delete details.dataset.animating;
+
+			const summary = details.querySelector( ':scope > summary' );
+			if ( summary ) {
+				if ( isDesktop ) {
+					summary.setAttribute( 'tabindex', '-1' );
+				} else {
+					summary.removeAttribute( 'tabindex' );
+				}
+			}
+		} );
+	};
+
+	syncMobileCollapses();
+	desktopQuery.addEventListener( 'change', syncMobileCollapses );
+
 	document.addEventListener( 'click', ( event ) => {
 		const summary = event.target.closest( 'summary' );
 		if ( ! summary ) {
@@ -20,6 +45,10 @@
 		}
 
 		event.preventDefault();
+
+		if ( details.hasAttribute( 'data-ks-collapse-mobile' ) && desktopQuery.matches ) {
+			return;
+		}
 
 		if ( details.dataset.animating === 'true' ) {
 			return;
