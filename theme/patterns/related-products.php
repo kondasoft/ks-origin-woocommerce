@@ -68,6 +68,7 @@
 			"fontSize": "small"
 		} /-->
 		<!-- wp:woocommerce/product-price /-->
+		<!-- wp:ks-origin/product-swatches /-->
 		<!-- wp:woocommerce/product-button {
 			"width": 100
 		} /-->

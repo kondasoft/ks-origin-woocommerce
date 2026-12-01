@@ -233,6 +233,17 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-product-swatches',
+		get_theme_file_uri( 'assets/js/product-swatches.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/product-swatches.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-quantity-input',
 		get_theme_file_uri( 'assets/js/quantity-input.js' ),
 		array(),
@@ -530,6 +541,10 @@ function ks_origin_enqueue_editor_assets() {
 		),
 		'ks-origin-editor-payment-icons'  => array(
 			'path' => 'assets/js/editor/payment-icons.js',
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+		),
+		'ks-origin-editor-product-swatches' => array(
+			'path' => 'assets/js/editor/product-swatches.js',
 			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
 	);

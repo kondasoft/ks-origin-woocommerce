@@ -99,6 +99,7 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 				"fontSize": "small"
 			} /-->
 			<!-- wp:woocommerce/product-price /-->
+			<!-- wp:ks-origin/product-swatches /-->
 			<!-- wp:woocommerce/product-button {
 				"width": 100
 			} /-->

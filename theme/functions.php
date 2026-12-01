@@ -18,6 +18,7 @@ $ks_origin_includes = array(
 	'inc/mobile-menu.php',
 	'inc/woocommerce.php',
 	'inc/product-card.php',
+	'inc/product-swatches.php',
 	'inc/collection-header.php',
 	'inc/product-filters.php',
 	'inc/product-gallery.php',
