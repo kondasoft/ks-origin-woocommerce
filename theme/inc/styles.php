@@ -63,13 +63,16 @@ function ks_origin_enqueue_styles() {
 		filemtime( get_stylesheet_directory() . '/style.css' )
 	);
 
-	// Form controls appear site-wide (search, account, reviews, checkout), so load them on every page.
-	wp_enqueue_style(
-		'ks-origin-forms',
-		get_theme_file_uri( 'assets/css/forms.css' ),
-		array( 'ks-origin' ),
-		filemtime( get_theme_file_path( 'assets/css/forms.css' ) )
-	);
+	// Form controls appear site-wide (search, account, reviews, cart coupons), except on
+	// WooCommerce's Block Checkout and Block Cart apps, which own and style their own React fields.
+	if ( ! ks_origin_is_wc_block_cart_or_checkout() ) {
+		wp_enqueue_style(
+			'ks-origin-forms',
+			get_theme_file_uri( 'assets/css/forms.css' ),
+			array( 'ks-origin' ),
+			filemtime( get_theme_file_path( 'assets/css/forms.css' ) )
+		);
+	}
 
 	// Store notices appear inside and outside blocks (cart messages, account errors), so load them everywhere.
 	wp_enqueue_style(
@@ -405,6 +408,24 @@ function ks_origin_is_core_block_style( $handle ) {
 }
 
 /**
+ * Whether the current request renders WooCommerce's React Checkout or Cart block (as opposed to
+ * KS Origin's `ks-origin/cart`, Order Confirmation, or a classic shortcode page).
+ *
+ * @return bool
+ */
+function ks_origin_is_wc_block_cart_or_checkout() {
+	if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
+			return false;
+		}
+
+		return has_block( 'woocommerce/checkout' );
+	}
+
+	return function_exists( 'is_cart' ) && is_cart() && ! did_action( 'ks_origin_render_cart' ) && has_block( 'woocommerce/cart' );
+}
+
+/**
  * Whether the current request renders WooCommerce's own Checkout app or Cart block/shortcode
  * fallback (as opposed to KS Origin's `ks-origin/cart` block).
  *
@@ -423,13 +444,23 @@ function ks_origin_keep_woocommerce_app_styles() {
 
 /**
  * Removes WooCommerce's classic stylesheets (woocommerce.css, -layout, -smallscreen) on storefront
- * pages while keeping them when Checkout or the WooCommerce Cart fallback is active.
+ * pages and on Block Checkout / Block Cart pages. Classic stylesheets stay only when a classic
+ * shortcode Cart or Checkout page is used (no `woocommerce/checkout`, `woocommerce/cart`, or
+ * `ks-origin/cart` block).
  *
  * @param array $styles Classic WooCommerce stylesheets.
  * @return array
  */
 function ks_origin_filter_woocommerce_classic_styles( $styles ) {
-	return ks_origin_keep_woocommerce_app_styles() ? $styles : array();
+	if ( ! ks_origin_keep_woocommerce_app_styles() || ks_origin_is_wc_block_cart_or_checkout() ) {
+		return array();
+	}
+
+	if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
+		return array();
+	}
+
+	return $styles;
 }
 add_filter( 'woocommerce_enqueue_styles', 'ks_origin_filter_woocommerce_classic_styles' );
 
