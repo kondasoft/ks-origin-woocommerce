@@ -35,7 +35,7 @@
 }
 
 .wc-block-components-product-price ins {
-	margin-inline-start: 0.5rem;
+	margin-inline-start: 0.375rem;
 	color: var(--wp--preset--color--accent);
 	text-decoration: none;
 }

@@ -6,11 +6,14 @@
  * Description: A full-width cover hero with background image or video support, overlay, heading, intro, and shop button.
  */
 
-$ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
+$ks_origin_shop_url   = function_exists( 'wc_get_page_permalink' )
 	? wc_get_page_permalink( 'shop' )
 	: home_url( '/' );
+$ks_origin_hero_image = get_theme_file_uri( 'assets/images/hero.jpg' );
 ?>
 <!-- wp:cover {
+	"url": "<?php echo esc_url( $ks_origin_hero_image ); ?>",
+	"dimRatio": 40,
 	"overlayColor": "foreground",
 	"isUserOverlayColor": true,
 	"minHeight": 65,
@@ -42,7 +45,8 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 		padding-bottom: var(--wp--preset--spacing--60);
 		min-height: 65svh;
 	">
-	<span aria-hidden="true" class="wp-block-cover__background has-foreground-background-color has-background-dim-100 has-background-dim"></span>
+	<span aria-hidden="true" class="wp-block-cover__background has-foreground-background-color has-background-dim-40 has-background-dim"></span>
+	<img class="wp-block-cover__image-background" alt="" src="<?php echo esc_url( $ks_origin_hero_image ); ?>" data-object-fit="cover"/>
 	<div class="wp-block-cover__inner-container">
 		<!-- wp:paragraph {
 			"align": "center",
