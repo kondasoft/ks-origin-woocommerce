@@ -1,0 +1,204 @@
+/*
+ * Reusable `<ks-carousel>` horizontal scroll-snap carousel, ported from Shopify KS Origin's
+ * `<theme-carousel>`. Used by `woocommerce/product-template`, `core/post-template`, and any
+ * theme or child-theme section wrapped with `ks_origin_wrap_carousel_markup()`.
+ */
+
+ks-carousel,
+.ks-carousel {
+	display: block;
+	position: relative;
+}
+
+.ks-carousel-track-wrapper {
+	position: relative;
+}
+
+/*
+ * Uses higher specificity (`ul.ks-carousel-track`) so the horizontal track beats both
+ * `product-template.css` / `post-template.css` grid rules and WordPress's `.is-layout-grid`.
+ */
+.ks-carousel .ks-carousel-track,
+ul.ks-carousel-track {
+	--ks-carousel-columns: var(--ks-carousel-columns-mobile, 1);
+	--ks-carousel-gap: 1rem;
+	display: grid;
+	grid-template-columns: none;
+	grid-auto-flow: column;
+	grid-auto-columns: calc(
+		(100% - (var(--ks-carousel-gap) * (var(--ks-carousel-columns) - 1))) /
+			var(--ks-carousel-columns)
+	);
+	gap: var(--ks-carousel-gap);
+	margin-block: 0;
+	padding: 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior-inline: contain;
+	list-style: none;
+	scroll-behavior: smooth;
+	scroll-snap-type: inline mandatory;
+	scrollbar-width: none;
+}
+
+.ks-carousel-track::-webkit-scrollbar {
+	display: none;
+}
+
+.ks-carousel-track:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 4px;
+}
+
+.ks-carousel-track > * {
+	min-width: 0;
+	scroll-snap-align: start;
+}
+
+/*
+ * Keep stretched-link focus rings inside the card bounds so `overflow-y: hidden` on the track
+ * does not clip them.
+ */
+.ks-carousel .wc-block-product .wp-block-post-title a:focus-visible::after,
+.ks-carousel .wp-block-post .wp-block-post-title a:focus-visible::after {
+	outline-offset: -2px;
+}
+
+/*
+ * When a merchant picks WooCommerce's built-in Carousel layout on Product Collection, WooCommerce
+ * inserts its own Interactivity-API prev/next buttons block; hide it since `<ks-carousel>` owns
+ * navigation.
+ */
+.wp-block-woocommerce-product-collection:has(.ks-carousel) .wc-block-next-previous-buttons {
+	display: none;
+}
+
+.ks-carousel-control {
+	position: absolute;
+	top: 50%;
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+	color: var(--wp--preset--color--foreground);
+	background-color: var(--wp--preset--color--background);
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
+	border-radius: var(--wp--preset--border-radius--medium);
+	cursor: pointer;
+	transform: translateY(-50%);
+}
+
+.ks-carousel-control:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.ks-carousel-control-previous {
+	left: 0.75rem;
+}
+
+.ks-carousel-control-next {
+	right: 0.75rem;
+}
+
+.ks-carousel-chevron {
+	transition: transform 100ms ease-out;
+}
+
+@media (hover: hover) {
+	.ks-carousel-control-previous:hover .ks-carousel-chevron {
+		transform: translateX(-2px);
+	}
+
+	.ks-carousel-control-next:hover .ks-carousel-chevron {
+		transform: translateX(2px);
+	}
+}
+
+.ks-carousel-progress {
+	position: relative;
+	width: min(100%, 25rem, 70vw);
+	height: 2px;
+	margin: 2rem auto 0;
+	overflow: hidden;
+	background-color: color-mix(in srgb, currentColor 12%, transparent);
+	border-radius: var(--wp--preset--border-radius--full);
+}
+
+.ks-carousel-progress-bar {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 100%;
+	background-color: currentColor;
+	border-radius: var(--wp--preset--border-radius--full);
+	transform: translateX(0);
+	transition: width 200ms ease-out, transform 200ms ease-out;
+	will-change: width, transform;
+}
+
+.ks-carousel[data-scrollable='false'] .ks-carousel-controls,
+.ks-carousel[data-scrollable='false'] .ks-carousel-progress {
+	display: none;
+}
+
+@media (width < 600px) {
+	.ks-carousel[data-partial-slide-mobile='true'] .ks-carousel-track {
+		--ks-carousel-columns: calc(var(--ks-carousel-columns-mobile, 1) + 0.18);
+	}
+
+	/* Bleed to the viewport edges on phones so peeking cards scroll flush with the screen edge. */
+	.ks-carousel .ks-carousel-track,
+	ul.ks-carousel-track {
+		margin-inline: calc(var(--wp--style--root--padding-left, 1rem) * -1);
+		padding-inline: var(--wp--style--root--padding-left, 1rem);
+		scroll-padding-inline: var(--wp--style--root--padding-left, 1rem);
+	}
+
+	.ks-carousel-control {
+		display: none;
+	}
+}
+
+@media (width >= 600px) {
+	.ks-carousel .ks-carousel-track,
+	ul.ks-carousel-track {
+		--ks-carousel-columns: var(--ks-carousel-columns-tablet, 2);
+	}
+}
+
+@media (width >= 1200px) {
+	.ks-carousel .ks-carousel-track,
+	ul.ks-carousel-track {
+		--ks-carousel-columns: var(--ks-carousel-columns-desktop, 4);
+		--ks-carousel-gap: 1.5rem;
+	}
+
+	.ks-carousel-control-previous {
+		left: -1.25rem;
+	}
+
+	.ks-carousel-control-next {
+		right: -1.25rem;
+	}
+
+	.ks-carousel-progress {
+		margin-top: 2.5rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ks-carousel .ks-carousel-track,
+	ul.ks-carousel-track {
+		scroll-behavior: auto;
+	}
+
+	.ks-carousel-progress-bar,
+	.ks-carousel-chevron {
+		transition: none;
+	}
+}

@@ -112,6 +112,17 @@ function ks_origin_register_scripts() {
 	);
 
 	wp_register_script(
+		'ks-origin-carousel',
+		get_theme_file_uri( 'assets/js/carousel.js' ),
+		array(),
+		filemtime( get_theme_file_path( 'assets/js/carousel.js' ) ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_register_script(
 		'ks-origin-price-range',
 		get_theme_file_uri( 'assets/js/price-range.js' ),
 		array(),

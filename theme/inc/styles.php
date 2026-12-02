@@ -191,6 +191,14 @@ function ks_origin_register_lazy_styles() {
 		array( 'ks-origin-dialog-lazy' ),
 		filemtime( get_theme_file_path( 'assets/css/quick-view-lazy.css' ) )
 	);
+
+	// Above-the-fold feature stylesheet (not `-lazy`), enqueued only when `<ks-carousel>` renders.
+	wp_register_style(
+		'ks-origin-carousel',
+		get_theme_file_uri( 'assets/css/carousel.css' ),
+		array( 'ks-origin' ),
+		filemtime( get_theme_file_path( 'assets/css/carousel.css' ) )
+	);
 }
 add_action( 'init', 'ks_origin_register_lazy_styles' );
 
