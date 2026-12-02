@@ -1,7 +1,7 @@
 /*
  * Group block styles owned by KS Origin, replacing WordPress's core Group styles (removed in
  * inc/styles.php): keeps padded Group blocks within their container width and gives constrained
- * groups a positioning context.
+ * groups a positioning context, and draws the "Outline" block style registered in inc/patterns.php.
  */
 
 .wp-block-group {
@@ -10,4 +10,9 @@
 
 :where(.wp-block-group.wp-block-group-is-layout-constrained) {
 	position: relative;
+}
+
+/* "Outline" block style: a card outlined in the text color at the theme's border strength. */
+.wp-block-group.is-style-outline {
+	border: 1px solid color-mix(in srgb, currentColor var(--wp--custom--border--opacity), transparent);
 }

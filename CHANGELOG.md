@@ -23,6 +23,10 @@ changes to templates, patterns, or settings.
   `ks-origin/product-share` for non-product posts), Previous/Next navigation cards, comments list
   and form (`core/comments`), and core editorial block styles (`image`, `quote`, `code`, `table`,
   `post-navigation-link`, `comments`).
+- **Contact page** pattern (`ks-origin/contact`), offered when creating a page: a customer support
+  card with email, phone, and opening hours rows and an Email us button, plus a card of quick links
+  to the FAQ, shipping and returns policies, and order tracking.
+- **Outline** style for the Group block: a card with a thin border instead of a background.
 
 ### Fixed
 
