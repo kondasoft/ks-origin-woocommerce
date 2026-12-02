@@ -521,6 +521,10 @@ function ks_origin_enqueue_editor_assets() {
 			'path' => 'assets/js/editor/cover.js',
 			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
 		),
+		'ks-origin-editor-carousel'       => array(
+			'path' => 'assets/js/editor/carousel.js',
+			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+		),
 		'ks-origin-editor-product-button' => array(
 			'path' => 'assets/js/editor/product-button.js',
 			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-element', 'wp-hooks', 'wp-i18n' ),
