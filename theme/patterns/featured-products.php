@@ -3,7 +3,7 @@
  * Title: Featured Products
  * Slug: ks-origin/featured-products
  * Categories: ks-origin, featured
- * Description: A 4-column product grid with section heading and a link to the full shop.
+ * Description: A 4-column product carousel with section heading and a link to the full shop.
  */
 
 $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
@@ -50,7 +50,7 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 	<!-- wp:woocommerce/product-collection {
 		"queryId": 0,
 		"query": {
-			"perPage": 4,
+			"perPage": 8,
 			"pages": 1,
 			"offset": 0,
 			"postType": "product",
@@ -78,7 +78,9 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 		"queryContextIncludes": ["collection"]
 	} -->
 	<div class="wp-block-woocommerce-product-collection">
-		<!-- wp:woocommerce/product-template -->
+		<!-- wp:woocommerce/product-template {
+			"ksCarousel": true
+		} -->
 			<!-- wp:woocommerce/product-image {
 				"showProductLink":false,
 				"showSaleBadge":false,

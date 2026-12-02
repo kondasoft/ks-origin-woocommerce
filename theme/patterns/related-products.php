@@ -8,7 +8,7 @@
 <!-- wp:woocommerce/product-collection {
 	"queryId": 0,
 	"query": {
-		"perPage": 4,
+		"perPage": 8,
 		"pages": 1,
 		"offset": 0,
 		"postType": "product",
@@ -47,7 +47,9 @@
 	<h2 class="wp-block-heading"><?php esc_html_e( 'Related products', 'ks-origin' ); ?></h2>
 	<!-- /wp:heading -->
 
-	<!-- wp:woocommerce/product-template -->
+	<!-- wp:woocommerce/product-template {
+		"ksCarousel": true
+	} -->
 		<!-- wp:woocommerce/product-image {
 			"showProductLink": false,
 			"showSaleBadge": false,
