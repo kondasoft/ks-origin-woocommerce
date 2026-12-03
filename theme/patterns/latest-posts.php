@@ -18,7 +18,8 @@ $ks_origin_blog_url      = $ks_origin_posts_page_id
 			"padding": {
 				"top": "var:preset|spacing|40",
 				"bottom": "var:preset|spacing|40"
-			}
+			},
+			"blockGap": "var:preset|spacing|40"
 		}
 	},
 	"layout": { "type": "default" }
@@ -30,9 +31,14 @@ $ks_origin_blog_url      = $ks_origin_posts_page_id
 		padding-bottom: var(--wp--preset--spacing--40);
 	">
 	<!-- wp:group {
+		"style": {
+			"spacing": {
+				"blockGap": "var:preset|spacing|30"
+			}
+		},
 		"layout": {
 			"type": "flex",
-			"flexWrap": "wrap",
+			"flexWrap": "nowrap",
 			"justifyContent": "space-between",
 			"verticalAlignment": "center"
 		}
@@ -42,9 +48,19 @@ $ks_origin_blog_url      = $ks_origin_posts_page_id
 		<h2 class="wp-block-heading"><?php esc_html_e( 'From the blog', 'ks-origin' ); ?></h2>
 		<!-- /wp:heading -->
 
-		<!-- wp:paragraph -->
-		<p><a href="<?php echo esc_url( $ks_origin_blog_url ); ?>"><?php esc_html_e( 'View all', 'ks-origin' ); ?></a></p>
-		<!-- /wp:paragraph -->
+		<!-- wp:buttons -->
+		<div class="wp-block-buttons">
+			<!-- wp:button {
+				"className": "ks-button-text-outline ks-button-sm"
+			} -->
+			<div class="wp-block-button ks-button-text-outline ks-button-sm">
+				<a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $ks_origin_blog_url ); ?>">
+					<?php esc_html_e( 'View all', 'ks-origin' ); ?>
+				</a>
+			</div>
+			<!-- /wp:button -->
+		</div>
+		<!-- /wp:buttons -->
 	</div>
 	<!-- /wp:group -->
 

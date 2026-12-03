@@ -37,6 +37,13 @@ changes to templates, patterns, or settings.
   columns as the storefront. Enabled by default on **Featured Products**, **Related Products**, and
   **Latest Posts**.
 
+### Changed
+
+- **Featured Products** shows *View all* as a small text-outline button that stays beside the
+  heading on phones.
+- Small Button blocks (`ks-button-sm`) keep their label on one line, and on phones drop the 10rem
+  minimum width and use tighter padding.
+
 ### Fixed
 
 - Keep the product card Add to cart button inside cards narrower than the 10rem button minimum,
