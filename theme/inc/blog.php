@@ -4,6 +4,23 @@
  */
 
 /**
+ * Gives Read More blocks a label in the Site Editor, where the PHP render fallback is unavailable.
+ * WordPress loads the server-registered attribute schema before registering blocks in the editor.
+ *
+ * @param array  $args       Block type registration arguments.
+ * @param string $block_type Block type name.
+ * @return array Modified arguments.
+ */
+function ks_origin_default_read_more_label( $args, $block_type ) {
+	if ( 'core/read-more' === $block_type && isset( $args['attributes']['content'] ) && ! isset( $args['attributes']['content']['default'] ) ) {
+		$args['attributes']['content']['default'] = __( 'Read more' );
+	}
+
+	return $args;
+}
+add_filter( 'register_block_type_args', 'ks_origin_default_read_more_label', 10, 2 );
+
+/**
  * Adds the configured Posts page ("Blog") to `core/breadcrumbs` on post archives (categories,
  * tags, author, and date archives), matching single post breadcrumbs and giving shoppers a direct
  * link back to the blog index.

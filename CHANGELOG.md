@@ -39,6 +39,7 @@ changes to templates, patterns, or settings.
 ### Fixed
 
 - Preserve product card widths when WooCommerce's Carousel layout is selected in the Site Editor.
+- Show the default Read more label on blog cards in the Site Editor.
 - Ensure `woocommerce/product-image` uses `object-fit: cover` when an aspect ratio is set.
 - Allow `<ks-product-gallery>` navigation clicks when rendered inside a parent `<dialog>` (such as
   Quick View).
