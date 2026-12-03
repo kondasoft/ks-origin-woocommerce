@@ -12,6 +12,21 @@
 		'img',
 	].join( ', ' );
 
+	// Links, buttons, and fields inside a card that Tab would reach.
+	const FOCUSABLE_SELECTOR = [
+		'a[href]',
+		'button',
+		'input:not([type="hidden"])',
+		'select',
+		'textarea',
+		'summary',
+		'iframe',
+		'[tabindex]',
+	].join( ', ' );
+
+	// Keeps a control's own tabindex while it sits in an off-screen card.
+	const SAVED_TABINDEX_ATTRIBUTE = 'data-ks-carousel-tabindex';
+
 	class KsCarousel extends HTMLElement {
 		connectedCallback() {
 			if ( this.isInitialized ) {
@@ -249,12 +264,65 @@
 			this.progressBar.style.transform = `translateX(${ progressOffset }px)`;
 		}
 
+		/*
+		 * Keeps only fully visible cards in the Tab order, so keyboard users pass the carousel in a
+		 * few stops and reach the rest with Previous/Next, which come first in the markup (WAI-ARIA
+		 * carousel pattern). Off-screen cards stay available to screen readers: this is a product or
+		 * post list, not a rotating slideshow, so they are not `aria-hidden`. If focus still lands
+		 * in one (a screen reader can focus `tabindex="-1"`), `onFocusIn` scrolls it into view.
+		 */
+		updateItemFocusability() {
+			const trackBounds = this.track.getBoundingClientRect();
+
+			this.items.forEach( ( item ) => {
+				const itemBounds = item.getBoundingClientRect();
+				const isVisible =
+					itemBounds.width === 0 ||
+					( itemBounds.left >= trackBounds.left - 1 &&
+						itemBounds.right <= trackBounds.right + 1 );
+
+				if ( item.ksCarouselVisible === isVisible ) {
+					return;
+				}
+
+				item.ksCarouselVisible = isVisible;
+				item.querySelectorAll( FOCUSABLE_SELECTOR ).forEach( ( element ) => {
+					if ( isVisible ) {
+						if ( ! element.hasAttribute( SAVED_TABINDEX_ATTRIBUTE ) ) {
+							return;
+						}
+
+						const savedTabindex = element.getAttribute( SAVED_TABINDEX_ATTRIBUTE );
+						element.removeAttribute( SAVED_TABINDEX_ATTRIBUTE );
+
+						if ( savedTabindex ) {
+							element.setAttribute( 'tabindex', savedTabindex );
+						} else {
+							element.removeAttribute( 'tabindex' );
+						}
+
+						return;
+					}
+
+					if ( ! element.hasAttribute( SAVED_TABINDEX_ATTRIBUTE ) ) {
+						element.setAttribute(
+							SAVED_TABINDEX_ATTRIBUTE,
+							element.getAttribute( 'tabindex' ) ?? ''
+						);
+					}
+
+					element.setAttribute( 'tabindex', '-1' );
+				} );
+			} );
+		}
+
 		update() {
 			const isScrollable = this.getMaxScroll() > 1;
 
 			this.dataset.scrollable = String( isScrollable );
 			this.positionControls();
 			this.updateProgress();
+			this.updateItemFocusability();
 		}
 	}
 

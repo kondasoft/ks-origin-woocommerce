@@ -224,8 +224,11 @@ function ks_origin_wrap_carousel_markup( $track_html, $args = array() ) {
 		style="<?php echo esc_attr( $style ); ?>"
 	>
 		<div class="ks-carousel-track-wrapper">
-			<?php echo $updated_track; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-
+			<?php
+			// Previous/Next come before the cards in the Tab order (WAI-ARIA carousel pattern), so
+			// keyboard users can page through without tabbing past every card. carousel.js keeps
+			// only fully visible cards tabbable. The controls are positioned over the track in CSS.
+			?>
 			<?php if ( ! empty( $settings['show_navigation'] ) ) : ?>
 				<div class="ks-carousel-controls">
 					<button
@@ -248,6 +251,8 @@ function ks_origin_wrap_carousel_markup( $track_html, $args = array() ) {
 					</button>
 				</div>
 			<?php endif; ?>
+
+			<?php echo $updated_track; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
 
 		<?php if ( ! empty( $settings['show_progress'] ) ) : ?>

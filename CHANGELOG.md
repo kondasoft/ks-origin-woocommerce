@@ -35,7 +35,8 @@ changes to templates, patterns, or settings.
   uses it when its Layout is set to **Carousel**, with the options on Product Collection; Query
   Loop's Post Template gets a **Display as carousel** toggle. The Site Editor previews the same
   columns as the storefront. Enabled by default on **Featured Products**, **Related Products**, and
-  **Latest Posts**.
+  **Latest Posts**. Keyboard users reach Previous and Next first and tab only through the fully
+  visible cards; screen readers still read every card.
 
 ### Changed
 
