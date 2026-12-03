@@ -9,6 +9,7 @@ changes to templates, patterns, or settings.
 
 ### Added
 
+- Storefront screenshot for the KS Origin preview in WordPress under Appearance → Themes.
 - Interactive **Product Swatches** block (`ks-origin/product-swatches`) on variable product cards,
   swapping card images and forwarding the chosen attribute to the product page and Quick View.
 - **Quick View** modal (`<ks-quick-view>`) for variable product cards with on-demand PDP asset
