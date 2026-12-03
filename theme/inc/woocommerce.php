@@ -20,6 +20,37 @@ function ks_origin_breadcrumb_defaults( $defaults ) {
 add_filter( 'woocommerce_breadcrumb_defaults', 'ks_origin_breadcrumb_defaults' );
 
 /**
+ * Generates WooCommerce's Product structured data (JSON-LD) on single product pages.
+ *
+ * WooCommerce builds it on the classic `woocommerce_single_product_summary` hook, which its block
+ * template compatibility layer fires only around a `core/post-excerpt` or
+ * `woocommerce/product-summary` block. The theme's single product template uses neither, so the
+ * data is generated here, before WooCommerce prints it on `wp_footer` (priority 10). SEO plugins
+ * can still change or replace it through WooCommerce's `woocommerce_structured_data_*` filters.
+ */
+function ks_origin_product_structured_data() {
+	if ( ! function_exists( 'is_product' ) || ! is_product() || ! function_exists( 'WC' ) || ! isset( WC()->structured_data ) ) {
+		return;
+	}
+
+	$structured_data = WC()->structured_data;
+
+	// Skip when the hook already ran, such as when a merchant adds a Product Summary block.
+	foreach ( $structured_data->get_data() as $node ) {
+		if ( isset( $node['@type'] ) && in_array( 'Product', (array) $node['@type'], true ) ) {
+			return;
+		}
+	}
+
+	$product = wc_get_product( get_queried_object_id() );
+
+	if ( $product ) {
+		$structured_data->generate_product_data( $product );
+	}
+}
+add_action( 'wp_footer', 'ks_origin_product_structured_data', 9 );
+
+/**
  * Adds a translatable compact "Sort" label inside Catalog Sorting for mobile (< 600px), where the
  * native <select> overlays it transparently so tapping opens the OS picker while keeping one row.
  *

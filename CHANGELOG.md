@@ -40,6 +40,8 @@ changes to templates, patterns, or settings.
 
 - Preserve product card widths when WooCommerce's Carousel layout is selected in the Site Editor.
 - Show the default Read more label on blog cards in the Site Editor.
+- Output WooCommerce's Product structured data (JSON-LD with price, availability, ratings, and
+  reviews) on product pages, which the block single product template did not trigger.
 - Ensure `woocommerce/product-image` uses `object-fit: cover` when an aspect ratio is set.
 - Allow `<ks-product-gallery>` navigation clicks when rendered inside a parent `<dialog>` (such as
   Quick View).
