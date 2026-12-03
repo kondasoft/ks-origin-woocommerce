@@ -145,9 +145,14 @@ ul.ks-carousel-track {
 		--ks-carousel-columns: calc(var(--ks-carousel-columns-mobile, 1) + 0.18);
 	}
 
-	/* Bleed to the viewport edges on phones so peeking cards scroll flush with the screen edge. */
+	/*
+	 * Bleed to the viewport edges on phones so peeking cards scroll flush with the screen edge.
+	 * `max-width: none` lifts the `max-width: 100%` that template blocks such as Post Template set,
+	 * which would otherwise cap the widened track and stop the bleed short of the right edge.
+	 */
 	.ks-carousel .ks-carousel-track,
 	ul.ks-carousel-track {
+		max-width: none;
 		margin-inline: calc(var(--wp--style--root--padding-left, 1rem) * -1);
 		padding-inline: var(--wp--style--root--padding-left, 1rem);
 		scroll-padding-inline: var(--wp--style--root--padding-left, 1rem);
