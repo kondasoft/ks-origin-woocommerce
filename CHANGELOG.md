@@ -39,6 +39,8 @@ changes to templates, patterns, or settings.
 
 ### Fixed
 
+- Keep the product card Add to cart button inside cards narrower than the 10rem button minimum,
+  such as two-column carousels on phones.
 - Preserve product card widths when WooCommerce's Carousel layout is selected in the Site Editor.
 - Show the default Read more label on blog cards in the Site Editor.
 - Output WooCommerce's Product structured data (JSON-LD with price, availability, ratings, and
