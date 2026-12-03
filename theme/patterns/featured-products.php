@@ -70,7 +70,7 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 		},
 		"tagName": "div",
 		"displayLayout": {
-			"type": "flex",
+			"type": "carousel",
 			"columns": 4,
 			"shrinkColumns": true
 		},
@@ -79,7 +79,13 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 	} -->
 	<div class="wp-block-woocommerce-product-collection">
 		<!-- wp:woocommerce/product-template {
-			"ksCarousel": true
+			"layout": {
+				"type": "flex",
+				"justifyContent": "left",
+				"verticalAlignment": "top",
+				"flexWrap": "nowrap",
+				"orientation": "horizontal"
+			}
 		} -->
 			<!-- wp:woocommerce/product-image {
 				"showProductLink":false,

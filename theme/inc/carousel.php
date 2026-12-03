@@ -6,30 +6,84 @@
  * Keeps WooCommerce's Product Collection and WordPress's Query Loop in charge of querying and
  * editable card inner blocks while replacing the storefront carousel presentation with KS Origin's
  * lightweight `<ks-carousel>` custom element (ported from Shopify KS Origin's `<theme-carousel>`).
+ *
+ * The carousel switch sits beside each platform's own layout setting:
+ * - Products: WooCommerce's Layout → Carousel on `woocommerce/product-collection`
+ *   (`displayLayout.type: "carousel"`) is the switch. The carousel options are attributes of the
+ *   Product Collection block too, passed to `woocommerce/product-template` through block context.
+ * - Posts: core's Query Loop has no carousel layout and keeps its List/Grid setting on
+ *   `core/post-template`, so the `ksCarousel` toggle and the options live on Post Template.
  */
 
 /**
- * Block types that support KS Origin's carousel attributes and wrapper.
+ * Carousel option attributes shared by Product Collection and Post Template, with their block
+ * context names (used by Product Collection to pass them to Product Template).
  *
- * @return string[]
+ * @return array<string, array{context: string, schema: array}>
  */
-function ks_origin_get_carousel_block_names() {
+function ks_origin_get_carousel_option_attributes() {
 	return array(
-		'woocommerce/product-template',
-		'core/post-template',
+		// 0 means use the block's default mobile columns (2 for products, 1 for posts).
+		'ksCarouselMobileColumns'          => array(
+			'context' => 'ks-origin/carouselMobileColumns',
+			'schema'  => array(
+				'type'    => 'integer',
+				'default' => 0,
+			),
+		),
+		'ksCarouselPartialSlideMobile'     => array(
+			'context' => 'ks-origin/carouselPartialSlideMobile',
+			'schema'  => array(
+				'type'    => 'boolean',
+				'default' => true,
+			),
+		),
+		'ksCarouselShowNavigation'         => array(
+			'context' => 'ks-origin/carouselShowNavigation',
+			'schema'  => array(
+				'type'    => 'boolean',
+				'default' => true,
+			),
+		),
+		'ksCarouselAlignNavigationToMedia' => array(
+			'context' => 'ks-origin/carouselAlignNavigationToMedia',
+			'schema'  => array(
+				'type'    => 'boolean',
+				'default' => true,
+			),
+		),
+		'ksCarouselShowProgress'           => array(
+			'context' => 'ks-origin/carouselShowProgress',
+			'schema'  => array(
+				'type'    => 'boolean',
+				'default' => true,
+			),
+		),
 	);
 }
 
 /**
- * Registers KS Origin's carousel attributes on supported template blocks so they survive block
- * serialization and REST rendering in the Site Editor.
+ * Registers KS Origin's carousel attributes and context so they survive block serialization and
+ * REST rendering in the Site Editor:
+ * - `woocommerce/product-collection`: the option attributes, provided as block context.
+ * - `woocommerce/product-template`: uses that context.
+ * - `core/post-template`: the `ksCarousel` toggle and the option attributes.
  *
  * @param array  $args       Block type registration arguments.
  * @param string $block_type Block type name.
  * @return array Modified arguments.
  */
 function ks_origin_register_carousel_block_attributes( $args, $block_type ) {
-	if ( ! in_array( $block_type, ks_origin_get_carousel_block_names(), true ) ) {
+	$options = ks_origin_get_carousel_option_attributes();
+
+	if ( 'woocommerce/product-template' === $block_type ) {
+		$uses_context         = isset( $args['uses_context'] ) && is_array( $args['uses_context'] ) ? $args['uses_context'] : array();
+		$args['uses_context'] = array_values( array_unique( array_merge( $uses_context, wp_list_pluck( $options, 'context' ) ) ) );
+
+		return $args;
+	}
+
+	if ( 'woocommerce/product-collection' !== $block_type && 'core/post-template' !== $block_type ) {
 		return $args;
 	}
 
@@ -37,40 +91,57 @@ function ks_origin_register_carousel_block_attributes( $args, $block_type ) {
 		$args['attributes'] = array();
 	}
 
-	$args['attributes']['ksCarousel'] = array(
-		'type'    => 'boolean',
-		'default' => false,
-	);
+	if ( 'core/post-template' === $block_type ) {
+		$args['attributes']['ksCarousel'] = array(
+			'type'    => 'boolean',
+			'default' => false,
+		);
+	}
 
-	// 0 means use the block's default mobile columns (2 for products, 1 for posts).
-	$args['attributes']['ksCarouselMobileColumns'] = array(
-		'type'    => 'integer',
-		'default' => 0,
-	);
+	foreach ( $options as $attribute => $option ) {
+		$args['attributes'][ $attribute ] = $option['schema'];
+	}
 
-	$args['attributes']['ksCarouselPartialSlideMobile'] = array(
-		'type'    => 'boolean',
-		'default' => true,
-	);
+	if ( 'woocommerce/product-collection' === $block_type ) {
+		$provides_context = isset( $args['provides_context'] ) && is_array( $args['provides_context'] ) ? $args['provides_context'] : array();
 
-	$args['attributes']['ksCarouselShowNavigation'] = array(
-		'type'    => 'boolean',
-		'default' => true,
-	);
+		foreach ( $options as $attribute => $option ) {
+			$provides_context[ $option['context'] ] = $attribute;
+		}
 
-	$args['attributes']['ksCarouselAlignNavigationToMedia'] = array(
-		'type'    => 'boolean',
-		'default' => true,
-	);
-
-	$args['attributes']['ksCarouselShowProgress'] = array(
-		'type'    => 'boolean',
-		'default' => true,
-	);
+		$args['provides_context'] = $provides_context;
+	}
 
 	return $args;
 }
 add_filter( 'register_block_type_args', 'ks_origin_register_carousel_block_attributes', 10, 2 );
+
+/**
+ * Reads the carousel options from block attributes (Post Template) or block context (Product
+ * Template), falling back to each option's default when it isn't set.
+ *
+ * @param array $values                 Attribute values keyed by attribute name, or context values
+ *                                      keyed by context name.
+ * @param bool  $from_context           Whether `$values` holds block context.
+ * @param int   $default_mobile_columns Mobile columns when the merchant hasn't set them.
+ * @return array Settings for `ks_origin_wrap_carousel_markup()`, without columns and label.
+ */
+function ks_origin_get_carousel_settings( $values, $from_context, $default_mobile_columns ) {
+	$read = array();
+
+	foreach ( ks_origin_get_carousel_option_attributes() as $attribute => $option ) {
+		$key                = $from_context ? $option['context'] : $attribute;
+		$read[ $attribute ] = array_key_exists( $key, $values ) ? $values[ $key ] : $option['schema']['default'];
+	}
+
+	return array(
+		'mobile_columns'            => (int) $read['ksCarouselMobileColumns'] > 0 ? (int) $read['ksCarouselMobileColumns'] : $default_mobile_columns,
+		'partial_slide_mobile'      => (bool) $read['ksCarouselPartialSlideMobile'],
+		'show_navigation'           => (bool) $read['ksCarouselShowNavigation'],
+		'align_navigation_to_media' => (bool) $read['ksCarouselAlignNavigationToMedia'],
+		'show_progress'             => (bool) $read['ksCarouselShowProgress'],
+	);
+}
 
 /**
  * Wraps a rendered list/track element in `<ks-carousel>` and enqueues the carousel CSS and JS.
@@ -191,47 +262,70 @@ function ks_origin_wrap_carousel_markup( $track_html, $args = array() ) {
 }
 
 /**
- * Wraps `woocommerce/product-template` in `<ks-carousel>` when KS Origin's carousel toggle is on
- * or when a merchant selects WooCommerce's built-in Carousel layout on Product Collection.
+ * Whether a block sits in a Product Collection whose Layout is set to Carousel.
+ *
+ * @param WP_Block $instance Block instance using the `displayLayout` context.
+ * @return bool
+ */
+function ks_origin_is_product_collection_carousel( $instance ) {
+	$display = $instance instanceof WP_Block && isset( $instance->context['displayLayout'] ) && is_array( $instance->context['displayLayout'] )
+		? $instance->context['displayLayout']
+		: array();
+
+	return isset( $display['type'] ) && 'carousel' === $display['type'];
+}
+
+/**
+ * Wraps `woocommerce/product-template` in `<ks-carousel>` when the parent Product Collection's
+ * Layout is set to Carousel. The options come from Product Collection through block context.
  *
  * @param string   $block_content Rendered block HTML.
  * @param array    $block         Parsed block data.
- * @param WP_Block $instance      Block instance (carries parent `displayLayout` context).
+ * @param WP_Block $instance      Block instance (carries Product Collection's context).
  * @return string Updated HTML.
  */
 function ks_origin_render_product_template_carousel( $block_content, $block, $instance ) {
-	if ( is_admin() || '' === trim( $block_content ) ) {
+	if ( is_admin() || '' === trim( $block_content ) || ! ks_origin_is_product_collection_carousel( $instance ) ) {
 		return $block_content;
 	}
 
-	$attrs         = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
-	$display       = isset( $instance->context['displayLayout'] ) && is_array( $instance->context['displayLayout'] )
-		? $instance->context['displayLayout']
-		: array();
-	$is_wc_carousel = isset( $display['type'] ) && 'carousel' === $display['type'];
-
-	if ( empty( $attrs['ksCarousel'] ) && ! $is_wc_carousel ) {
-		return $block_content;
-	}
-
-	$desktop_columns = ! empty( $display['columns'] ) ? (int) $display['columns'] : 4;
-	$mobile_columns  = ! empty( $attrs['ksCarouselMobileColumns'] ) ? (int) $attrs['ksCarouselMobileColumns'] : 2;
+	$desktop_columns = ! empty( $instance->context['displayLayout']['columns'] ) ? (int) $instance->context['displayLayout']['columns'] : 4;
 
 	return ks_origin_wrap_carousel_markup(
 		$block_content,
-		array(
-			'label'                     => __( 'Products carousel', 'ks-origin' ),
-			'mobile_columns'            => $mobile_columns,
-			'tablet_columns'            => min( 2, $desktop_columns ),
-			'desktop_columns'           => $desktop_columns,
-			'partial_slide_mobile'      => ! isset( $attrs['ksCarouselPartialSlideMobile'] ) || (bool) $attrs['ksCarouselPartialSlideMobile'],
-			'show_navigation'           => ! isset( $attrs['ksCarouselShowNavigation'] ) || (bool) $attrs['ksCarouselShowNavigation'],
-			'align_navigation_to_media' => ! isset( $attrs['ksCarouselAlignNavigationToMedia'] ) || (bool) $attrs['ksCarouselAlignNavigationToMedia'],
-			'show_progress'             => ! isset( $attrs['ksCarouselShowProgress'] ) || (bool) $attrs['ksCarouselShowProgress'],
+		array_merge(
+			ks_origin_get_carousel_settings( $instance->context, true, 2 ),
+			array(
+				'label'           => __( 'Products carousel', 'ks-origin' ),
+				'tablet_columns'  => min( 2, $desktop_columns ),
+				'desktop_columns' => $desktop_columns,
+			)
 		)
 	);
 }
 add_filter( 'render_block_woocommerce/product-template', 'ks_origin_render_product_template_carousel', 10, 3 );
+
+/**
+ * Drops WooCommerce's Next/Previous Buttons block from Product Collection. WooCommerce inserts it
+ * when a merchant picks the Carousel layout, but its actions run in the `woocommerce/product-collection`
+ * script module, which the theme removes (see `ks_origin_removed_scripts`): `<ks-carousel>` renders
+ * its own arrows instead. The Product Gallery's use of the block is left alone.
+ *
+ * @param string   $block_content Rendered block HTML.
+ * @param array    $block         Parsed block data.
+ * @param WP_Block $instance      Block instance (carries the `iapi/provider` context).
+ * @return string Updated HTML.
+ */
+function ks_origin_remove_product_collection_next_previous_buttons( $block_content, $block, $instance ) {
+	if ( is_admin() ) {
+		return $block_content;
+	}
+
+	$provider = $instance instanceof WP_Block && isset( $instance->context['iapi/provider'] ) ? $instance->context['iapi/provider'] : '';
+
+	return 'woocommerce/product-collection' === $provider ? '' : $block_content;
+}
+add_filter( 'render_block_woocommerce/product-gallery-large-image-next-previous', 'ks_origin_remove_product_collection_next_previous_buttons', 10, 3 );
 
 /**
  * Wraps `core/post-template` in `<ks-carousel>` when KS Origin's carousel toggle is on.
@@ -251,19 +345,16 @@ function ks_origin_render_post_template_carousel( $block_content, $block ) {
 	}
 
 	$desktop_columns = ! empty( $attrs['layout']['columnCount'] ) ? (int) $attrs['layout']['columnCount'] : 3;
-	$mobile_columns  = ! empty( $attrs['ksCarouselMobileColumns'] ) ? (int) $attrs['ksCarouselMobileColumns'] : 1;
 
 	return ks_origin_wrap_carousel_markup(
 		$block_content,
-		array(
-			'label'                     => __( 'Posts carousel', 'ks-origin' ),
-			'mobile_columns'            => $mobile_columns,
-			'tablet_columns'            => min( 2, $desktop_columns ),
-			'desktop_columns'           => $desktop_columns,
-			'partial_slide_mobile'      => ! isset( $attrs['ksCarouselPartialSlideMobile'] ) || (bool) $attrs['ksCarouselPartialSlideMobile'],
-			'show_navigation'           => ! isset( $attrs['ksCarouselShowNavigation'] ) || (bool) $attrs['ksCarouselShowNavigation'],
-			'align_navigation_to_media' => ! isset( $attrs['ksCarouselAlignNavigationToMedia'] ) || (bool) $attrs['ksCarouselAlignNavigationToMedia'],
-			'show_progress'             => ! isset( $attrs['ksCarouselShowProgress'] ) || (bool) $attrs['ksCarouselShowProgress'],
+		array_merge(
+			ks_origin_get_carousel_settings( $attrs, false, 1 ),
+			array(
+				'label'           => __( 'Posts carousel', 'ks-origin' ),
+				'tablet_columns'  => min( 2, $desktop_columns ),
+				'desktop_columns' => $desktop_columns,
+			)
 		)
 	);
 }

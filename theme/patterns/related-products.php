@@ -32,7 +32,7 @@
 	},
 	"tagName": "div",
 	"displayLayout": {
-		"type": "flex",
+		"type": "carousel",
 		"columns": 4,
 		"shrinkColumns": true
 	},
@@ -48,7 +48,13 @@
 	<!-- /wp:heading -->
 
 	<!-- wp:woocommerce/product-template {
-		"ksCarousel": true
+		"layout": {
+			"type": "flex",
+			"justifyContent": "left",
+			"verticalAlignment": "top",
+			"flexWrap": "nowrap",
+			"orientation": "horizontal"
+		}
 	} -->
 		<!-- wp:woocommerce/product-image {
 			"showProductLink": false,

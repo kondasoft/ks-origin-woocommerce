@@ -43,6 +43,8 @@ function ks_origin_setup() {
 				'assets/css/footer.css',
 				'assets/css/collection.css',
 				'assets/css/order-confirmation.css',
+				// Lays out the carousel preview of Product Template and Post Template.
+				'assets/css/carousel.css',
 				// The editor has no first paint to protect, so it loads the deferred overlay styles too.
 				'assets/css/header-lazy.css',
 				'assets/css/dialog-lazy.css',

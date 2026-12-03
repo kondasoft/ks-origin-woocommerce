@@ -59,8 +59,12 @@
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
-	min-width: 0;
 	margin: 0;
+}
+
+/* WooCommerce's editor carousel uses a zero flex basis and sets its slide widths with min-width. */
+.wc-block-product-template:where(:not(.is-product-collection-layout-carousel)) > .wc-block-product {
+	min-width: 0;
 }
 
 .wc-block-product > * {

@@ -17,6 +17,8 @@ ks-carousel,
 /*
  * Uses higher specificity (`ul.ks-carousel-track`) so the horizontal track beats both
  * `product-template.css` / `post-template.css` grid rules and WordPress's `.is-layout-grid`.
+ * `align-items: stretch` keeps cards equal height against the top-aligned flex layout WooCommerce
+ * gives Product Template with its Carousel layout.
  */
 .ks-carousel .ks-carousel-track,
 ul.ks-carousel-track {
@@ -25,6 +27,7 @@ ul.ks-carousel-track {
 	display: grid;
 	grid-template-columns: none;
 	grid-auto-flow: column;
+	align-items: stretch;
 	grid-auto-columns: calc(
 		(100% - (var(--ks-carousel-gap) * (var(--ks-carousel-columns) - 1))) /
 			var(--ks-carousel-columns)
@@ -62,15 +65,6 @@ ul.ks-carousel-track {
 .ks-carousel .wc-block-product .wp-block-post-title a:focus-visible::after,
 .ks-carousel .wp-block-post .wp-block-post-title a:focus-visible::after {
 	outline-offset: -2px;
-}
-
-/*
- * When a merchant picks WooCommerce's built-in Carousel layout on Product Collection, WooCommerce
- * inserts its own Interactivity-API prev/next buttons block; hide it since `<ks-carousel>` owns
- * navigation.
- */
-.wp-block-woocommerce-product-collection:has(.ks-carousel) .wc-block-next-previous-buttons {
-	display: none;
 }
 
 .ks-carousel-control {
@@ -200,5 +194,49 @@ ul.ks-carousel-track {
 	.ks-carousel-progress-bar,
 	.ks-carousel-chevron {
 		transition: none;
+	}
+}
+
+/*
+ * Site Editor preview. The editor draws the templates in JavaScript, so `<ks-carousel>` never
+ * renders there; assets/js/editor/carousel.js puts `.ks-carousel-track`, the column variables, and
+ * the option flags on the template's list instead, and wraps it in `.ks-carousel` with
+ * decorative arrows and a progress bar sized to the visible share of the cards (they don't scroll).
+ * This overrides WooCommerce's own carousel preview sizing, and follows the editor's device
+ * previews: Mobile below 600px, Tablet below 782px, and the desktop column count on the full
+ * canvas, which is usually narrower than the storefront's 1200px breakpoint once the editor's
+ * sidebars are open.
+ *
+ * The track's grid rules repeat with higher specificity: WordPress's
+ * `.editor-styles-wrapper .is-layout-flex` ties with `.ks-carousel .ks-carousel-track` and would
+ * otherwise keep the list a flex row, where WooCommerce's `flex-basis: 0` collapses every card to
+ * zero width.
+ */
+.editor-styles-wrapper ul.ks-carousel-track[data-ks-carousel-preview] {
+	display: grid;
+	grid-template-columns: none;
+	grid-auto-flow: column;
+	align-items: stretch;
+	gap: var(--ks-carousel-gap);
+	overflow-x: hidden;
+	scroll-padding: 0;
+}
+
+.editor-styles-wrapper ul.ks-carousel-track[data-ks-carousel-preview] > * {
+	min-width: 0;
+	max-width: none;
+	padding: 0;
+}
+
+@media (width < 600px) {
+	.editor-styles-wrapper ul.ks-carousel-track[data-partial-slide-mobile='true'] {
+		--ks-carousel-columns: calc(var(--ks-carousel-columns-mobile, 1) + 0.18);
+	}
+}
+
+@media (width >= 782px) {
+	.editor-styles-wrapper ul.ks-carousel-track[data-ks-carousel-preview] {
+		--ks-carousel-columns: var(--ks-carousel-columns-desktop, 4);
+		--ks-carousel-gap: 1.5rem;
 	}
 }

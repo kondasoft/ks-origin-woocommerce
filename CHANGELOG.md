@@ -29,13 +29,16 @@ changes to templates, patterns, or settings.
   card with email, phone, and opening hours rows and an Email us button, plus a card of quick links
   to the FAQ, shipping and returns policies, and order tracking.
 - **Outline** style for the Group block: a card with a thin border instead of a background.
-- Reusable **`<ks-carousel>`** scroll-snap carousel for `woocommerce/product-template` and
-  `core/post-template` with Site Editor controls (mobile columns, mobile partial-slide peek,
-  media-aligned navigation arrows, progress bar), enabled by default on **Featured Products**,
-  **Related Products**, and **Latest Posts**.
+- Reusable **`<ks-carousel>`** scroll-snap carousel with Site Editor controls (mobile columns,
+  mobile partial-slide peek, media-aligned navigation arrows, progress bar). Product Collection
+  uses it when its Layout is set to **Carousel**, with the options on Product Collection; Query
+  Loop's Post Template gets a **Display as carousel** toggle. The Site Editor previews the same
+  columns as the storefront. Enabled by default on **Featured Products**, **Related Products**, and
+  **Latest Posts**.
 
 ### Fixed
 
+- Preserve product card widths when WooCommerce's Carousel layout is selected in the Site Editor.
 - Ensure `woocommerce/product-image` uses `object-fit: cover` when an aspect ratio is set.
 - Allow `<ks-product-gallery>` navigation clicks when rendered inside a parent `<dialog>` (such as
   Quick View).
