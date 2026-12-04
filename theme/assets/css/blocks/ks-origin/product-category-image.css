@@ -1,5 +1,6 @@
 /*
- * Responsive thumbnail for the Product Category Image block.
+ * Product Category Image block: the category thumbnail in the collection header and in Collection
+ * list cards. The block's Aspect ratio setting sets `--ks-category-image-aspect-ratio`.
  */
 
 .wp-block-ks-origin-product-category-image {
@@ -10,7 +11,33 @@
 .wp-block-ks-origin-product-category-image img {
 	display: block;
 	width: 100%;
-	aspect-ratio: 16 / 9;
+	height: auto;
+	aspect-ratio: var(--ks-category-image-aspect-ratio, 16 / 9);
 	object-fit: cover;
 	border-radius: var(--wp--preset--border-radius--medium);
+	transition: opacity 200ms ease-out;
+}
+
+/* Site Editor stand-in while a card's image loads, or when the category has no image to preview. */
+.ks-product-category-image-placeholder {
+	aspect-ratio: var(--ks-category-image-aspect-ratio, 16 / 9);
+	background-color: var(--wp--preset--color--surface);
+	border-radius: var(--wp--preset--border-radius--medium);
+}
+
+/* Collection list cards: the category name's stretched link dims the image on hover and press. */
+@media (hover: hover) {
+	.wp-block-term:has(.wp-block-term-name a:hover) .wp-block-ks-origin-product-category-image img {
+		opacity: 0.85;
+	}
+}
+
+.wp-block-term:has(.wp-block-term-name a:active) .wp-block-ks-origin-product-category-image img {
+	opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-ks-origin-product-category-image img {
+		transition: none;
+	}
 }

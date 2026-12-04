@@ -9,6 +9,7 @@
 		'.wc-block-components-product-image',
 		'.ks-article-card-media',
 		'.wp-block-post-featured-image',
+		'.wp-block-ks-origin-product-category-image',
 		'img',
 	].join( ', ' );
 

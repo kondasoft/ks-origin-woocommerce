@@ -535,7 +535,7 @@ function ks_origin_enqueue_editor_assets() {
 		),
 		'ks-origin-editor-product-category-image' => array(
 			'path' => 'assets/js/editor/product-category-image.js',
-			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
+			'deps' => array( 'wp-api-fetch', 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 		),
 		'ks-origin-editor-product-filters' => array(
 			'path' => 'assets/js/editor/product-filters.js',

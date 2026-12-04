@@ -12,7 +12,7 @@ $ks_origin_blog_url      = $ks_origin_posts_page_id
 	: home_url( '/' );
 ?>
 <!-- wp:group {
-	"align": "wide",
+	"align": "full",
 	"style": {
 		"spacing": {
 			"padding": {
@@ -22,15 +22,16 @@ $ks_origin_blog_url      = $ks_origin_posts_page_id
 			"blockGap": "var:preset|spacing|40"
 		}
 	},
-	"layout": { "type": "default" }
+	"layout": { "type": "constrained" }
 } -->
 <div
-	class="wp-block-group alignwide"
+	class="wp-block-group alignfull"
 	style="
 		padding-top: var(--wp--preset--spacing--40);
 		padding-bottom: var(--wp--preset--spacing--40);
 	">
 	<!-- wp:group {
+		"align": "wide",
 		"style": {
 			"spacing": {
 				"blockGap": "var:preset|spacing|30"
@@ -43,7 +44,7 @@ $ks_origin_blog_url      = $ks_origin_posts_page_id
 			"verticalAlignment": "center"
 		}
 	} -->
-	<div class="wp-block-group">
+	<div class="wp-block-group alignwide">
 		<!-- wp:heading -->
 		<h2 class="wp-block-heading"><?php esc_html_e( 'From the blog', 'ks-origin' ); ?></h2>
 		<!-- /wp:heading -->
@@ -65,6 +66,7 @@ $ks_origin_blog_url      = $ks_origin_posts_page_id
 	<!-- /wp:group -->
 
 	<!-- wp:query {
+		"align": "wide",
 		"query": {
 			"perPage": 6,
 			"pages": 1,
@@ -79,7 +81,7 @@ $ks_origin_blog_url      = $ks_origin_posts_page_id
 			"inherit": false
 		}
 	} -->
-	<div class="wp-block-query">
+	<div class="wp-block-query alignwide">
 		<!-- wp:post-template {
 			"ksCarousel": true,
 			"layout": {

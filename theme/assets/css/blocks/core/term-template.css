@@ -1,0 +1,72 @@
+/*
+ * Term Template block styles owned by KS Origin, replacing WordPress's core Term Template styles
+ * (removed in inc/styles.php): the repeating list or grid of terms inside a Terms Query, used by
+ * the Collection list pattern's category cards. Grids follow Shopify KS Origin's collection list:
+ * 2 columns on mobile and tablet, the block's column count on desktop.
+ */
+
+.wp-block-term-template {
+	box-sizing: border-box;
+	max-width: 100%;
+	margin-block: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/*
+ * Uses `ul.wp-block-term-template-is-layout-grid` (0,1,1) so the gap beats theme.json's
+ * `:root :where(.is-layout-grid)` rule (0,1,0). Category cards have their own background, so they
+ * sit closer than article cards.
+ */
+ul.wp-block-term-template-is-layout-grid {
+	gap: 1rem;
+}
+
+/*
+ * A grid with a fixed column count keeps that count at every width, so grids of 3+ columns show 2
+ * columns below 1200px (`columns-{n}` comes from inc/collection-list.php). Grids with a minimum
+ * column width wrap on their own (`has-native-responsive-grid`), and carousels
+ * (`.ks-carousel-track`) size their own columns.
+ */
+@media (width < 1200px) {
+	.wp-block-term-template-is-layout-grid:is(.columns-3, .columns-4, .columns-5, .columns-6):not(.has-native-responsive-grid, .ks-carousel-track) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/*
+ * Category cards: the term name's link stretches over the whole card (`::after`), so the card is
+ * one link and one tab stop, like Shopify KS Origin's collection cards.
+ */
+.wp-block-term {
+	position: relative;
+	min-width: 0;
+	margin: 0;
+}
+
+.wp-block-term > * {
+	margin-block: 0;
+}
+
+.wp-block-term .wp-block-term-name a::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: var(--wp--preset--border-radius--medium);
+	outline: 2px solid transparent;
+	outline-offset: 2px;
+}
+
+/* Inside a carousel the track clips anything outside the card, so the focus ring sits inside. */
+.ks-carousel .wp-block-term .wp-block-term-name a::after {
+	outline-offset: -2px;
+}
+
+.wp-block-term .wp-block-term-name a:focus-visible {
+	outline: none;
+}
+
+.wp-block-term .wp-block-term-name a:focus-visible::after {
+	outline-color: currentColor;
+}

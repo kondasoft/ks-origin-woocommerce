@@ -3,7 +3,7 @@
  * Title: Featured Products
  * Slug: ks-origin/featured-products
  * Categories: ks-origin, featured
- * Description: A 4-column product carousel with section heading and a link to the full shop.
+ * Description: A 4-column product carousel with a section heading, a short subtitle, and a link to the full shop.
  */
 
 $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
@@ -11,7 +11,7 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 	: home_url( '/' );
 ?>
 <!-- wp:group {
-	"align": "wide",
+	"align": "full",
 	"style": {
 		"spacing": {
 			"padding": {
@@ -21,15 +21,16 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 			"blockGap": "var:preset|spacing|40"
 		}
 	},
-	"layout": { "type": "default" }
+	"layout": { "type": "constrained" }
 } -->
 <div
-	class="wp-block-group alignwide"
+	class="wp-block-group alignfull"
 	style="
 		padding-top: var(--wp--preset--spacing--40);
 		padding-bottom: var(--wp--preset--spacing--40);
 	">
 	<!-- wp:group {
+		"align": "wide",
 		"style": {
 			"spacing": {
 				"blockGap": "var:preset|spacing|30"
@@ -42,10 +43,29 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 			"verticalAlignment": "center"
 		}
 	} -->
-	<div class="wp-block-group">
-		<!-- wp:heading -->
-		<h2 class="wp-block-heading"><?php esc_html_e( 'Featured products', 'ks-origin' ); ?></h2>
-		<!-- /wp:heading -->
+	<div class="wp-block-group alignwide">
+		<!-- wp:group {
+			"style": {
+				"spacing": {
+					"blockGap": "var:preset|spacing|10"
+				}
+			},
+			"layout": { "type": "default" }
+		} -->
+		<div class="wp-block-group">
+			<!-- wp:heading -->
+			<h2 class="wp-block-heading">
+				<?php esc_html_e( 'Featured products', 'ks-origin' ); ?>
+			</h2>
+			<!-- /wp:heading -->
+
+			<!-- wp:paragraph -->
+			<p>
+				<?php esc_html_e( 'Explore featured new arrivals, customer favorites, and everyday essentials.', 'ks-origin' ); ?>
+			</p>
+			<!-- /wp:paragraph -->
+		</div>
+		<!-- /wp:group -->
 
 		<!-- wp:buttons -->
 		<div class="wp-block-buttons">
@@ -64,6 +84,7 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 	<!-- /wp:group -->
 
 	<!-- wp:woocommerce/product-collection {
+		"align": "wide",
 		"queryId": 0,
 		"query": {
 			"perPage": 8,
@@ -93,7 +114,7 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 		"dimensions": { "widthType": "fill" },
 		"queryContextIncludes": ["collection"]
 	} -->
-	<div class="wp-block-woocommerce-product-collection">
+	<div class="wp-block-woocommerce-product-collection alignwide">
 		<!-- wp:woocommerce/product-template {
 			"layout": {
 				"type": "flex",

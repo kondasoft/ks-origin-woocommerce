@@ -22,6 +22,17 @@
 	transition: opacity 150ms ease-out, transform 150ms ease-out;
 }
 
+/*
+ * The Site Editor keeps WordPress's core Social Links styles, which give each service its brand
+ * color and background through `:where(...) .wp-social-link-{service}` (0,1,0). Reset both so the
+ * editor matches the storefront's `currentColor` icons. Icon colors chosen in the block's settings
+ * are inline styles on each link, so they still apply.
+ */
+.wp-block-social-links .wp-social-link {
+	color: inherit;
+	background-color: transparent;
+}
+
 .wp-social-link-anchor {
 	display: inline-flex;
 	align-items: center;

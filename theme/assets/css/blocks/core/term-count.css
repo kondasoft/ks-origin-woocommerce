@@ -1,0 +1,10 @@
+/*
+ * Term Count block styles owned by KS Origin, replacing WordPress's core Term Count styles (removed
+ * in inc/styles.php): a category's product count, such as "(12)" beside a Collection list card's
+ * title, slightly muted.
+ */
+
+.wp-block-term-count {
+	margin: 0;
+	color: color-mix(in srgb, currentColor 70%, transparent);
+}

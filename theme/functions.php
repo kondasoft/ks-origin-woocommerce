@@ -23,6 +23,7 @@ $ks_origin_includes = array(
 	'inc/product-swatches.php',
 	'inc/quick-view.php',
 	'inc/collection-header.php',
+	'inc/collection-list.php',
 	'inc/product-filters.php',
 	'inc/product-gallery.php',
 	'inc/variant-picker.php',

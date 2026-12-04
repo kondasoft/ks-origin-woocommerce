@@ -107,7 +107,11 @@
 		padding-bottom: 0;
 	}
 
-	.ks-footer-collapse {
+	/*
+	 * Two classes (0,2,0) so this beats collapse.css's border (0,1,0) whatever the order: the Site
+	 * Editor loads the block stylesheets after footer.css.
+	 */
+	.ks-footer-collapse.wp-block-ks-origin-collapse {
 		border-block: 0;
 	}
 

@@ -37,16 +37,28 @@ changes to templates, patterns, or settings.
   columns as the storefront. Enabled by default on **Featured Products**, **Related Products**, and
   **Latest Posts**. Keyboard users reach Previous and Next first and tab only through the fully
   visible cards; screen readers still read every card.
+- **Collection list** pattern (`ks-origin/collection-list`), included on the Front Page: a "Shop by
+  category" section of product category cards (image, name, product count) built on core's Terms
+  Query, so merchants choose the categories, their order, and how many. WooCommerce's default
+  category is left out unless picked. Use **Display as carousel** in the Term Template settings.
+- The **Product Category Image** block works inside a Terms Query, with an **Aspect ratio**
+  setting. In lists it falls back to the category's newest product image, then WooCommerce's
+  placeholder image.
 
 ### Changed
 
-- **Featured Products** shows *View all* as a small text-outline button that stays beside the
-  heading on phones.
+- **Featured Products** has a subtitle under its heading, and shows *View all* as a small
+  text-outline button that stays beside the heading on phones.
 - Small Button blocks (`ks-button-sm`) keep their label on one line, and on phones drop the 10rem
   minimum width and use tighter padding.
 
 ### Fixed
 
+- Featured Products, Latest Posts, and Storefront Benefits support full-width section backgrounds
+  while keeping their content aligned with the wide content area.
+- Show social icons in the text color in the Site Editor, as on the storefront, instead of brand
+  colors.
+- Hide the footer menu dividers on desktop in the Site Editor, as on the storefront.
 - Keep the product card Add to cart button inside cards narrower than the 10rem button minimum,
   such as two-column carousels on phones.
 - Preserve product card widths when WooCommerce's Carousel layout is selected in the Site Editor.

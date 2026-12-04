@@ -3,9 +3,8 @@
  * - `woocommerce/product-collection`: shown while WooCommerce's Layout is set to Carousel, which is
  *   the switch. The options are Product Collection attributes; the server passes them to Product
  *   Template through block context.
- * - `core/post-template`: a "Display as carousel" toggle plus the options, since core keeps its
- *   List/Grid setting there. Also surfaced on the parent `core/query` so merchants find it on
- *   whichever block they click first.
+ * - `core/post-template` and `core/term-template`: a "Display as carousel" toggle plus the options,
+ *   since core keeps its List/Grid setting there. Post Template controls also appear on `core/query`.
  */
 ( ( wp ) => {
 	const { createElement: el, Fragment } = wp.element;
@@ -15,7 +14,7 @@
 	const { __ } = wp.i18n;
 
 	const OPTION_ATTRIBUTES = {
-		// 0 means use the block's default mobile columns (2 for products, 1 for posts).
+		// 0 means use the block's default mobile columns (2 for products and categories, 1 for posts).
 		ksCarouselMobileColumns: {
 			type: 'integer',
 			default: 0,
@@ -38,15 +37,24 @@
 		},
 	};
 
+	const TEMPLATE_ATTRIBUTES = {
+		ksCarousel: {
+			type: 'boolean',
+			default: false,
+		},
+		...OPTION_ATTRIBUTES,
+	};
+
 	const BLOCK_ATTRIBUTES = {
 		'woocommerce/product-collection': OPTION_ATTRIBUTES,
-		'core/post-template': {
-			ksCarousel: {
-				type: 'boolean',
-				default: false,
-			},
-			...OPTION_ATTRIBUTES,
-		},
+		'core/post-template': TEMPLATE_ATTRIBUTES,
+		'core/term-template': TEMPLATE_ATTRIBUTES,
+	};
+
+	// Template blocks with the toggle and their default mobile columns.
+	const TEMPLATES = {
+		'core/post-template': { defaultMobileColumns: 1 },
+		'core/term-template': { defaultMobileColumns: 2 },
 	};
 
 	wp.hooks.addFilter(
@@ -170,13 +178,15 @@
 	};
 
 	/**
-	 * Post Template, or Query Loop editing its Post Template: toggle plus options.
+	 * Carousel toggle and options saved on Post Template or Term Template. Query Loop also shows
+	 * the controls for its Post Template.
 	 *
 	 * @param {Object} props Block edit props.
 	 * @return {Object|null} Element.
 	 */
-	const PostTemplateControls = ( props ) => {
-		const isTemplate = 'core/post-template' === props.name;
+	const TemplateControls = ( props ) => {
+		const isTemplate = Boolean( TEMPLATES[ props.name ] );
+		const templateName = isTemplate ? props.name : 'core/post-template';
 		const { updateBlockAttributes } = useDispatch( 'core/block-editor' );
 
 		const template = useSelect(
@@ -187,10 +197,10 @@
 
 				return findDescendantByName(
 					select( 'core/block-editor' ).getBlock( props.clientId )?.innerBlocks,
-					'core/post-template'
+					templateName
 				);
 			},
-			[ props.clientId, isTemplate ]
+			[ props.clientId, isTemplate, templateName ]
 		);
 
 		const attrs = isTemplate ? props.attributes : template?.attributes;
@@ -218,15 +228,17 @@
 					checked: isCarousel,
 					onChange: ( value ) => setAttrs( { ksCarousel: value } ),
 				} ),
-				isCarousel && optionControls( attrs, setAttrs, 1 )
+				isCarousel &&
+					optionControls( attrs, setAttrs, TEMPLATES[ templateName ].defaultMobileColumns )
 			)
 		);
 	};
 
 	const CONTROLS = {
 		'woocommerce/product-collection': ProductCollectionControls,
-		'core/post-template': PostTemplateControls,
-		'core/query': PostTemplateControls,
+		'core/post-template': TemplateControls,
+		'core/query': TemplateControls,
+		'core/term-template': TemplateControls,
 	};
 
 	const withCarouselControls = wp.compose.createHigherOrderComponent(
@@ -249,8 +261,8 @@
 	);
 
 	/*
-	 * Canvas preview. The editor draws Product Template and Post Template in JavaScript, so the
-	 * server's `<ks-carousel>` wrapper never appears there. Instead, the template's list gets the
+	 * Canvas preview. The editor draws Product Template, Post Template, and Term Template in
+	 * JavaScript, so the server's `<ks-carousel>` wrapper never appears there. Instead, the template's list gets the
 	 * track class, the column variables, and the option flags, and carousel.css lays it out like the
 	 * storefront (see its "Site Editor preview" section).
 	 */
@@ -259,7 +271,7 @@
 	const usePreviewSettings = ( name, clientId, attributes ) =>
 		useSelect(
 			( select ) => {
-				if ( 'core/post-template' === name ) {
+				if ( TEMPLATES[ name ] ) {
 					if ( ! attributes.ksCarousel ) {
 						return null;
 					}
@@ -267,7 +279,7 @@
 					return {
 						options: attributes,
 						desktopColumns: attributes.layout?.columnCount || 3,
-						defaultMobileColumns: 1,
+						defaultMobileColumns: TEMPLATES[ name ].defaultMobileColumns,
 					};
 				}
 
@@ -297,9 +309,9 @@
 			[ name, clientId, attributes ]
 		);
 
-	const PREVIEW_BLOCKS = [ 'woocommerce/product-template', 'core/post-template' ];
+	const PREVIEW_BLOCKS = [ 'woocommerce/product-template', 'core/post-template', 'core/term-template' ];
 	const MEDIA_SELECTOR =
-		'.wc-block-components-product-image, .ks-article-card-media, .wp-block-post-featured-image, img';
+		'.wc-block-components-product-image, .ks-article-card-media, .wp-block-post-featured-image, .wp-block-ks-origin-product-category-image, img';
 
 	const chevron = ( path ) =>
 		el(

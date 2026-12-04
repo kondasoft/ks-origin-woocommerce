@@ -1,7 +1,7 @@
 <?php
 /**
- * Reusable `<ks-carousel>` wrapper and block extensions for `woocommerce/product-template` and
- * `core/post-template`.
+ * Reusable `<ks-carousel>` wrapper and block extensions for `woocommerce/product-template`,
+ * `core/post-template`, and `core/term-template`.
  *
  * Keeps WooCommerce's Product Collection and WordPress's Query Loop in charge of querying and
  * editable card inner blocks while replacing the storefront carousel presentation with KS Origin's
@@ -11,8 +11,9 @@
  * - Products: WooCommerce's Layout → Carousel on `woocommerce/product-collection`
  *   (`displayLayout.type: "carousel"`) is the switch. The carousel options are attributes of the
  *   Product Collection block too, passed to `woocommerce/product-template` through block context.
- * - Posts: core's Query Loop has no carousel layout and keeps its List/Grid setting on
- *   `core/post-template`, so the `ksCarousel` toggle and the options live on Post Template.
+ * - Posts and categories: core's Query Loop and Terms Query have no carousel layout and keep their
+ *   List/Grid setting on `core/post-template` and `core/term-template`, so the `ksCarousel` toggle
+ *   and the options live on those template blocks.
  */
 
 /**
@@ -67,7 +68,8 @@ function ks_origin_get_carousel_option_attributes() {
  * REST rendering in the Site Editor:
  * - `woocommerce/product-collection`: the option attributes, provided as block context.
  * - `woocommerce/product-template`: uses that context.
- * - `core/post-template`: the `ksCarousel` toggle and the option attributes.
+ * - `core/post-template` and `core/term-template`: the `ksCarousel` toggle and the option
+ *   attributes.
  *
  * @param array  $args       Block type registration arguments.
  * @param string $block_type Block type name.
@@ -83,7 +85,7 @@ function ks_origin_register_carousel_block_attributes( $args, $block_type ) {
 		return $args;
 	}
 
-	if ( 'woocommerce/product-collection' !== $block_type && 'core/post-template' !== $block_type ) {
+	if ( ! in_array( $block_type, array( 'woocommerce/product-collection', 'core/post-template', 'core/term-template' ), true ) ) {
 		return $args;
 	}
 
@@ -91,7 +93,7 @@ function ks_origin_register_carousel_block_attributes( $args, $block_type ) {
 		$args['attributes'] = array();
 	}
 
-	if ( 'core/post-template' === $block_type ) {
+	if ( 'woocommerce/product-collection' !== $block_type ) {
 		$args['attributes']['ksCarousel'] = array(
 			'type'    => 'boolean',
 			'default' => false,
@@ -333,7 +335,8 @@ function ks_origin_remove_product_collection_next_previous_buttons( $block_conte
 add_filter( 'render_block_woocommerce/product-gallery-large-image-next-previous', 'ks_origin_remove_product_collection_next_previous_buttons', 10, 3 );
 
 /**
- * Wraps `core/post-template` in `<ks-carousel>` when KS Origin's carousel toggle is on.
+ * Wraps `core/post-template` or `core/term-template` in `<ks-carousel>` when KS Origin's carousel
+ * toggle is on.
  *
  * @param string $block_content Rendered block HTML.
  * @param array  $block         Parsed block data.
@@ -350,13 +353,15 @@ function ks_origin_render_post_template_carousel( $block_content, $block ) {
 	}
 
 	$desktop_columns = ! empty( $attrs['layout']['columnCount'] ) ? (int) $attrs['layout']['columnCount'] : 3;
+	$is_terms        = isset( $block['blockName'] ) && 'core/term-template' === $block['blockName'];
 
 	return ks_origin_wrap_carousel_markup(
 		$block_content,
 		array_merge(
-			ks_origin_get_carousel_settings( $attrs, false, 1 ),
+			// Category cards are small, so two show on phones, like Shopify KS Origin's collection list.
+			ks_origin_get_carousel_settings( $attrs, false, $is_terms ? 2 : 1 ),
 			array(
-				'label'           => __( 'Posts carousel', 'ks-origin' ),
+				'label'           => $is_terms ? __( 'Categories carousel', 'ks-origin' ) : __( 'Posts carousel', 'ks-origin' ),
 				'tablet_columns'  => min( 2, $desktop_columns ),
 				'desktop_columns' => $desktop_columns,
 			)
@@ -364,3 +369,4 @@ function ks_origin_render_post_template_carousel( $block_content, $block ) {
 	);
 }
 add_filter( 'render_block_core/post-template', 'ks_origin_render_post_template_carousel', 10, 2 );
+add_filter( 'render_block_core/term-template', 'ks_origin_render_post_template_carousel', 10, 2 );

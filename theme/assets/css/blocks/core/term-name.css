@@ -1,0 +1,19 @@
+/*
+ * Term Name block styles owned by KS Origin, replacing WordPress's core Term Name styles (removed
+ * in inc/styles.php): a category's name, such as the title of a Collection list card. The linked
+ * name reads as a title, so it takes the text color and no underline.
+ */
+
+.wp-block-term-name {
+	margin: 0;
+}
+
+.wp-block-term-name a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.wp-block-term-name a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
