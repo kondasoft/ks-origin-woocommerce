@@ -8,7 +8,7 @@ It is the WooCommerce counterpart of [KS Origin for Shopify](https://github.com/
 adapted to WordPress blocks, `theme.json`, and WooCommerce's own features. It is written in plain
 PHP, CSS, and JavaScript, with no build step and no front-end framework.
 
-[![KS Origin storefront home page](theme/screenshot.png)](https://ks-origin-wc.kondasoft.com/)
+[![KS Origin storefront home page](.github/screenshot.png)](https://ks-origin-wc.kondasoft.com/)
 
 [View the live demo](https://ks-origin-wc.kondasoft.com/)
 
