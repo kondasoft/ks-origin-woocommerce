@@ -44,11 +44,14 @@ changes to templates, patterns, or settings.
 - The **Product Category Image** block works inside a Terms Query, with an **Aspect ratio**
   setting. In lists it falls back to the category's newest product image, then WooCommerce's
   placeholder image.
+- **Icon (KS Origin)** block with the theme's existing icon picker and custom image support.
 
 ### Changed
 
 - Pattern descriptions explain what each section offers and leave adjustable column counts to the
   block settings.
+- **Storefront Benefits** places an editable icon beside each card's text and tightens the space
+  below the heading.
 - **Featured Products** has a subtitle under its heading, and shows *View all* as a small
   text-outline button that stays beside the heading on phones.
 - Small Button blocks (`ks-button-sm`) keep their label on one line, and on phones drop the 10rem

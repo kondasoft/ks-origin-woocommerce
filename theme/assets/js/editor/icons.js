@@ -1,13 +1,13 @@
 /*
- * Site Editor side of the theme's icon set, shared by blocks with an icon setting (Trust badges,
- * Collapse). `inc/icons.php` defines the icons and prints them before this script as
+ * Site Editor controls for the Icon block and other blocks with an icon setting.
+ * `inc/icons.php` defines the icons, which are available to this script as
  * `ksOrigin.icons`. Blocks use `ksOrigin.Icon` to preview an icon and `ksOrigin.IconControl` to pick
  * one: a theme icon, none, or a custom image from the media library.
  */
 ( function ( wp ) {
 	const { createElement: el, Fragment } = wp.element;
-	const { MediaUpload, MediaUploadCheck } = wp.blockEditor;
-	const { BaseControl, Button, SelectControl } = wp.components;
+	const { InspectorControls, MediaUpload, MediaUploadCheck, useBlockProps } = wp.blockEditor;
+	const { BaseControl, Button, Dashicon, PanelBody, SelectControl } = wp.components;
 	const { useSelect } = wp.data;
 	const { __ } = wp.i18n;
 	const ksOrigin = ( window.ksOrigin = window.ksOrigin || {} );
@@ -98,4 +98,39 @@
 			)
 		);
 	};
+
+	wp.blocks.registerBlockType( 'ks-origin/icon', {
+		apiVersion: 3,
+		title: __( 'Icon (KS Origin)', 'ks-origin' ),
+		description: __( 'Add a theme icon or a custom image.', 'ks-origin' ),
+		category: 'design',
+		icon: 'star-filled',
+		supports: { html: false },
+		attributes: {
+			icon: {
+				type: 'string',
+				default: 'package',
+				enum: [ 'none', ...Object.keys( icons ), 'custom' ],
+				role: 'content',
+			},
+			imageId: { type: 'number', role: 'content' },
+		},
+		edit( { attributes, setAttributes } ) {
+			const { icon, imageId } = attributes;
+
+			return el( Fragment, null,
+				el( InspectorControls, null,
+					el( PanelBody, { title: __( 'Icon settings', 'ks-origin' ) },
+						el( ksOrigin.IconControl, { icon, imageId, onChange: setAttributes } )
+					)
+				),
+				el( 'div', useBlockProps(),
+					icon === 'none' || ( icon === 'custom' && ! imageId )
+						? el( Dashicon, { icon: 'star-empty', title: __( 'Choose an icon in the block settings.', 'ks-origin' ) } )
+						: el( ksOrigin.Icon, { name: icon, imageId } )
+				)
+			);
+		},
+		save: () => null,
+	} );
 } )( window.wp );

@@ -1,0 +1,12 @@
+/* Keeps the KS Origin Icon block compact when placed beside text in a row. */
+.wp-block-ks-origin-icon {
+	flex: none;
+}
+
+.wp-block-ks-origin-icon > .ks-icon {
+	display: block;
+	width: auto;
+	max-width: 3rem;
+	height: 1.5rem;
+	object-fit: contain;
+}

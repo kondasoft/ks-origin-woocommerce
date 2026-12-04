@@ -1,6 +1,6 @@
 <?php
 /**
- * The theme's line icons, shared by blocks that let merchants pick an icon (Trust badges, Collapse).
+ * The theme's line icons, shared by the Icon block and blocks with an icon setting.
  *
  * The storefront renders each chosen icon as inline SVG, so a page carries only the icons it uses;
  * the Site Editor receives the same set through `assets/js/editor/icons.js`. Icons draw with the
@@ -132,6 +132,47 @@ function ks_origin_get_icon_names() {
  */
 function ks_origin_render_icon( $name, $image_id = 0, $class = '' ) {
 	return 'custom' === $name ? ks_origin_get_custom_icon( (int) $image_id, $class ) : ks_origin_get_icon( $name, $class );
+}
+
+/**
+ * Registers the Icon block used in Storefront Benefits.
+ */
+function ks_origin_register_icon_block() {
+	register_block_type(
+		'ks-origin/icon',
+		array(
+			'api_version'     => 3,
+			'title'           => __( 'Icon (KS Origin)', 'ks-origin' ),
+			'category'        => 'design',
+			'supports'        => array( 'html' => false ),
+			'attributes'      => array(
+				'icon'    => array(
+					'type'    => 'string',
+					'default' => 'package',
+					'enum'    => ks_origin_get_icon_names(),
+					'role'    => 'content',
+				),
+				'imageId' => array(
+					'type' => 'number',
+					'role' => 'content',
+				),
+			),
+			'render_callback' => 'ks_origin_render_icon_block',
+		)
+	);
+}
+add_action( 'init', 'ks_origin_register_icon_block' );
+
+/**
+ * Renders the selected icon with the block wrapper used for layout and styles.
+ *
+ * @param array $attributes Block attributes.
+ * @return string Icon markup.
+ */
+function ks_origin_render_icon_block( $attributes ) {
+	$icon = ks_origin_render_icon( $attributes['icon'], $attributes['imageId'] ?? 0 );
+
+	return '' === $icon ? '' : sprintf( '<div %1$s>%2$s</div>', get_block_wrapper_attributes(), $icon );
 }
 
 /**

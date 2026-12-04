@@ -3,8 +3,26 @@
  * Title: Storefront Benefits
  * Slug: ks-origin/value-props
  * Categories: ks-origin, featured, columns
- * Description: Highlight store benefits such as fast shipping, easy returns, and secure checkout.
+ * Description: Highlight store benefits with icons, headings, and short descriptions.
  */
+
+$ks_origin_benefits = array(
+	array(
+		'icon'        => 'truck',
+		'title'       => __( 'Fast shipping', 'ks-origin' ),
+		'description' => __( 'Orders ship quickly with tracking so you always know when your package arrives.', 'ks-origin' ),
+	),
+	array(
+		'icon'        => 'refresh',
+		'title'       => __( 'Easy returns', 'ks-origin' ),
+		'description' => __( 'Simple, hassle-free returns within 30 days if something is not quite right.', 'ks-origin' ),
+	),
+	array(
+		'icon'        => 'lock',
+		'title'       => __( 'Secure checkout', 'ks-origin' ),
+		'description' => __( 'Encrypted payments and trusted checkout options to keep every order protected.', 'ks-origin' ),
+	),
+);
 ?>
 <!-- wp:group {
 	"align": "full",
@@ -38,6 +56,7 @@
 		}
 	} -->
 	<div class="wp-block-group alignwide">
+		<?php foreach ( $ks_origin_benefits as $ks_origin_benefit ) : ?>
 		<!-- wp:group {
 			"backgroundColor": "surface",
 			"style": {
@@ -47,10 +66,15 @@
 						"right": "var:preset|spacing|30",
 						"bottom": "var:preset|spacing|30",
 						"left": "var:preset|spacing|30"
-					}
+					},
+					"blockGap": "var:preset|spacing|20"
 				}
 			},
-			"layout": { "type": "default" }
+			"layout": {
+				"type": "flex",
+				"flexWrap": "nowrap",
+				"verticalAlignment": "top"
+			}
 		} -->
 		<div
 			class="wp-block-group has-surface-background-color has-background"
@@ -60,94 +84,40 @@
 				padding-bottom: var(--wp--preset--spacing--30);
 				padding-left: var(--wp--preset--spacing--30);
 			">
-			<!-- wp:heading {
-				"level": 3,
-				"fontSize": "large"
-			} -->
-			<h3 class="wp-block-heading has-large-font-size"><?php esc_html_e( 'Fast shipping', 'ks-origin' ); ?></h3>
-			<!-- /wp:heading -->
+			<!-- wp:ks-origin/icon {
+				"icon": <?php echo wp_json_encode( $ks_origin_benefit['icon'] ); ?>
+			} /-->
 
-			<!-- wp:paragraph {
-				"fontSize": "small"
-			} -->
-			<p class="has-small-font-size"><?php esc_html_e( 'Orders ship quickly with tracking so you always know when your package arrives.', 'ks-origin' ); ?></p>
-			<!-- /wp:paragraph -->
-		</div>
-		<!-- /wp:group -->
-
-		<!-- wp:group {
-			"backgroundColor": "surface",
-			"style": {
-				"spacing": {
-					"padding": {
-						"top": "var:preset|spacing|30",
-						"right": "var:preset|spacing|30",
-						"bottom": "var:preset|spacing|30",
-						"left": "var:preset|spacing|30"
+			<!-- wp:group {
+				"style": {
+					"spacing": {
+						"blockGap": "var:preset|spacing|10"
 					}
-				}
-			},
-			"layout": { "type": "default" }
-		} -->
-		<div
-			class="wp-block-group has-surface-background-color has-background"
-			style="
-				padding-top: var(--wp--preset--spacing--30);
-				padding-right: var(--wp--preset--spacing--30);
-				padding-bottom: var(--wp--preset--spacing--30);
-				padding-left: var(--wp--preset--spacing--30);
-			">
-			<!-- wp:heading {
-				"level": 3,
-				"fontSize": "large"
+				},
+				"layout": { "type": "default" }
 			} -->
-			<h3 class="wp-block-heading has-large-font-size"><?php esc_html_e( 'Easy returns', 'ks-origin' ); ?></h3>
-			<!-- /wp:heading -->
+			<div class="wp-block-group">
+				<!-- wp:heading {
+					"level": 3,
+					"fontSize": "large"
+				} -->
+				<h3 class="wp-block-heading has-large-font-size">
+					<?php echo esc_html( $ks_origin_benefit['title'] ); ?>
+				</h3>
+				<!-- /wp:heading -->
 
-			<!-- wp:paragraph {
-				"fontSize": "small"
-			} -->
-			<p class="has-small-font-size"><?php esc_html_e( 'Simple, hassle-free returns within 30 days if something is not quite right.', 'ks-origin' ); ?></p>
-			<!-- /wp:paragraph -->
+				<!-- wp:paragraph {
+					"fontSize": "small"
+				} -->
+				<p class="has-small-font-size">
+					<?php echo esc_html( $ks_origin_benefit['description'] ); ?>
+				</p>
+				<!-- /wp:paragraph -->
+			</div>
+			<!-- /wp:group -->
 		</div>
 		<!-- /wp:group -->
-
-		<!-- wp:group {
-			"backgroundColor": "surface",
-			"style": {
-				"spacing": {
-					"padding": {
-						"top": "var:preset|spacing|30",
-						"right": "var:preset|spacing|30",
-						"bottom": "var:preset|spacing|30",
-						"left": "var:preset|spacing|30"
-					}
-				}
-			},
-			"layout": { "type": "default" }
-		} -->
-		<div
-			class="wp-block-group has-surface-background-color has-background"
-			style="
-				padding-top: var(--wp--preset--spacing--30);
-				padding-right: var(--wp--preset--spacing--30);
-				padding-bottom: var(--wp--preset--spacing--30);
-				padding-left: var(--wp--preset--spacing--30);
-			">
-			<!-- wp:heading {
-				"level": 3,
-				"fontSize": "large"
-			} -->
-			<h3 class="wp-block-heading has-large-font-size"><?php esc_html_e( 'Secure checkout', 'ks-origin' ); ?></h3>
-			<!-- /wp:heading -->
-
-			<!-- wp:paragraph {
-				"fontSize": "small"
-			} -->
-			<p class="has-small-font-size"><?php esc_html_e( 'Encrypted payments and trusted checkout options to keep every order protected.', 'ks-origin' ); ?></p>
-			<!-- /wp:paragraph -->
-		</div>
-		<!-- /wp:group -->
+		<?php endforeach; ?>
 	</div>
 	<!-- /wp:group -->
 </div>

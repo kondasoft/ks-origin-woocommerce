@@ -499,7 +499,7 @@ function ks_origin_enqueue_editor_assets() {
 		// Shared by blocks with an icon setting; ks_origin_get_icons() data is printed before it.
 		'ks-origin-editor-icons'          => array(
 			'path' => 'assets/js/editor/icons.js',
-			'deps' => array( 'wp-block-editor', 'wp-components', 'wp-data', 'wp-element', 'wp-i18n' ),
+			'deps' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-data', 'wp-element', 'wp-i18n' ),
 		),
 		'ks-origin-editor-product-share'       => array(
 			'path' => 'assets/js/editor/product-share.js',
