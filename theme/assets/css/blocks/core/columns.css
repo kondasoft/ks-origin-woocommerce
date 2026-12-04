@@ -66,6 +66,21 @@
 	}
 }
 
+/* Media comes first in the source so stacked sections read media, then text. */
+@media (width >= 1200px) {
+	.wp-block-columns.ks-columns-media-right > .wp-block-column:first-child {
+		order: 1;
+	}
+
+	.wp-block-columns.ks-columns-media-right > .wp-block-column:nth-child(2) {
+		text-align: right;
+	}
+
+	.wp-block-columns.ks-columns-media-right > .wp-block-column:nth-child(2) > .wp-block-buttons:not([class*='is-content-justification-']) {
+		justify-content: flex-end;
+	}
+}
+
 /* "Stack on mobile" off: side by side at every width. */
 .wp-block-columns.is-not-stacked-on-mobile {
 	flex-wrap: nowrap !important;

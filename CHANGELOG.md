@@ -45,6 +45,8 @@ changes to templates, patterns, or settings.
   setting. In lists it falls back to the category's newest product image, then WooCommerce's
   placeholder image.
 - **Icon (KS Origin)** block with the theme's existing icon picker and custom image support.
+- **Image with text** and **Video with text** homepage patterns with editable subheadings,
+  full-width backgrounds, and media on alternating sides at desktop widths.
 
 ### Changed
 
