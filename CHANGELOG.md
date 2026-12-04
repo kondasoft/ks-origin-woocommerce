@@ -47,6 +47,8 @@ changes to templates, patterns, or settings.
 
 ### Changed
 
+- Pattern descriptions explain what each section offers and leave adjustable column counts to the
+  block settings.
 - **Featured Products** has a subtitle under its heading, and shows *View all* as a small
   text-outline button that stays beside the heading on phones.
 - Small Button blocks (`ks-button-sm`) keep their label on one line, and on phones drop the 10rem

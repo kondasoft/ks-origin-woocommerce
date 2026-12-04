@@ -3,6 +3,7 @@
  * Title: No archive posts
  * Slug: ks-origin/archive-no-results
  * Inserter: no
+ * Description: Show a short message when a blog archive has no posts to display.
  */
 ?>
 <!-- wp:paragraph {

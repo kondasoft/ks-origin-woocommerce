@@ -3,7 +3,7 @@
  * Title: Featured Products
  * Slug: ks-origin/featured-products
  * Categories: ks-origin, featured
- * Description: A 4-column product carousel with a section heading, a short subtitle, and a link to the full shop.
+ * Description: Showcase products in a carousel with a heading, a short introduction, and a link to the shop.
  */
 
 $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )

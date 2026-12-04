@@ -3,7 +3,7 @@
  * Title: Product trust badges
  * Slug: ks-origin/product-trust-badges
  * Categories: ks-origin
- * Description: Shipping, secure checkout, and returns badges, each with an icon you can change.
+ * Description: Highlight shipping, secure checkout, and returns with short labels and customizable icons.
  */
 
 $ks_origin_badges = array(

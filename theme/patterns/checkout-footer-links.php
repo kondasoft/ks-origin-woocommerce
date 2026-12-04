@@ -4,7 +4,7 @@
  * Slug: ks-origin/checkout-footer-links
  * Categories: ks-origin, footer
  * Inserter: false
- * Description: Renders published store legal and policy links for the Checkout footer.
+ * Description: Link to published store policies and terms from the checkout footer.
  */
 
 $ks_origin_legal_links = array();

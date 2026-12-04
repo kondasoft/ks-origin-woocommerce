@@ -3,6 +3,7 @@
  * Title: Product policy rows
  * Slug: ks-origin/product-policy-rows
  * Inserter: no
+ * Description: Answer shipping, returns, and payment questions in collapsible rows on product pages.
  */
 
 $ks_origin_refund_id     = function_exists( 'wc_get_page_id' ) ? wc_get_page_id( 'refund_returns' ) : 0;

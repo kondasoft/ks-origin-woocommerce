@@ -3,7 +3,7 @@
  * Title: Storefront Benefits
  * Slug: ks-origin/value-props
  * Categories: ks-origin, featured, columns
- * Description: A 3-column storefront trust strip highlighting shipping, returns, and secure checkout.
+ * Description: Highlight store benefits such as fast shipping, easy returns, and secure checkout.
  */
 ?>
 <!-- wp:group {

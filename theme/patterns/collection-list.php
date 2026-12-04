@@ -4,7 +4,7 @@
  * Slug: ks-origin/collection-list
  * Categories: ks-origin, featured
  * Keywords: categories, collections, shop by category
- * Description: A "Shop by category" section on a surface background: a heading, text, and a 3-column grid of product category cards with image, name, and product count.
+ * Description: Help shoppers browse product categories by image, name, and product count.
  *
  * Built on core's Terms Query, like Shopify KS Origin's Collection list section. Merchants choose
  * the categories, their order, and how many in the Terms Query settings; WooCommerce's default

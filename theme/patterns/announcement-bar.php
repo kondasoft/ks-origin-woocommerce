@@ -4,7 +4,7 @@
  * Slug: ks-origin/announcement-bar
  * Categories: ks-origin, header
  * Block Types: core/template-part/header
- * Description: A full-width top bar for store announcements, promotions, or shipping notices.
+ * Description: Keep shoppers informed with a banner for promotions, shipping updates, or other store announcements.
  */
 ?>
 <!-- wp:group {

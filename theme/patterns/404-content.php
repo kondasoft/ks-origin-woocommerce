@@ -3,6 +3,7 @@
  * Title: Page not found
  * Slug: ks-origin/404-content
  * Inserter: no
+ * Description: Help visitors recover from a missing page with a short message and a site search.
  */
 ?>
 <!-- wp:heading {

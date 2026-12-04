@@ -3,6 +3,7 @@
  * Title: Related Products
  * Slug: ks-origin/related-products
  * Inserter: no
+ * Description: Recommend products that share categories or tags with the product being viewed.
  */
 ?>
 <!-- wp:woocommerce/product-collection {

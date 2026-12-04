@@ -3,7 +3,7 @@
  * Title: Latest Posts
  * Slug: ks-origin/latest-posts
  * Categories: ks-origin, posts, featured
- * Description: A 3-column latest posts carousel with section heading and a link to the full blog.
+ * Description: Highlight recent blog posts in a carousel with a link to the blog.
  */
 
 $ks_origin_posts_page_id = (int) get_option( 'page_for_posts' );

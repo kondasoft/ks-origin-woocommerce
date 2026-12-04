@@ -3,7 +3,7 @@
  * Title: Blog Query
  * Slug: ks-origin/blog-query
  * Inserter: no
- * Description: Toolbar with post count and category filter above a 3-column article card grid and pagination.
+ * Description: Help readers browse blog posts with article cards, a post count, a category filter, and pagination.
  */
 ?>
 <!-- wp:query {

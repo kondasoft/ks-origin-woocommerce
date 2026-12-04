@@ -3,7 +3,7 @@
  * Title: Storefront Hero
  * Slug: ks-origin/hero
  * Categories: ks-origin, featured, banner
- * Description: A full-width cover hero with background image or video support, overlay, heading, intro, and shop button.
+ * Description: Introduce your store or a collection with a full-width image or video, an overlay, and shopping links.
  */
 
 $ks_origin_shop_url   = function_exists( 'wc_get_page_permalink' )

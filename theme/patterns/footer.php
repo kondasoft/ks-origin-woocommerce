@@ -4,7 +4,7 @@
  * Slug: ks-origin/footer
  * Categories: footer
  * Block Types: core/template-part/footer
- * Description: Four-column storefront footer with brand info, social links, navigation menus, copyright, and policy links.
+ * Description: Give shoppers store information, social links, navigation, policies, and accepted payment methods in the footer.
  */
 
 $ks_origin_render_nav_links = static function ( $links ) {

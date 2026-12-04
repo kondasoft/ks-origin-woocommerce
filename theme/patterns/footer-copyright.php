@@ -4,7 +4,7 @@
  * Slug: ks-origin/footer-copyright
  * Categories: ks-origin, footer
  * Inserter: false
- * Description: Displays the copyright line with the current year and store name.
+ * Description: Display a copyright notice using the current year and store name.
  */
 ?>
 <!-- wp:paragraph {

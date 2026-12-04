@@ -5,7 +5,7 @@
  * Categories: ks-origin, contact
  * Post Types: page
  * Block Types: core/post-content
- * Description: An intro, a customer support card with email, phone, and opening hours, and a card of quick links to the FAQ, policies, and order tracking.
+ * Description: Give customers contact details, support hours, and quick links to the FAQ, store policies, and order tracking.
  *
  * WordPress has no built-in contact form, so the page lists ways to reach the store. A form from a
  * plugin (Jetpack Forms, Contact Form 7) can be added below the cards; forms.css styles its fields.

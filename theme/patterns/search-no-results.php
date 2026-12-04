@@ -3,6 +3,7 @@
  * Title: No search results
  * Slug: ks-origin/search-no-results
  * Inserter: no
+ * Description: Let visitors know their search found no matches and prompt them to try a different search.
  */
 ?>
 <!-- wp:paragraph -->

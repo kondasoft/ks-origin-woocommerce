@@ -3,7 +3,7 @@
  * Title: Collection Header
  * Slug: ks-origin/collection-header
  * Categories: ks-origin
- * Description: Breadcrumbs, title, description, and an optional thumbnail for WooCommerce product archives.
+ * Description: Introduce a product archive with breadcrumbs, its title and description, and a thumbnail when the category has one.
  */
 ?>
 <!-- wp:group {

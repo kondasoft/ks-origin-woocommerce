@@ -3,7 +3,7 @@
  * Title: Article Footer
  * Slug: ks-origin/article-footer
  * Inserter: no
- * Description: Tags, share bar, and previous/next post navigation cards for single blog posts.
+ * Description: Help readers share the article, explore its tags, or continue to the previous or next post.
  */
 ?>
 <!-- wp:post-terms {

@@ -3,7 +3,7 @@
  * Title: Blog Header
  * Slug: ks-origin/blog-header
  * Inserter: no
- * Description: Centered header banner with breadcrumbs and title for the blog index.
+ * Description: Introduce the blog with its title and breadcrumbs.
  */
 
 $ks_origin_posts_page_id = (int) get_option( 'page_for_posts' );
