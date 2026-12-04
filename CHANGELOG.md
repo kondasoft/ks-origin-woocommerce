@@ -7,6 +7,8 @@ changes to templates, patterns, or settings.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 ### Added
 
 - Storefront screenshot for the KS Origin preview in WordPress under Appearance → Themes.
@@ -103,5 +105,6 @@ First public pre-release, in the last rounds of work before 1.0.0.
 - Store footer with mobile collapses, social links, payment icons, and policy bar.
 - Home, blog, search results, 404, and coming soon templates.
 
-[Unreleased]: https://github.com/kondasoft/ks-origin-woocommerce/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/kondasoft/ks-origin-woocommerce/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/kondasoft/ks-origin-woocommerce/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kondasoft/ks-origin-woocommerce/releases/tag/v0.1.0

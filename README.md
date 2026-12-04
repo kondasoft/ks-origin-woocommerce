@@ -11,7 +11,7 @@ PHP, CSS, and JavaScript, with no build step and no front-end framework.
 [View the live demo](https://ks-origin-wc.kondasoft.com/)
 
 > [!NOTE]
-> **Status: 0.1.0, pre-release.** KS Origin is in its last rounds of work before 1.0.0. The
+> **Status: 0.2.0, pre-release.** KS Origin is in its last rounds of work before 1.0.0. The
 > storefront is usable and the demo runs on it, but templates, patterns, and settings may still
 > change between 0.x versions. Test updates on a staging site before using it on a live store.
 > Feedback and bug reports are welcome in [Issues](https://github.com/kondasoft/ks-origin-woocommerce/issues).
