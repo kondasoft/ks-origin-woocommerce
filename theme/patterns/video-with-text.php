@@ -18,7 +18,7 @@ $ks_origin_shop_url     = function_exists( 'wc_get_page_permalink' )
 		"spacing": {
 			"padding": {
 				"top": "var:preset|spacing|30",
-				"bottom": "var:preset|spacing|50"
+				"bottom": "var:preset|spacing|60"
 			}
 		}
 	},
@@ -28,7 +28,7 @@ $ks_origin_shop_url     = function_exists( 'wc_get_page_permalink' )
 	class="wp-block-group alignfull"
 	style="
 		padding-top: var(--wp--preset--spacing--30);
-		padding-bottom: var(--wp--preset--spacing--50);
+		padding-bottom: var(--wp--preset--spacing--60);
 	">
 	<!-- wp:columns {
 		"align": "wide",

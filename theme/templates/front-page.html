@@ -5,9 +5,15 @@
 
 <!-- wp:group {
 	"tagName": "main",
+	"style": {
+		"spacing": {
+			"padding": { "bottom": "0px" },
+			"blockGap": "0px"
+		}
+	},
 	"layout": { "type": "constrained" }
 } -->
-<main class="wp-block-group">
+<main class="wp-block-group" style="padding-bottom:0px">
 	<!-- wp:pattern {
 		"slug": "ks-origin/hero"
 	} /-->
@@ -20,9 +26,19 @@
 	<!-- wp:pattern {
 		"slug": "ks-origin/image-with-text"
 	} /-->
+	<!-- wp:separator {
+		"align": "wide"
+	} -->
+	<hr class="wp-block-separator alignwide has-alpha-channel-opacity" />
+	<!-- /wp:separator -->
 	<!-- wp:pattern {
 		"slug": "ks-origin/video-with-text"
 	} /-->
+	<!-- wp:separator {
+		"align": "wide"
+	} -->
+	<hr class="wp-block-separator alignwide has-alpha-channel-opacity" />
+	<!-- /wp:separator -->
 	<!-- wp:pattern {
 		"slug": "ks-origin/latest-posts"
 	} /-->

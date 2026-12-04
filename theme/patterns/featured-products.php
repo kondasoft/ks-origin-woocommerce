@@ -15,8 +15,8 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 	"style": {
 		"spacing": {
 			"padding": {
-				"top": "var:preset|spacing|40",
-				"bottom": "var:preset|spacing|40"
+				"top": "var:preset|spacing|60",
+				"bottom": "var:preset|spacing|60"
 			},
 			"blockGap": "var:preset|spacing|40"
 		}
@@ -26,8 +26,8 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 <div
 	class="wp-block-group alignfull"
 	style="
-		padding-top: var(--wp--preset--spacing--40);
-		padding-bottom: var(--wp--preset--spacing--40);
+		padding-top: var(--wp--preset--spacing--60);
+		padding-bottom: var(--wp--preset--spacing--60);
 	">
 	<!-- wp:group {
 		"align": "wide",
@@ -125,9 +125,9 @@ $ks_origin_shop_url = function_exists( 'wc_get_page_permalink' )
 			}
 		} -->
 			<!-- wp:woocommerce/product-image {
-				"showProductLink":false,
-				"showSaleBadge":false,
-				"imageSizing":"thumbnail"
+				"showProductLink": false,
+				"showSaleBadge": false,
+				"imageSizing": "thumbnail"
 			} -->
 				<!-- wp:woocommerce/product-sale-badge {
 					"align": "right"

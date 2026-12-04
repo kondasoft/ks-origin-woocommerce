@@ -16,7 +16,7 @@ $ks_origin_shop_url  = function_exists( 'wc_get_page_permalink' )
 	"style": {
 		"spacing": {
 			"padding": {
-				"top": "var:preset|spacing|50",
+				"top": "var:preset|spacing|60",
 				"bottom": "var:preset|spacing|30"
 			}
 		}
@@ -26,7 +26,7 @@ $ks_origin_shop_url  = function_exists( 'wc_get_page_permalink' )
 <div
 	class="wp-block-group alignfull"
 	style="
-		padding-top: var(--wp--preset--spacing--50);
+		padding-top: var(--wp--preset--spacing--60);
 		padding-bottom: var(--wp--preset--spacing--30);
 	">
 	<!-- wp:columns {

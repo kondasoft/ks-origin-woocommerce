@@ -47,9 +47,13 @@ changes to templates, patterns, or settings.
 - **Icon (KS Origin)** block with the theme's existing icon picker and custom image support.
 - **Image with text** and **Video with text** homepage patterns with editable subheadings,
   full-width backgrounds, and media on alternating sides at desktop widths.
+- Wide homepage dividers above **Video with text** and **Latest Posts**.
 
 ### Changed
 
+- Featured Products and Latest Posts use spacing preset 60 above and below their content. Storefront
+  Benefits uses preset 50.
+- Image with text uses top and bottom spacing presets 60 and 30. Video with text uses 30 and 60.
 - Pattern descriptions explain what each section offers and leave adjustable column counts to the
   block settings.
 - **Storefront Benefits** places an editable icon beside each card's text and tightens the space
@@ -61,6 +65,8 @@ changes to templates, patterns, or settings.
 
 ### Fixed
 
+- Remove the homepage's extra block gap and bottom padding so each section's padding controls the spacing.
+- Keep Collection list card titles free of underlines on hover.
 - Featured Products, Latest Posts, and Storefront Benefits support full-width section backgrounds
   while keeping their content aligned with the wide content area.
 - Show social icons in the text color in the Site Editor, as on the storefront, instead of brand

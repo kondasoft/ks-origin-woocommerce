@@ -17,3 +17,8 @@
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
 }
+
+/* Linked cards use the image fade and a card-wide focus outline. */
+.wp-block-term .wp-block-term-name a:hover {
+	text-decoration: none;
+}
