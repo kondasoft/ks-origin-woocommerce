@@ -3,9 +3,10 @@
  * Shopify KS Origin's ProductVariantPicker.
  *
  * It finds the variation for the chosen options, slides the button groups' filled block onto the
- * chosen button, marks options that make no available variation, writes the choice into the
- * product page's URL, updates the product price and SKU, and fires `ks-origin:variant-change`
- * on itself (it bubbles to the document):
+ * chosen button, marks options that make no available variation with the options above them,
+ * moves the options below a choice onto an available variation when the choice leaves none,
+ * writes the choice into the product page's URL, updates the product price and SKU, and fires
+ * `ks-origin:variant-change` on itself (it bubbles to the document):
  *
  *   detail: {
  *     productId: number,
@@ -38,6 +39,7 @@ class KsVariantPicker extends HTMLElement {
 			'change',
 			( event ) => {
 				if ( event.target.matches( '[data-ks-option]' ) ) {
+					this.selectAvailableAfter( event.target.closest( '[data-ks-option-group]' ) );
 					this.update( true );
 				}
 			},
@@ -167,16 +169,94 @@ class KsVariantPicker extends HTMLElement {
 		} );
 	}
 
-	// Strikes through options that, with the other choices, make no variation the shopper can buy.
+	/**
+	 * The choices in the option groups before a group (the options above it).
+	 *
+	 * @param {Object<string, string>} selected Chosen values.
+	 * @param {number}                 index    Position of the group.
+	 * @return {Object<string, string>}
+	 */
+	getSelectedBefore( selected, index ) {
+		const before = {};
+
+		for ( const group of this.groups.slice( 0, index ) ) {
+			if ( group.dataset.field in selected ) {
+				before[ group.dataset.field ] = selected[ group.dataset.field ];
+			}
+		}
+
+		return before;
+	}
+
+	// Strikes through options that, with the choices above them, make no variation the shopper can
+	// buy, like Shopify's `option_value.available`. Only earlier options count: a later choice never
+	// crosses out an earlier option, since picking it moves the later options (selectAvailableAfter()).
+	// With a "License" and a "Support" option where 3 stores comes only with 3 or 12 months,
+	// "3 stores" stays open while "1 month" is chosen, and "1 month" is crossed out under "3 stores".
 	updateAvailability( selected ) {
-		for ( const group of this.groups ) {
+		this.groups.forEach( ( group, index ) => {
+			const before = this.getSelectedBefore( selected, index );
+
 			for ( const input of group.querySelectorAll( 'input[data-ks-option]' ) ) {
-				const candidate = { ...selected, [ group.dataset.field ]: input.value };
+				const candidate = { ...before, [ group.dataset.field ]: input.value };
 				const isAvailable = this.variations.some(
 					( variation ) => variation.available && KsVariantPicker.fits( variation, candidate )
 				);
 
 				input.classList.toggle( 'is-unavailable', ! isAvailable );
+			}
+		} );
+	}
+
+	/**
+	 * When the shopper's choice leaves the full selection with no available variation, moves the
+	 * options after the changed group onto the first available variation that keeps the choices up to
+	 * and including it, as a Shopify option value links to its first available variant.
+	 *
+	 * @param {HTMLElement|null} changedGroup The option group the shopper changed.
+	 */
+	selectAvailableAfter( changedGroup ) {
+		const index = this.groups.indexOf( changedGroup );
+		const selected = this.getSelected();
+
+		if (
+			index < 0 ||
+			Object.keys( selected ).length < this.groups.length ||
+			this.variations.some( ( variation ) => variation.available && KsVariantPicker.fits( variation, selected ) )
+		) {
+			return;
+		}
+
+		const kept = this.getSelectedBefore( selected, index + 1 );
+		const variation = this.variations.find(
+			( candidate ) => candidate.available && KsVariantPicker.fits( candidate, kept )
+		);
+
+		if ( ! variation ) {
+			return;
+		}
+
+		for ( const group of this.groups.slice( index + 1 ) ) {
+			// An empty variation value fits any choice, so that option keeps the shopper's choice.
+			const value = variation.attributes[ group.dataset.field ] ?? '';
+
+			if ( '' === value ) {
+				continue;
+			}
+
+			const select = group.querySelector( 'select[data-ks-option]' );
+
+			if ( select ) {
+				select.value = value;
+				continue;
+			}
+
+			const input = Array.from( group.querySelectorAll( 'input[data-ks-option]' ) ).find(
+				( option ) => option.value === value
+			);
+
+			if ( input ) {
+				input.checked = true;
 			}
 		}
 	}

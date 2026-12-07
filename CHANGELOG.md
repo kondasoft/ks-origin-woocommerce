@@ -7,6 +7,14 @@ changes to templates, patterns, or settings.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Variant picker**: an option is crossed out only when it makes no available variation with the
+  options above it, like Shopify's option availability, so a later choice no longer crosses out an
+  earlier option. Choosing an option whose combination with the later choices doesn't exist moves
+  the later options to the first available variation (for example, a license offered only with
+  longer support switches the support period instead of showing as unavailable).
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
